@@ -323,8 +323,8 @@ app.get('/notices', async (req, res) => {
   res.json({ notices: mapped });
 });
 
-// POST to add a new notice (with optional image)
-app.post('/notices', verifyAdmin, localUpload.single('image'), async (req, res) => {
+// POST to add a new notice (with optional image - stored on Cloudinary)
+app.post('/notices', verifyAdmin, upload.single('image'), async (req, res) => {
   const { title, content, type } = req.body;
   if (!title || !content) {
     return res.status(400).json({ error: 'Title and content are required' });
@@ -332,7 +332,7 @@ app.post('/notices', verifyAdmin, localUpload.single('image'), async (req, res) 
 
   let imageUrl = '';
   if (req.file) {
-    imageUrl = `/uploads/${req.file.filename}`;
+    imageUrl = req.file.path;
   }
 
   const { data, error } = await supabase
@@ -358,7 +358,7 @@ app.post('/notices', verifyAdmin, localUpload.single('image'), async (req, res) 
 });
 
 // PUT to update an existing notice (preserves the image unless a new one is uploaded)
-app.put('/notices/:id', verifyAdmin, localUpload.single('image'), async (req, res) => {
+app.put('/notices/:id', verifyAdmin, upload.single('image'), async (req, res) => {
   const { title, content, type } = req.body;
   if (!title || !content) {
     return res.status(400).json({ error: 'Title and content are required' });
@@ -366,7 +366,7 @@ app.put('/notices/:id', verifyAdmin, localUpload.single('image'), async (req, re
 
   let imageUrl;
   if (req.file) {
-    imageUrl = `/uploads/${req.file.filename}`;
+    imageUrl = req.file.path;
   } else {
     const { data: existing } = await supabase
       .from('notices')
