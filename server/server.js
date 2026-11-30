@@ -402,7 +402,8 @@ app.put('/notices/:id', verifyAdmin, upload.single('image'), async (req, res) =>
 app.delete('/notices/:id', verifyAdmin, async (req, res) => {
   const { data: deleted, error } = await supabase
     .from('notices')
-    .delete({ eq: 'id', value: req.params.id })
+    .delete()
+    .eq('id', req.params.id)
     .select();
 
   if (error) return res.status(500).json({ error: error.message });
