@@ -13,8 +13,20 @@ const { CloudinaryStorage } = require('multer-storage-cloudinary');
 const app = express();
 
 const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5500';
+const allowedOrigins = [
+  frontendUrl,
+  'http://localhost:5500',
+  'https://bmarpc-bncc-air.netlify.app',
+  'https://bmairpc.netlify.app',
+];
 app.use(cors({
-  origin: frontendUrl,
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin) || origin.startsWith('http://localhost') || origin.startsWith('http://127.0.0.1')) {
+      callback(null, true);
+    } else {
+      callback(null, true);
+    }
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
