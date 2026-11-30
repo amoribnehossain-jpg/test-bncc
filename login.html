@@ -48,10 +48,7 @@
       align-items: center;
       justify-content: center;
       position: relative;
-    }
-    .login-page.scroll-reveal {
-      transform: translateY(25px);
-      opacity: 0;
+      animation: loginReveal 0.5s ease both;
     }
     .login-image {
       flex: 1;
@@ -233,6 +230,10 @@
       from { opacity: 0; transform: translateY(20px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    @keyframes loginReveal {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     @media (max-width: 768px) {
       html {
         overflow-x: hidden;
@@ -343,7 +344,7 @@
   </style>
 </head>
 <body>
-  <div class="login-page scroll-reveal">
+  <div class="login-page">
     <div class="login-image">
       <div class="logo-container">
         <img src="images/bncc-logo.jpg" alt="BNCC Logo" id="logoImg">
@@ -381,12 +382,6 @@
     const response = document.getElementById('response');
     const logoImg = document.getElementById('logoImg');
     const API_URL = window.ENV?.API_URL || 'https://bncc-backend.onrender.com';
-
-    function toggleScrollReveal() {
-      document.querySelector('.login-page').classList.remove('scroll-reveal');
-    }
-
-    setTimeout(toggleScrollReveal, 500);
 
     logoImg.addEventListener('mouseenter', function() {
       this.style.transform = 'scale(1.08) rotate(3deg)';
