@@ -130,9 +130,9 @@ async function seedDefaultUsers() {
   const defaultHash = await bcrypt.hash(DEFAULT_PASSWORD, BCRYPT_SALT_ROUNDS);
 
   const seedUsers = [
-    { name: 'John Doe', cadet_no: '001', password_hash: defaultHash, roll_sec: '12A', batch: '02', rank: 'CUO', shift: 'EV', nationality: 'Bangladeshi', sex: 'Male', is_admin: false },
-    { name: 'Jane Smith', cadet_no: '002', password_hash: defaultHash, roll_sec: '11B', batch: '01', rank: 'SGT', shift: 'BV', nationality: 'Bangladeshi', sex: 'Female', is_admin: false },
-    { name: 'Amor Ibne Hossain', cadet_no: '25561220', password_hash: defaultHash, roll_sec: '3279 H', batch: '2027', rank: 'Cadet Lance Corporal', shift: 'BV', nationality: 'Bangladeshi', sex: 'Male', is_admin: true },
+    { name: 'John Doe', cadet_no: '001', password_hash: defaultHash, roll_sec: '12A', batch: '02', rank: 'CUO', shift: 'EV', nationality: 'Bangladeshi', sex: 'Male', is_admin: false, present_address: '', permanent_address: '', fathers_name: '', mothers_name: '', mobile_whatsapp: '' },
+    { name: 'Jane Smith', cadet_no: '002', password_hash: defaultHash, roll_sec: '11B', batch: '01', rank: 'SGT', shift: 'BV', nationality: 'Bangladeshi', sex: 'Female', is_admin: false, present_address: '', permanent_address: '', fathers_name: '', mothers_name: '', mobile_whatsapp: '' },
+    { name: 'Amor Ibne Hossain', cadet_no: '25561220', password_hash: defaultHash, roll_sec: '3279 H', batch: '2027', rank: 'Cadet Lance Corporal', shift: 'BV', nationality: 'Bangladeshi', sex: 'Male', is_admin: true, present_address: '', permanent_address: '', fathers_name: '', mothers_name: '', mobile_whatsapp: '' },
   ];
 
   const { error } = await supabase.from('cadets').insert(seedUsers);
@@ -236,6 +236,11 @@ app.post('/login', async (req, res) => {
       cadetNo: safe.cadet_no,
       rollSec: safe.roll_sec,
       photoUrl: safe.photo_url || '',
+      presentAddress: safe.present_address || '',
+      permanentAddress: safe.permanent_address || '',
+      fathersName: safe.fathers_name || '',
+      mothersName: safe.mothers_name || '',
+      mobileWhatsapp: safe.mobile_whatsapp || '',
       is_admin: Boolean(cadet.is_admin),
       attendance: safe.attendance || [],
       lastUpdated: safe.last_updated || safe.created_at
@@ -246,7 +251,7 @@ app.post('/login', async (req, res) => {
 // ---------- Register ----------
 
 app.post('/register', verifyAdmin, upload.single('photo'), async (req, res) => {
-  const { name, cadetNo, password, rollSec, batch, rank, shift, nationality, sex, photoUrl } = req.body;
+  const { name, cadetNo, password, rollSec, batch, rank, shift, nationality, sex, photoUrl, presentAddress, permanentAddress, fathersName, mothersName, mobileWhatsapp } = req.body;
 
   if (!name || !cadetNo || !password) {
     return res.status(400).json({ error: 'Name, Cadet No, and Password are required' });
@@ -266,10 +271,10 @@ app.post('/register', verifyAdmin, upload.single('photo'), async (req, res) => {
 
   let finalPhotoUrl = '';
   if (req.file) {
-    finalPhotoUrl = req.file.path; // Cloudinary secure URL from direct upload
+    finalPhotoUrl = req.file.path;
   }
   if (photoUrl) {
-    finalPhotoUrl = photoUrl; // Cloudinary URL from /api/upload
+    finalPhotoUrl = photoUrl;
   }
 
   const { error } = await supabase.from('cadets').insert({
@@ -283,6 +288,11 @@ app.post('/register', verifyAdmin, upload.single('photo'), async (req, res) => {
     nationality: nationality || 'Bangladeshi',
     sex: sex || 'Male',
     photo_url: finalPhotoUrl,
+    present_address: presentAddress || '',
+    permanent_address: permanentAddress || '',
+    fathers_name: fathersName || '',
+    mothers_name: mothersName || '',
+    mobile_whatsapp: mobileWhatsapp || '',
   });
 
   if (error) return res.status(500).json({ error: error.message });
@@ -369,6 +379,11 @@ app.get('/students', async (req, res) => {
     cadetNo: safe.cadet_no,
     rollSec: safe.roll_sec,
     photoUrl: safe.photo_url,
+    presentAddress: safe.present_address || '',
+    permanentAddress: safe.permanent_address || '',
+    fathersName: safe.fathers_name || '',
+    mothersName: safe.mothers_name || '',
+    mobileWhatsapp: safe.mobile_whatsapp || '',
     lastUpdated: safe.last_updated,
   }));
 
@@ -376,11 +391,22 @@ app.get('/students', async (req, res) => {
 });
 
 app.get('/students/:cadetNo', async (req, res) => {
-  const { data, error } = await supabase
+  const key = req.params.cadetNo;
+  const numericId = /^\d+$/.test(key) && key.length < 10 ? Number(key) : null;
+
+  let { data, error } = await supabase
     .from('cadets')
     .select('*')
-    .eq('cadet_no', req.params.cadetNo)
+    .eq('cadet_no', key)
     .limit(1);
+
+  if (!error && (!data || data.length === 0) && numericId !== null) {
+    ({ data, error } = await supabase
+      .from('cadets')
+      .select('*')
+      .eq('id', numericId)
+      .limit(1));
+  }
 
   if (error) return res.status(500).json({ error: error.message });
   if (!data || data.length === 0) return res.status(404).json({ error: 'Cadet not found' });
@@ -392,13 +418,18 @@ app.get('/students/:cadetNo', async (req, res) => {
       cadetNo: safe.cadet_no,
       rollSec: safe.roll_sec,
       photoUrl: safe.photo_url,
+      presentAddress: safe.present_address || '',
+      permanentAddress: safe.permanent_address || '',
+      fathersName: safe.fathers_name || '',
+      mothersName: safe.mothers_name || '',
+      mobileWhatsapp: safe.mobile_whatsapp || '',
       lastUpdated: safe.last_updated,
     },
   });
 });
 
 app.put('/students/:cadetNo', verifyAdmin, upload.single('photo'), async (req, res) => {
-  const { name, rollSec, batch, rank, shift, nationality, sex, photoUrl } = req.body;
+  const { name, rollSec, batch, rank, shift, nationality, sex, photoUrl, password, presentAddress, permanentAddress, fathersName, mothersName, mobileWhatsapp } = req.body;
 
   const updatePayload = {};
   if (name) updatePayload.name = name;
@@ -408,8 +439,14 @@ app.put('/students/:cadetNo', verifyAdmin, upload.single('photo'), async (req, r
   if (shift) updatePayload.shift = shift;
   if (nationality) updatePayload.nationality = nationality;
   if (sex) updatePayload.sex = sex;
-  if (req.file) updatePayload.photo_url = req.file.path; // Cloudinary secure URL from direct upload
-  if (photoUrl) updatePayload.photo_url = photoUrl; // Cloudinary URL from /api/upload
+  if (req.file) updatePayload.photo_url = req.file.path;
+  if (photoUrl) updatePayload.photo_url = photoUrl;
+  if (presentAddress) updatePayload.present_address = presentAddress;
+  if (permanentAddress) updatePayload.permanent_address = permanentAddress;
+  if (fathersName) updatePayload.fathers_name = fathersName;
+  if (mothersName) updatePayload.mothers_name = mothersName;
+  if (mobileWhatsapp) updatePayload.mobile_whatsapp = mobileWhatsapp;
+  if (password) updatePayload.password_hash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
 
   updatePayload.last_updated = new Date().toISOString();
 
@@ -430,6 +467,11 @@ app.put('/students/:cadetNo', verifyAdmin, upload.single('photo'), async (req, r
       cadetNo: safe.cadet_no,
       rollSec: safe.roll_sec,
       photoUrl: safe.photo_url,
+      presentAddress: safe.present_address || '',
+      permanentAddress: safe.permanent_address || '',
+      fathersName: safe.fathers_name || '',
+      mothersName: safe.mothers_name || '',
+      mobileWhatsapp: safe.mobile_whatsapp || '',
       lastUpdated: safe.last_updated,
     },
   });
@@ -448,6 +490,11 @@ const apiCadetsHandler = async (req, res) => {
       cadetNo: safe.cadet_no,
       rollSec: safe.roll_sec,
       photoUrl: safe.photo_url,
+      presentAddress: safe.present_address || '',
+      permanentAddress: safe.permanent_address || '',
+      fathersName: safe.fathers_name || '',
+      mothersName: safe.mothers_name || '',
+      mobileWhatsapp: safe.mobile_whatsapp || '',
       lastUpdated: safe.last_updated,
     },
   });
@@ -461,6 +508,11 @@ app.get('/api/cadets', async (req, res) => {
     cadetNo: safe.cadet_no,
     rollSec: safe.roll_sec,
     photoUrl: safe.photo_url,
+    presentAddress: safe.present_address || '',
+    permanentAddress: safe.permanent_address || '',
+    fathersName: safe.fathers_name || '',
+    mothersName: safe.mothers_name || '',
+    mobileWhatsapp: safe.mobile_whatsapp || '',
     lastUpdated: safe.last_updated,
   }));
   res.json({ students });
@@ -469,7 +521,7 @@ app.get('/api/cadets', async (req, res) => {
 app.get('/api/cadets/:cadet_no', apiCadetsHandler);
 
 app.put('/api/cadets/:cadet_no', verifyAdmin, upload.single('photo'), async (req, res) => {
-  const { name, rollSec, batch, rank, shift, nationality, sex, photoUrl } = req.body;
+  const { name, rollSec, batch, rank, shift, nationality, sex, photoUrl, password, presentAddress, permanentAddress, fathersName, mothersName, mobileWhatsapp } = req.body;
   const updatePayload = {};
   if (name) updatePayload.name = name;
   if (rollSec) updatePayload.roll_sec = rollSec;
@@ -478,8 +530,14 @@ app.put('/api/cadets/:cadet_no', verifyAdmin, upload.single('photo'), async (req
   if (shift) updatePayload.shift = shift;
   if (nationality) updatePayload.nationality = nationality;
   if (sex) updatePayload.sex = sex;
-  if (req.file) updatePayload.photo_url = req.file.path; // Cloudinary secure URL from direct upload
-  if (photoUrl) updatePayload.photo_url = photoUrl; // Cloudinary URL from /api/upload
+  if (req.file) updatePayload.photo_url = req.file.path;
+  if (photoUrl) updatePayload.photo_url = photoUrl;
+  if (presentAddress) updatePayload.present_address = presentAddress;
+  if (permanentAddress) updatePayload.permanent_address = permanentAddress;
+  if (fathersName) updatePayload.fathers_name = fathersName;
+  if (mothersName) updatePayload.mothers_name = mothersName;
+  if (mobileWhatsapp) updatePayload.mobile_whatsapp = mobileWhatsapp;
+  if (password) updatePayload.password_hash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
   updatePayload.last_updated = new Date().toISOString();
 
   const { data, error } = await supabase
@@ -491,7 +549,7 @@ app.put('/api/cadets/:cadet_no', verifyAdmin, upload.single('photo'), async (req
   if (error) return res.status(500).json({ error: error.message });
   if (data.length === 0) return res.status(404).json({ error: 'Cadet not found' });
   const { password_hash, ...safe } = data[0];
-  res.json({ message: 'Cadet updated successfully', cadet: { ...safe, cadetNo: safe.cadet_no, rollSec: safe.roll_sec, photoUrl: safe.photo_url, lastUpdated: safe.last_updated } });
+  res.json({ message: 'Cadet updated successfully', cadet: { ...safe, cadetNo: safe.cadet_no, rollSec: safe.roll_sec, photoUrl: safe.photo_url, presentAddress: safe.present_address || '', permanentAddress: safe.permanent_address || '', fathersName: safe.fathers_name || '', mothersName: safe.mothers_name || '', mobileWhatsapp: safe.mobile_whatsapp || '', lastUpdated: safe.last_updated } });
 });
 
 app.delete('/api/cadets/:cadet_no', verifyAdmin, async (req, res) => {

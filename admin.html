@@ -5,13 +5,84 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Panel | BMARPC Air Wing</title>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
     :root { --primary: #0a2540; --primary-dark: #05182a; --primary-light: #183b56; --accent: #d4af37; --bg: #f4f6f9; --white: #fff; --text: #2c3e50; --text-muted: #627d98; --radius: 10px; --radius-sm: 8px; }
-    body { font-family: 'Open Sans', sans-serif; background: var(--bg); margin: 0; padding: 2rem; }
-    .container { max-width: 900px; margin: 0 auto; }
+    body {
+      font-family: 'Open Sans', sans-serif;
+      background: linear-gradient(rgba(5, 16, 28, 0.88), rgba(5, 16, 28, 0.78)),
+                  url('images/hero-jets.jpeg') center center no-repeat fixed;
+      background-size: cover;
+      background-attachment: fixed;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      color: var(--text);
+    }
+    .admin-topbar {
+      background: var(--primary-dark);
+      padding: 0.9rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--accent);
+    }
+    .admin-topbar .topbar-brand {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .admin-topbar .topbar-brand i { font-size: 1.2rem; }
+    .admin-topbar .topbar-actions { display: flex; gap: 0.75rem; align-items: center; }
+    .admin-topbar .topbar-link {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: 'Montserrat', sans-serif;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      transition: all 0.2s;
+    }
+    .admin-topbar .topbar-link:hover { background: rgba(212, 175, 55, 0.2); border-color: var(--accent); }
+    .admin-topbar .topbar-link i { margin-right: 0.35rem; color: var(--accent); }
+    .admin-topbar .topbar-link.logout { background: rgba(220, 53, 69, 0.15); border-color: rgba(220, 53, 69, 0.4); }
+    .admin-topbar .topbar-link.logout:hover { background: rgba(220, 53, 69, 0.35); }
+    .admin-page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 3rem;
+    }
+    .admin-page-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .admin-page-header h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2rem;
+      color: var(--white);
+      margin: 0 0 0.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+    .admin-page-header h1 i { color: var(--accent); }
+    .admin-page-header p {
+      color: rgba(255,255,255,0.55);
+      font-size: 0.95rem;
+      margin: 0;
+      font-weight: 500;
+    }
     h1 { color: var(--primary); margin-bottom: 1rem; font-family: 'Montserrat', sans-serif; }
     h2 { color: var(--primary); margin: 2rem 0 1rem; font-family: 'Montserrat', sans-serif; }
-    .card { background: var(--white); padding: 2rem; border-radius: var(--radius); box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+    .card { background: var(--white); padding: 2rem; border-radius: var(--radius); box-shadow: 0 4px 24px rgba(0,0,0,0.12); margin-bottom: 2rem; border: 1px solid rgba(255,255,255,0.6); }
     .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
     .input-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
     .input-group { flex: 1; min-width: 150px; }
@@ -28,6 +99,7 @@
     .success, .error { padding: 1rem; border-radius: var(--radius); margin-bottom: 1rem; }
     .success { background: #d4edda; color: #155724; }
     .error { background: #f8d7da; color: #721c24; }
+    .info { background: #d1ecf1; color: #0c5460; padding: 1rem; border-radius: var(--radius); margin-bottom: 1rem; }
     .notice-list { margin-top: 1rem; }
     .notice-item-list { background: var(--white); padding: 1.5rem; border-radius: var(--radius); border-left: 4px solid var(--accent); margin-bottom: 1rem; }
     .notice-item-list h4 { margin: 0 0 0.5rem; font-family: 'Montserrat', sans-serif; }
@@ -76,6 +148,10 @@
     }
     .pct-val { font-weight: 700; font-family: 'Montserrat', sans-serif; }
     .pct-bar { display: inline-block; height: 5px; border-radius: 3px; background: #38bdf8; vertical-align: middle; margin-left: 6px; }
+    #editModal > div {
+      max-height: calc(100vh - 4rem);
+      overflow-y: auto;
+    }
     @media (max-width: 768px) {
       * {
         box-sizing: border-box;
@@ -88,11 +164,6 @@
         overflow-x: hidden;
         overflow-y: auto;
         padding: 15px;
-      }
-      .container {
-        width: 100%;
-        max-width: 100%;
-        padding: 0;
       }
       .card {
         width: 100%;
@@ -190,17 +261,45 @@
         font-size: 16px;
         min-height: 40px;
       }
+      /* Admin topbar & page */
+      .admin-topbar {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0.7rem 1rem;
+      }
+      .admin-topbar .topbar-brand { font-size: 1rem; }
+      .admin-topbar .topbar-actions { width: 100%; justify-content: flex-end; gap: 0.5rem; }
+      .admin-topbar .topbar-link { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+      .admin-page { padding: 1.5rem 1rem 2rem; }
+      .admin-page-header h1 { font-size: 1.5rem; }
+      .admin-page-header p { font-size: 0.85rem; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Admin Panel</h1>
+  <!-- Top Bar -->
+  <nav class="admin-topbar">
+    <div class="topbar-brand">
+      <i class="fa-solid fa-shield-halved"></i>
+      BMARPC Admin
+    </div>
+    <div class="topbar-actions">
+      <a href="profile.html" class="topbar-link"><i class="fa-solid fa-user"></i> My Profile</a>
+      <a href="index.html" class="topbar-link"><i class="fa-solid fa-house"></i> Home</a>
+      <a href="#" class="topbar-link logout" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+  </nav>
+
+  <main class="admin-page">
+    <div class="admin-page-header">
+      <h1><i class="fa-solid fa-user-shield"></i> Admin Panel</h1>
+      <p>BMARPC Air Wing &middot; Management Dashboard</p>
+    </div>
 
     <!-- Add Notice Section -->
     <div class="card">
       <div class="card-header">
-        <h2>Add New Notice</h2>
+        <h2><i class="fa-solid fa-bullhorn"></i> Add New Notice</h2>
       </div>
       <div class="input-row">
         <div class="input-group">
@@ -234,7 +333,7 @@
 
     <!-- Add Cadet with Photo Section -->
     <div class="card">
-      <h3>Add New Cadet</h3>
+      <h3><i class="fa-solid fa-user-plus"></i> Add New Cadet</h3>
       <div class="input-row">
         <div class="input-group">
           <label>Name</label>
@@ -270,6 +369,32 @@
           </select>
         </div>
       </div>
+      <div class="input-row" style="grid-template-columns: 1fr 1fr;">
+        <div class="input-group">
+          <label>Present Address</label>
+          <input type="text" id="presentAddress" placeholder="e.g. House 12, Road 5, Dhaka">
+        </div>
+        <div class="input-group">
+          <label>Permanent Address</label>
+          <input type="text" id="permanentAddress" placeholder="e.g. Village-XX, Upazil-XX, District-XX">
+        </div>
+      </div>
+      <div class="input-row" style="grid-template-columns: 1fr 1fr;">
+        <div class="input-group">
+          <label>Father's Name</label>
+          <input type="text" id="fathersName">
+        </div>
+        <div class="input-group">
+          <label>Mother's Name</label>
+          <input type="text" id="mothersName">
+        </div>
+      </div>
+      <div class="input-row" style="grid-template-columns: 1fr;">
+        <div class="input-group">
+          <label>Cadet's Mobile / WhatsApp Number</label>
+          <input type="tel" id="mobileWhatsapp" placeholder="e.g. 01712345678">
+        </div>
+      </div>
       <div class="input-group">
         <label>Profile Photo (optional)</label>
         <label class="file-upload">
@@ -284,7 +409,7 @@
 
     <!-- View Notices Section -->
     <div class="card">
-      <h2>Manage Notices</h2>
+      <h2><i class="fa-solid fa-file-lines"></i> Manage Notices</h2>
       <div id="noticesList" class="notice-list">
         <p>Loading notices...</p>
       </div>
@@ -293,7 +418,7 @@
     <!-- Cadet Search and Edit Section -->
     <div class="card">
       <div class="card-header">
-        <h2>Manage Cadets</h2>
+        <h2><i class="fa-solid fa-users"></i> Manage Cadets</h2>
       </div>
       <div class="input-group">
         <label>Search Cadets</label>
@@ -306,7 +431,7 @@
 
     <!-- Manage Attendance Section -->
     <div class="card">
-      <h2>Manage Attendance</h2>
+      <h2><i class="fa-solid fa-calendar-check"></i> Manage Attendance</h2>
 
       <!-- Flight Day Picker -->
       <div class="input-row">
@@ -348,7 +473,7 @@
       </div>
 
       <!-- Attendance Summary -->
-      <h3 style="margin: 2rem 0 1rem; color: var(--primary);">Attendance Summary</h3>
+      <h3 style="margin: 2rem 0 1rem; color: var(--primary);"><i class="fa-solid fa-chart-bar"></i> Attendance Summary</h3>
       <div id="sumTableWrap" style="overflow-x: auto;">
         <table class="sum-table">
           <thead>
@@ -370,7 +495,7 @@
     <!-- Edit Cadet Modal -->
     <div id="editModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
       <div style="background: var(--white); padding: 2rem; border-radius: var(--radius); max-width: 500px; margin: 1rem;">
-        <h3 style="margin-bottom: 1rem; color: var(--primary);">Edit Cadet</h3>
+        <h3 style="margin-bottom: 1rem; color: var(--primary);"><i class="fa-solid fa-user-pen"></i> Edit Cadet</h3>
         <div class="input-row">
           <div class="input-group">
             <label>Name</label>
@@ -404,6 +529,38 @@
             </select>
           </div>
         </div>
+        <div class="input-row">
+          <div class="input-group">
+            <label>Password</label>
+            <input type="text" id="editPassword" placeholder="Leave blank to keep current">
+          </div>
+        </div>
+        <div class="input-row" style="grid-template-columns: 1fr 1fr;">
+          <div class="input-group">
+            <label>Present Address</label>
+            <input type="text" id="editPresentAddress">
+          </div>
+          <div class="input-group">
+            <label>Permanent Address</label>
+            <input type="text" id="editPermanentAddress">
+          </div>
+        </div>
+        <div class="input-row" style="grid-template-columns: 1fr 1fr;">
+          <div class="input-group">
+            <label>Father's Name</label>
+            <input type="text" id="editFathersName">
+          </div>
+          <div class="input-group">
+            <label>Mother's Name</label>
+            <input type="text" id="editMothersName">
+          </div>
+        </div>
+        <div class="input-row" style="grid-template-columns: 1fr;">
+          <div class="input-group">
+            <label>Mobile / WhatsApp Number</label>
+            <input type="tel" id="editMobileWhatsapp" placeholder="e.g. 01712345678">
+          </div>
+        </div>
         <div class="input-group">
           <label>Profile Photo (optional)</label>
           <label class="file-upload">
@@ -419,7 +576,7 @@
         <p id="editMsg"></p>
       </div>
     </div>
-  </div>
+  </main>
 
   <script src="config.js"></script>
   <script>
@@ -454,6 +611,14 @@
         return raw;
       }
     }
+
+    document.getElementById('logoutBtn')?.addEventListener('click', function(e) {
+      e.preventDefault();
+      localStorage.removeItem('bmarpc_cadet_jwt');
+      localStorage.removeItem('bmarpc_cadet_token');
+      localStorage.removeItem('token');
+      window.location.href = 'login.html';
+    });
 
     function authHeaders(extra) {
       const t = getAdminToken();
@@ -552,6 +717,11 @@
         rank: document.getElementById('rank').value,
         shift: document.getElementById('shift').value,
         nationality: 'Bangladeshi',
+        presentAddress: document.getElementById('presentAddress').value,
+        permanentAddress: document.getElementById('permanentAddress').value,
+        fathersName: document.getElementById('fathersName').value,
+        mothersName: document.getElementById('mothersName').value,
+        mobileWhatsapp: document.getElementById('mobileWhatsapp').value,
       };
 
       if (!cadetData.name || !cadetData.cadetNo || !cadetData.password) {
@@ -560,6 +730,14 @@
       }
 
       try {
+        // Loading state
+        const addBtn = document.querySelector('#addCadetForm .btn-add');
+        if (addBtn) {
+          addBtn.disabled = true;
+          addBtn.textContent = 'Adding...';
+        }
+        msg.innerHTML = '<div class="info">Adding cadet...</div>';
+
         // Step 1: Upload image to Cloudinary via /api/upload if a photo is selected
         if (photoInput.files && photoInput.files[0]) {
           const uploadFormData = new FormData();
@@ -574,6 +752,7 @@
 
           if (!uploadRes.ok) {
             msg.innerHTML = '<div class="error">' + (uploadResult.error || 'Image upload failed') + '</div>';
+            if (addBtn) { addBtn.disabled = false; addBtn.textContent = 'Add Cadet'; }
             return;
           }
 
@@ -599,6 +778,11 @@
           document.getElementById('batch').value = '';
           document.getElementById('rank').value = '';
           document.getElementById('shift').value = 'EV';
+          document.getElementById('presentAddress').value = '';
+          document.getElementById('permanentAddress').value = '';
+          document.getElementById('fathersName').value = '';
+          document.getElementById('mothersName').value = '';
+          document.getElementById('mobileWhatsapp').value = '';
           document.getElementById('photoInput').value = '';
           document.getElementById('cadetPhotoPreview').innerHTML = '';
         } else {
@@ -608,6 +792,8 @@
       } catch(e) {
         msg.innerHTML = '<div class="error">Server error</div>';
         msg.className = '';
+      } finally {
+        if (addBtn) { addBtn.disabled = false; addBtn.textContent = 'Add Cadet'; }
       }
     }
 
@@ -715,6 +901,12 @@
         document.getElementById('editRollSec').value = cadet.rollSec || '';
         document.getElementById('editBatch').value = cadet.batch || '';
         document.getElementById('editShift').value = cadet.shift || 'EV';
+        document.getElementById('editPassword').value = '';
+        document.getElementById('editPresentAddress').value = cadet.presentAddress || '';
+        document.getElementById('editPermanentAddress').value = cadet.permanentAddress || '';
+        document.getElementById('editFathersName').value = cadet.fathersName || '';
+        document.getElementById('editMothersName').value = cadet.mothersName || '';
+        document.getElementById('editMobileWhatsapp').value = cadet.mobileWhatsapp || '';
 
         document.getElementById('editPhotoPreview').innerHTML = '';
         if (cadet.photoUrl) {
@@ -732,12 +924,19 @@
     function closeModal() {
       document.getElementById('editModal').style.display = 'none';
       document.getElementById('editPhotoInput').value = '';
+      document.getElementById('editPassword').value = '';
+      document.getElementById('editPresentAddress').value = '';
+      document.getElementById('editPermanentAddress').value = '';
+      document.getElementById('editFathersName').value = '';
+      document.getElementById('editMothersName').value = '';
+      document.getElementById('editMobileWhatsapp').value = '';
     }
 
     // Save edit - upload image to Cloudinary first, then update cadet profile
     async function saveEdit() {
       const msg = document.getElementById('editMsg');
       const photoInput = document.getElementById('editPhotoInput');
+      const saveBtn = document.querySelector('#editModal .btn-add');
 
       // Prepare cadet data
       const cadetData = {
@@ -747,7 +946,24 @@
         rank: document.getElementById('editRank').value,
         shift: document.getElementById('editShift').value,
         nationality: 'Bangladeshi',
+        presentAddress: document.getElementById('editPresentAddress').value,
+        permanentAddress: document.getElementById('editPermanentAddress').value,
+        fathersName: document.getElementById('editFathersName').value,
+        mothersName: document.getElementById('editMothersName').value,
+        mobileWhatsapp: document.getElementById('editMobileWhatsapp').value,
       };
+
+      const newPass = document.getElementById('editPassword').value;
+      if (newPass) {
+        cadetData.password = newPass;
+      }
+
+      // Loading state
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving...';
+      }
+      msg.innerHTML = '<div class="info">Saving changes...</div>';
 
       try {
         // Step 1: Upload image to Cloudinary via /api/upload if a photo is selected
@@ -757,21 +973,21 @@
 
           const uploadRes = await fetch(API_URL + '/api/upload', {
             method: 'POST',
-            headers: authHeaders(), // Include auth for authorization
+            headers: authHeaders(),
             body: uploadFormData
           });
           const uploadResult = await uploadRes.json();
 
           if (!uploadRes.ok) {
             msg.innerHTML = '<div class="error">' + (uploadResult.error || 'Image upload failed') + '</div>';
+            if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Changes'; }
             return;
           }
 
-          // Step 2: Include the Cloudinary URL in the cadet data
           cadetData.photoUrl = uploadResult.url;
         }
 
-        // Step 3: Update cadet profile with photo_url (if uploaded)
+        // Step 2: Update cadet profile
         const res = await fetch(API_URL + '/students/' + currentCadetNo, {
           method: 'PUT',
           headers: authHeaders({ 'Content-Type': 'application/json' }),
@@ -781,15 +997,15 @@
 
         if (res.ok) {
           msg.innerHTML = '<div class="success">' + result.message + '</div>';
-          setTimeout(() => {
-            closeModal();
-            loadCadets(document.getElementById('searchCadets').value);
-          }, 1000);
+          closeModal();
+          loadCadets(document.getElementById('searchCadets').value);
         } else {
           msg.innerHTML = '<div class="error">' + result.error + '</div>';
         }
       } catch (e) {
         msg.innerHTML = '<div class="error">Server error</div>';
+      } finally {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Changes'; }
       }
     }
 

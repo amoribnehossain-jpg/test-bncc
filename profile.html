@@ -773,17 +773,23 @@
     }
 
     const saved = localStorage.getItem('bmarpc_cadet_token');
-    if (saved) {
-      const cadet = JSON.parse(saved).cadet;
-      document.getElementById('profileBadge').innerHTML = '<i class="fas fa-star"></i> ' + cadet.rank;
-      document.getElementById('profileName').textContent = cadet.name;
-      document.getElementById('profileCadetNo').textContent = cadet.cadetNo;
-      document.getElementById('profileRollSec').textContent = cadet.rollSec || 'N/A';
-      document.getElementById('profileBatch').textContent = cadet.batch || 'N/A';
-      document.getElementById('profileShift').textContent = cadet.shift;
-      document.getElementById('profileNationality').textContent = cadet.nationality;
-      document.getElementById('profileSex').textContent = cadet.sex;
-      document.getElementById('profileRank').textContent = cadet.rank;
+    if (!saved) {
+      window.location.href = 'login.html';
+    }
+    const tokenData = JSON.parse(saved);
+    // Server looks up cadets by cadet_no, not numeric id
+    const cadetId = tokenData.cadet?.cadetNo || tokenData.cadetNo || tokenData.cadet?.id;
+
+    function renderProfile(cadet) {
+      document.getElementById('profileBadge').innerHTML = '<i class="fas fa-star"></i> ' + (cadet.rank || 'Cadet');
+      document.getElementById('profileName').textContent = cadet.name || '-';
+      document.getElementById('profileCadetNo').textContent = cadet.cadetNo || '-';
+      document.getElementById('profileRollSec').textContent = cadet.rollSec || '-';
+      document.getElementById('profileBatch').textContent = cadet.batch || '-';
+      document.getElementById('profileShift').textContent = cadet.shift || '-';
+      document.getElementById('profileNationality').textContent = cadet.nationality || 'Bangladeshi';
+      document.getElementById('profileSex').textContent = cadet.sex || '-';
+      document.getElementById('profileRank').textContent = cadet.rank || '-';
       document.getElementById('lastUpdated').innerHTML = '<p>Last updated: ' + new Date().toLocaleString() + '</p>';
       if (cadet.is_admin) {
         document.getElementById('admin-controls').style.display = 'block';
@@ -793,14 +799,8 @@
         const latest = cadet.attendance[cadet.attendance.length - 1];
         document.getElementById('attendance-status').innerHTML = '<i class="fas fa-user-' + (latest.status === 'Present' ? 'check-circle' : 'times-circle') + '"></i> ' + latest.status;
       }
-
-      // Update mobile header with cadet's name and rank
-      if (cadet.full_name) {
-        document.getElementById('header-cadet-name').textContent = cadet.full_name;
-      } else if (cadet.name) {
-        document.getElementById('header-cadet-name').textContent = cadet.name;
-      }
-      document.getElementById('header-cadet-rank').textContent = cadet.rank;
+      document.getElementById('header-cadet-name').textContent = cadet.full_name || cadet.name || '-';
+      document.getElementById('header-cadet-rank').textContent = cadet.rank || '-';
       if (cadet.photoUrl) {
         const photoEl = document.getElementById('profilePhoto');
         photoEl.src = cadet.photoUrl;
@@ -808,12 +808,34 @@
       } else {
         document.getElementById('profilePhotoSection').innerHTML = '<div style="width:140px; height:140px; border:4px solid var(--accent); border-radius:50%; background:linear-gradient(135deg, var(--accent), var(--accent-dark)); display:flex; align-items:center; justify-content:center; margin:0 auto;"><i class="fas fa-user" style="font-size:60px; color:var(--white); opacity:0.8;"></i></div>';
       }
-
-      // Load this cadet's attendance records
-      loadAttendance(cadet.id);
-    } else {
-      window.location.href = 'login.html';
+      loadAttendance(cadet.id || cadet.cadetNo);
     }
+
+    // Fetch fresh cadet data from server to reflect admin edits
+    async function loadProfile() {
+      try {
+        const res = await fetch(API_URL + '/students/' + cadetId, { headers: authHeaders() });
+        const result = await res.json();
+        if (!res.ok || !result.cadet) throw new Error(result.error || 'Cadet not found');
+        const cadet = result.cadet;
+
+        // Update localStorage with fresh data
+        tokenData.cadet = cadet;
+        localStorage.setItem('bmarpc_cadet_token', JSON.stringify(tokenData));
+
+        renderProfile(cadet);
+      } catch (e) {
+        console.error('Profile fetch failed, using cached data:', e);
+        // Fallback to localStorage data if fetch fails
+        const cadet = tokenData.cadet || tokenData;
+        if (!cadet || (!cadet.name && !cadet.cadetNo)) {
+          document.getElementById('lastUpdated').innerHTML = '<p style="color:#c82333;">Error loading profile. Please log in again.</p>';
+          return;
+        }
+        renderProfile(cadet);
+      }
+    }
+    loadProfile();
 
     // Search cadets in profile
     document.getElementById('searchCadetsProfile')?.addEventListener('input', function(e) {
