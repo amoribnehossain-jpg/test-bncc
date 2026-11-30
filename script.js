@@ -3,7 +3,7 @@ const hamburger = document.querySelector('.hamburger');
 const navMenu = document.querySelector('.nav-menu');
 
 // Fetch and display notices
-const API_URL = 'https://bncc-2.onrender.com';
+const API_URL = window.ENV?.API_URL || 'https://bncc-2.onrender.com';
 
 async function loadNotices() {
   const container = document.getElementById('notices-container');

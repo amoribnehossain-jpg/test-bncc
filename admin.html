@@ -441,7 +441,7 @@
       }
     })();
 
-    const API_URL = 'https://bncc.onrender.com';
+    const API_URL = window.ENV?.API_URL || 'https://bncc.onrender.com';
 
     function getAdminToken() {
       const raw = localStorage.getItem('bmarpc_cadet_jwt') || localStorage.getItem('bmarpc_cadet_token');

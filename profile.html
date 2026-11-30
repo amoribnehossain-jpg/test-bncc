@@ -645,8 +645,9 @@
 
     <button onclick="logout()" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
   </div>
+  <script src="config.js"></script>
   <script>
-    const API_URL = 'https://bncc.onrender.com';
+    const API_URL = window.ENV?.API_URL || 'https://bncc.onrender.com';
 
     function logout() {
       localStorage.removeItem('bmarpc_cadet_token');
