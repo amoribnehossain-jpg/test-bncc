@@ -48,11 +48,26 @@ if (!supabaseUrl || !supabaseKey) {
 const supabase = createClient(supabaseUrl, supabaseKey);
 
 // Configure Cloudinary
-cloudinary.config({
+// Supports either the combined CLOUDINARY_URL format
+//   cloudinary://<api_key>:<api_secret>@<cloud_name>
+// or the three separate env vars CLOUDINARY_CLOUD_NAME / _API_KEY / _API_SECRET
+let cloudinaryConfig = {
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET,
-});
+};
+if (process.env.CLOUDINARY_URL) {
+  const url = new URL(process.env.CLOUDINARY_URL);
+  cloudinaryConfig = {
+    cloud_name: url.host,
+    api_key: url.username,
+    api_secret: url.password,
+  };
+}
+cloudinary.config(cloudinaryConfig);
+if (!cloudinaryConfig.cloud_name || !cloudinaryConfig.api_key || !cloudinaryConfig.api_secret) {
+  console.error('WARNING: Cloudinary is not fully configured (check CLOUDINARY_URL or CLOUDINARY_CLOUD_NAME / _API_KEY / _API_SECRET env vars)');
+}
 
 // Multer config with CloudinaryStorage
 const cloudinaryStorage = new CloudinaryStorage({
@@ -651,6 +666,19 @@ app.get('/api/admin/attendance-summary', verifyAdmin, async (req, res) => {
 });
 
 // ---------- Boot ----------
+
+// JSON error handler so upload/multer errors return readable JSON instead of HTML
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  console.error('Request error:', err.message);
+  if (err.name === 'MulterError') {
+    return res.status(400).json({ error: 'File upload error: ' + err.message });
+  }
+  if (err.message === 'Only image files are allowed!') {
+    return res.status(400).json({ error: 'Only image files are allowed!' });
+  }
+  res.status(500).json({ error: err.message || 'Internal server error' });
+});
 
 seedDefaultUsers().catch(err => console.error('Seed failed:', err.message));
 
