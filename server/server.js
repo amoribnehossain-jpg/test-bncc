@@ -235,6 +235,7 @@ app.post('/login', async (req, res) => {
       ...safe,
       cadetNo: safe.cadet_no,
       rollSec: safe.roll_sec,
+      photoUrl: safe.photo_url || '',
       is_admin: Boolean(cadet.is_admin),
       attendance: safe.attendance || [],
       lastUpdated: safe.last_updated || safe.created_at
