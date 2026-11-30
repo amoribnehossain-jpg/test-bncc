@@ -7,6 +7,8 @@ const path = require('path');
 const fs = require('fs');
 const jwt = require('jsonwebtoken');
 const { createClient } = require('@supabase/supabase-js');
+const { v2: cloudinary } = require('cloudinary');
+const { CloudinaryStorage } = require('multer-storage-cloudinary');
 
 const app = express();
 
@@ -33,14 +35,42 @@ if (!supabaseUrl || !supabaseKey) {
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 
-// Create uploads directory if not exists
+// Configure Cloudinary
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
+// Multer config with CloudinaryStorage
+const cloudinaryStorage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: 'bmarpc-cadets',
+    allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
+    transformation: [{ width: 800, height: 800, crop: 'limit' }],
+  },
+});
+
+const upload = multer({
+  storage: cloudinaryStorage,
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith('image/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only image files are allowed!'), false);
+    }
+  }
+});
+
+// Legacy local upload for backward compatibility (notices)
 const uploadDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-// Multer config
-const storage = multer.diskStorage({
+const localStorage = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, uploadDir);
   },
@@ -50,9 +80,9 @@ const storage = multer.diskStorage({
   }
 });
 
-const upload = multer({
-  storage: storage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+const localUpload = multer({
+  storage: localStorage,
+  limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if (file.mimetype.startsWith('image/')) {
       cb(null, true);
@@ -86,8 +116,26 @@ async function seedDefaultUsers() {
 app.get('/', (req, res) => res.send('Server running'));
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
-// Serve uploaded files
+// Serve uploaded files (legacy)
 app.use('/uploads', express.static(uploadDir));
+
+// ---------- Cloudinary Upload ----------
+app.post('/api/upload', upload.single('image'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No image file provided' });
+    }
+    // CloudinaryStorage puts the result in req.file.path (secure URL)
+    res.json({
+      message: 'Image uploaded successfully',
+      url: req.file.path,
+      publicId: req.file.filename,
+    });
+  } catch (err) {
+    console.error('Upload error:', err);
+    res.status(500).json({ error: 'Upload failed' });
+  }
+});
 
 // ---------- Auth / RBAC ----------
 
@@ -170,7 +218,7 @@ app.post('/login', async (req, res) => {
 // ---------- Register ----------
 
 app.post('/register', verifyAdmin, upload.single('photo'), async (req, res) => {
-  const { name, cadetNo, password, rollSec, batch, rank, shift, nationality, sex } = req.body;
+  const { name, cadetNo, password, rollSec, batch, rank, shift, nationality, sex, photoUrl } = req.body;
 
   if (!name || !cadetNo || !password) {
     return res.status(400).json({ error: 'Name, Cadet No, and Password are required' });
@@ -188,9 +236,12 @@ app.post('/register', verifyAdmin, upload.single('photo'), async (req, res) => {
 
   const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
 
-  let photoUrl = '';
+  let finalPhotoUrl = '';
   if (req.file) {
-    photoUrl = `/uploads/${req.file.filename}`;
+    finalPhotoUrl = req.file.path; // Cloudinary secure URL from direct upload
+  }
+  if (photoUrl) {
+    finalPhotoUrl = photoUrl; // Cloudinary URL from /api/upload
   }
 
   const { error } = await supabase.from('cadets').insert({
@@ -203,12 +254,12 @@ app.post('/register', verifyAdmin, upload.single('photo'), async (req, res) => {
     shift: shift || 'EV',
     nationality: nationality || 'Bangladeshi',
     sex: sex || 'Male',
-    photo_url: photoUrl,
+    photo_url: finalPhotoUrl,
   });
 
   if (error) return res.status(500).json({ error: error.message });
 
-  res.status(201).json({ message: 'User registered successfully', cadetNo, photoUrl });
+  res.status(201).json({ message: 'User registered successfully', cadetNo, photoUrl: finalPhotoUrl });
 });
 
 // ---------- Notices ----------
@@ -234,7 +285,7 @@ app.get('/notices', async (req, res) => {
   res.json({ notices: mapped });
 });
 
-app.post('/notices', verifyAdmin, upload.single('image'), async (req, res) => {
+app.post('/notices', verifyAdmin, localUpload.single('image'), async (req, res) => {
   const { title, content, type } = req.body;
   if (!title || !content) {
     return res.status(400).json({ error: 'Title and content are required' });
@@ -319,7 +370,7 @@ app.get('/students/:cadetNo', async (req, res) => {
 });
 
 app.put('/students/:cadetNo', verifyAdmin, upload.single('photo'), async (req, res) => {
-  const { name, rollSec, batch, rank, shift, nationality, sex } = req.body;
+  const { name, rollSec, batch, rank, shift, nationality, sex, photoUrl } = req.body;
 
   const updatePayload = {};
   if (name) updatePayload.name = name;
@@ -329,7 +380,8 @@ app.put('/students/:cadetNo', verifyAdmin, upload.single('photo'), async (req, r
   if (shift) updatePayload.shift = shift;
   if (nationality) updatePayload.nationality = nationality;
   if (sex) updatePayload.sex = sex;
-  if (req.file) updatePayload.photo_url = `/uploads/${req.file.filename}`;
+  if (req.file) updatePayload.photo_url = req.file.path; // Cloudinary secure URL from direct upload
+  if (photoUrl) updatePayload.photo_url = photoUrl; // Cloudinary URL from /api/upload
 
   updatePayload.last_updated = new Date().toISOString();
 
@@ -389,7 +441,7 @@ app.get('/api/cadets', async (req, res) => {
 app.get('/api/cadets/:cadet_no', apiCadetsHandler);
 
 app.put('/api/cadets/:cadet_no', verifyAdmin, upload.single('photo'), async (req, res) => {
-  const { name, rollSec, batch, rank, shift, nationality, sex } = req.body;
+  const { name, rollSec, batch, rank, shift, nationality, sex, photoUrl } = req.body;
   const updatePayload = {};
   if (name) updatePayload.name = name;
   if (rollSec) updatePayload.roll_sec = rollSec;
@@ -398,7 +450,8 @@ app.put('/api/cadets/:cadet_no', verifyAdmin, upload.single('photo'), async (req
   if (shift) updatePayload.shift = shift;
   if (nationality) updatePayload.nationality = nationality;
   if (sex) updatePayload.sex = sex;
-  if (req.file) updatePayload.photo_url = `/uploads/${req.file.filename}`;
+  if (req.file) updatePayload.photo_url = req.file.path; // Cloudinary secure URL from direct upload
+  if (photoUrl) updatePayload.photo_url = photoUrl; // Cloudinary URL from /api/upload
   updatePayload.last_updated = new Date().toISOString();
 
   const { data, error } = await supabase

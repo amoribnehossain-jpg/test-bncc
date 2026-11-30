@@ -8,7 +8,7 @@
 // Backend API URL - Update this for your deployment
 window.ENV = {
   // Production (deployed backend on Render/Railway/Heroku)
-  API_URL: 'https://bncc-backend.onrender.com',
+  API_URL: 'https://bncc-s1ml.onrender.com',
 
   // Local development (uncomment and comment above for local testing)
   // API_URL: 'http://localhost:3000'

@@ -536,37 +536,58 @@
       }
     }
 
-    // Add Cadet
+    // Add Cadet - upload image to Cloudinary first, then register cadet
     async function addCadet() {
-      const formData = new FormData();
-      formData.append('name', document.getElementById('name').value);
-      formData.append('cadetNo', document.getElementById('cadetNo').value);
-      formData.append('password', document.getElementById('password').value);
-      formData.append('rollSec', document.getElementById('rollSec').value);
-      formData.append('batch', document.getElementById('batch').value);
-      formData.append('rank', document.getElementById('rank').value);
-      formData.append('shift', document.getElementById('shift').value);
-      formData.append('nationality', 'Bangladeshi');
-
-      const photoInput = document.getElementById('photoInput');
-      if (photoInput.files && photoInput.files[0]) {
-        formData.append('photo', photoInput.files[0]);
-      }
-
       const msg = document.getElementById('msg');
+      const photoInput = document.getElementById('photoInput');
 
-      if (!formData.get('name') || !formData.get('cadetNo') || !formData.get('password')) {
+      // Prepare cadet data
+      const cadetData = {
+        name: document.getElementById('name').value,
+        cadetNo: document.getElementById('cadetNo').value,
+        password: document.getElementById('password').value,
+        rollSec: document.getElementById('rollSec').value,
+        batch: document.getElementById('batch').value,
+        rank: document.getElementById('rank').value,
+        shift: document.getElementById('shift').value,
+        nationality: 'Bangladeshi',
+      };
+
+      if (!cadetData.name || !cadetData.cadetNo || !cadetData.password) {
         msg.innerHTML = '<div class="error">Name, Cadet No, and Password are required</div>';
         return;
       }
 
       try {
+        // Step 1: Upload image to Cloudinary via /api/upload if a photo is selected
+        if (photoInput.files && photoInput.files[0]) {
+          const uploadFormData = new FormData();
+          uploadFormData.append('image', photoInput.files[0]);
+
+          const uploadRes = await fetch(API_URL + '/api/upload', {
+            method: 'POST',
+            headers: authHeaders(), // Include auth for authorization
+            body: uploadFormData
+          });
+          const uploadResult = await uploadRes.json();
+
+          if (!uploadRes.ok) {
+            msg.innerHTML = '<div class="error">' + (uploadResult.error || 'Image upload failed') + '</div>';
+            return;
+          }
+
+          // Step 2: Include the Cloudinary URL in the cadet data
+          cadetData.photoUrl = uploadResult.url;
+        }
+
+        // Step 3: Register cadet with photo_url (if uploaded)
         const res = await fetch(API_URL + '/register', {
           method: 'POST',
-          headers: authHeaders(),
-          body: formData
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify(cadetData)
         });
         const result = await res.json();
+
         if (res.ok) {
           msg.innerHTML = '<div class="success">' + result.message + '</div>';
           msg.className = '';
@@ -712,28 +733,48 @@
       document.getElementById('editPhotoInput').value = '';
     }
 
-    // Save edit
+    // Save edit - upload image to Cloudinary first, then update cadet profile
     async function saveEdit() {
-      const formData = new FormData();
-      formData.append('name', document.getElementById('editName').value);
-      formData.append('rollSec', document.getElementById('editRollSec').value);
-      formData.append('batch', document.getElementById('editBatch').value);
-      formData.append('rank', document.getElementById('editRank').value);
-      formData.append('shift', document.getElementById('editShift').value);
-      formData.append('nationality', 'Bangladeshi');
-
-      const photoInput = document.getElementById('editPhotoInput');
-      if (photoInput.files && photoInput.files[0]) {
-        formData.append('photo', photoInput.files[0]);
-      }
-
       const msg = document.getElementById('editMsg');
+      const photoInput = document.getElementById('editPhotoInput');
+
+      // Prepare cadet data
+      const cadetData = {
+        name: document.getElementById('editName').value,
+        rollSec: document.getElementById('editRollSec').value,
+        batch: document.getElementById('editBatch').value,
+        rank: document.getElementById('editRank').value,
+        shift: document.getElementById('editShift').value,
+        nationality: 'Bangladeshi',
+      };
 
       try {
+        // Step 1: Upload image to Cloudinary via /api/upload if a photo is selected
+        if (photoInput.files && photoInput.files[0]) {
+          const uploadFormData = new FormData();
+          uploadFormData.append('image', photoInput.files[0]);
+
+          const uploadRes = await fetch(API_URL + '/api/upload', {
+            method: 'POST',
+            headers: authHeaders(), // Include auth for authorization
+            body: uploadFormData
+          });
+          const uploadResult = await uploadRes.json();
+
+          if (!uploadRes.ok) {
+            msg.innerHTML = '<div class="error">' + (uploadResult.error || 'Image upload failed') + '</div>';
+            return;
+          }
+
+          // Step 2: Include the Cloudinary URL in the cadet data
+          cadetData.photoUrl = uploadResult.url;
+        }
+
+        // Step 3: Update cadet profile with photo_url (if uploaded)
         const res = await fetch(API_URL + '/students/' + currentCadetNo, {
           method: 'PUT',
-          headers: authHeaders(),
-          body: formData
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify(cadetData)
         });
         const result = await res.json();
 
