@@ -323,6 +323,7 @@ app.get('/notices', async (req, res) => {
   res.json({ notices: mapped });
 });
 
+// POST to add a new notice (with optional image)
 app.post('/notices', verifyAdmin, localUpload.single('image'), async (req, res) => {
   const { title, content, type } = req.body;
   if (!title || !content) {
@@ -346,6 +347,48 @@ app.post('/notices', verifyAdmin, localUpload.single('image'), async (req, res) 
     message: 'Notice added successfully',
     notice: {
       _id: 1,
+      id: data.id,
+      title: data.title,
+      content: data.content,
+      type: data.type,
+      imageUrl: data.image_url || '',
+      createdAt: data.created_at,
+    },
+  });
+});
+
+// PUT to update an existing notice (preserves the image unless a new one is uploaded)
+app.put('/notices/:id', verifyAdmin, localUpload.single('image'), async (req, res) => {
+  const { title, content, type } = req.body;
+  if (!title || !content) {
+    return res.status(400).json({ error: 'Title and content are required' });
+  }
+
+  let imageUrl;
+  if (req.file) {
+    imageUrl = `/uploads/${req.file.filename}`;
+  } else {
+    const { data: existing } = await supabase
+      .from('notices')
+      .select('image_url')
+      .eq('id', req.params.id)
+      .single();
+    imageUrl = existing?.image_url || '';
+  }
+
+  const { data, error } = await supabase
+    .from('notices')
+    .update({ title, content, type: type || 'info', image_url: imageUrl })
+    .eq('id', req.params.id)
+    .select()
+    .single();
+
+  if (error) return res.status(500).json({ error: error.message });
+  if (!data) return res.status(404).json({ error: 'Notice not found' });
+
+  res.json({
+    message: 'Notice updated successfully',
+    notice: {
       id: data.id,
       title: data.title,
       content: data.content,

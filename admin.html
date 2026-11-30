@@ -627,6 +627,14 @@
       return h;
     }
 
+    // Notice images live on the API server's /uploads dir, so relative paths
+    // must be prefixed with API_URL to render on this (Netlify) host.
+    function absImgUrl(url) {
+      if (!url) return '';
+      if (/^https?:\/\//i.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return url;
+      return API_URL + (url.startsWith('/') ? url : '/' + url);
+    }
+
     // Preview selected notice image
     document.getElementById('noticeImageInput')?.addEventListener('change', function(e) {
       const preview = document.getElementById('photoPreview');
@@ -818,8 +826,9 @@
                 year: 'numeric'
               }) + '</div>' +
               '<div class="notice-content">' + notice.content + '</div>' +
-              (notice.imageUrl ? '<img src="' + notice.imageUrl + '" alt="' + notice.title + '" style="margin-top: 0.75rem; max-height: 150px; object-fit: cover;">' : '') +
+              (notice.imageUrl ? '<img src="' + absImgUrl(notice.imageUrl) + '" alt="' + notice.title + '" style="margin-top: 0.75rem; max-height: 150px; object-fit: cover;">' : '') +
               '<div class="notice-actions">' +
+                '<button class="btn-edit" onclick="openEditNotice(\'' + notice.id + '\', \'' + notice.title.replace(/'/g, "\\'") + '\', \'' + notice.content.replace(/'/g, "\\'") + '\', \'' + notice.type + '\', \'' + (notice.imageUrl || '').replace(/'/g, "\\'") + '\')">Edit</button>' +
                 '<button class="btn-delete" onclick="deleteNotice(\'' + notice.id + '\')">Delete</button>' +
               '</div>' +
             '</div>';
@@ -840,9 +849,95 @@
         const result = await res.json();
         if (res.ok) {
           document.getElementById('notice-' + id).remove();
+        } else {
+          alert(result.error || 'Failed to delete notice');
         }
       } catch(e) {
         alert('Error deleting notice');
+      }
+    }
+
+    // Edit notice - populate form and switch to edit mode
+    let editingNoticeId = null;
+
+    function openEditNotice(id, title, content, type, imageUrl) {
+      editingNoticeId = id;
+      document.getElementById('noticeTitle').value = title;
+      document.getElementById('noticeContent').value = content;
+      document.getElementById('noticeType').value = type;
+      document.getElementById('noticeImageInput').value = '';
+      document.getElementById('photoPreview').innerHTML = absImgUrl(imageUrl)
+        ? '<img src="' + absImgUrl(imageUrl) + '">'
+        : '';
+
+      // Change button to update mode
+      const addBtn = document.querySelector('#notice-form .btn-add, button[onclick="addNotice()"]');
+      if (addBtn) {
+        addBtn.textContent = 'Update Notice';
+        addBtn.onclick = updateNotice;
+      }
+
+      // Scroll to form
+      document.getElementById('noticeTitle').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function updateNotice() {
+      if (!editingNoticeId) return;
+
+      const title = document.getElementById('noticeTitle').value;
+      const content = document.getElementById('noticeContent').value;
+      const type = document.getElementById('noticeType').value;
+      const formData = new FormData();
+      formData.append('title', title);
+      formData.append('content', content);
+      formData.append('type', type);
+
+      const imageInput = document.getElementById('noticeImageInput');
+      if (imageInput.files && imageInput.files[0]) {
+        formData.append('image', imageInput.files[0]);
+      }
+
+      const msg = document.getElementById('noticeMsg');
+
+      if (!title || !content) {
+        msg.innerHTML = '<div class="error">Title and content are required</div>';
+        return;
+      }
+
+      try {
+        const res = await fetch(API_URL + '/notices/' + editingNoticeId, {
+          method: 'PUT',
+          headers: authHeaders(),
+          body: formData
+        });
+        const result = await res.json();
+
+        if (res.ok) {
+          msg.innerHTML = '<div class="success">Notice updated successfully</div>';
+          msg.className = '';
+
+          // Reset form to add mode
+          editingNoticeId = null;
+          document.getElementById('noticeTitle').value = '';
+          document.getElementById('noticeContent').value = '';
+          document.getElementById('noticeType').value = 'info';
+          document.getElementById('noticeImageInput').value = '';
+          document.getElementById('photoPreview').innerHTML = '';
+
+          const addBtn = document.querySelector('#notice-form .btn-add, button[onclick="addNotice()"]');
+          if (addBtn) {
+            addBtn.textContent = 'Add Notice';
+            addBtn.onclick = addNotice;
+          }
+
+          loadNotices();
+        } else {
+          msg.innerHTML = '<div class="error">' + (result.error || 'Failed to update notice') + '</div>';
+          msg.className = '';
+        }
+      } catch(e) {
+        msg.innerHTML = '<div class="error">Server error</div>';
+        msg.className = '';
       }
     }
 

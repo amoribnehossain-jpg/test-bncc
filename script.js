@@ -3,7 +3,7 @@ const hamburger = document.querySelector('.hamburger');
 const navMenu = document.querySelector('.nav-menu');
 
 // Fetch and display notices
-const API_URL = window.ENV?.API_URL || 'https://bncc-2.onrender.com';
+const API_URL = window.ENV?.API_URL || 'https://bncc-s1ml.onrender.com';
 
 async function loadNotices() {
   const container = document.getElementById('notices-container');
@@ -37,6 +37,15 @@ async function loadNotices() {
   }
 }
 
+// Make a (possibly relative) image URL renderable from the site host.
+// Notice images live on the API server's local /uploads dir, so relative
+// paths must be prefixed with API_URL to load on Netlify.
+function absImgUrl(url) {
+  if (!url) return '';
+  if (/^https?:\/\//i.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return url;
+  return API_URL + (url.startsWith('/') ? url : '/' + url);
+}
+
 function formatNotice(notice) {
   const date = new Date(notice.createdAt).toLocaleDateString('en-US', {
     day: 'numeric',
@@ -44,19 +53,22 @@ function formatNotice(notice) {
     year: 'numeric'
   });
 
-  let typeClass = 'info';
+  let typeClass = 'general';
   if (notice.type === 'urgent') typeClass = 'urgent';
-  else if (notice.type === 'upcoming') typeClass = 'upcoming';
+  else if (notice.type === 'upcoming') typeClass = 'training';
+  else if (notice.type === 'info') typeClass = 'general';
+
+  const imgSrc = absImgUrl(notice.imageUrl);
 
   return `
-    <div class="notice-item scroll-reveal stagger-${notice._id}">
-      <div class="notice-header">
+    <div class="notice-card scroll-reveal stagger-${notice._id}">
+      <div class="notice-card-header">
+        <span class="notice-category ${typeClass}">${notice.type.charAt(0).toUpperCase() + notice.type.slice(1)}</span>
         <span class="notice-date">${date}</span>
-        <span class="notice-type ${typeClass}">${notice.type.toUpperCase()}</span>
       </div>
-      <h4>${notice.title}</h4>
-      <p>${notice.content}</p>
-      ${notice.imageUrl ? `<img src="${notice.imageUrl}" alt="${notice.title}" class="notice-image">` : ''}
+      <h3 class="notice-title">${notice.title}</h3>
+      <p class="notice-desc">${notice.content}</p>
+      ${imgSrc ? `<img src="${imgSrc}" alt="${notice.title}" style="margin-top: 0.75rem; max-height: 150px; object-fit: cover;">` : ''}
     </div>
   `;
 }
