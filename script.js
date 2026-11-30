@@ -25,6 +25,11 @@ async function loadNotices() {
         </div>
       `;
     }
+    // Cards/placeholder are injected after the page-load observer was built,
+    // so they still sit at opacity:0 until observed. Re-observe the dynamic ones.
+    container.querySelectorAll('.scroll-reveal, .scroll-reveal-up').forEach(el => {
+      scrollRevealObserver.observe(el);
+    });
   } catch (e) {
     container.innerHTML = `
       <div class="notice-placeholder scroll-reveal-up">
@@ -34,6 +39,9 @@ async function loadNotices() {
         </div>
       </div>
     `;
+    container.querySelectorAll('.scroll-reveal, .scroll-reveal-up').forEach(el => {
+      scrollRevealObserver.observe(el);
+    });
   }
 }
 
