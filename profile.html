@@ -562,6 +562,16 @@
           </div>
         </div>
         <div class="cv-section">
+          <h3><i class="fas fa-key"></i> Change Password</h3>
+          <div class="cv-row" style="flex-direction: column; gap: 0.5rem;">
+            <input type="password" id="curPw" placeholder="Current password" style="padding:0.5rem;border:1px solid var(--border);border-radius:8px;width:100%;max-width:320px;">
+            <input type="password" id="newPw" placeholder="New password" style="padding:0.5rem;border:1px solid var(--border);border-radius:8px;width:100%;max-width:320px;">
+            <input type="password" id="confirmPw" placeholder="Confirm new password" style="padding:0.5rem;border:1px solid var(--border);border-radius:8px;width:100%;max-width:320px;">
+            <button class="btn btn-primary" onclick="changePassword()" style="align-self:flex-start;">Update Password</button>
+            <p id="pwMsg" style="margin:0;font-size:0.9rem;"></p>
+          </div>
+        </div>
+        <div class="cv-section">
           <h3><i class="fas fa-globe"></i> Training Details</h3>
           <div class="cv-row">
             <div class="cv-item">
@@ -835,6 +845,36 @@
         renderProfile(cadet);
       }
     }
+    async function changePassword() {
+      const cur = document.getElementById('curPw').value;
+      const nw  = document.getElementById('newPw').value;
+      const cf  = document.getElementById('confirmPw').value;
+      const msg = document.getElementById('pwMsg');
+
+      if (!nw) { msg.textContent = 'New password is required.'; msg.style.color = '#c82333'; return; }
+      if (nw !== cf) { msg.textContent = 'New passwords do not match.'; msg.style.color = '#c82333'; return; }
+
+      msg.textContent = 'Updating…'; msg.style.color = '#666';
+      try {
+        const res = await fetch(API_URL + '/api/cadets/' + cadetId + '/change-password', {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ currentPassword: cur, newPassword: nw })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          msg.textContent = 'Password updated successfully.'; msg.style.color = '#2e7d32';
+          document.getElementById('curPw').value = '';
+          document.getElementById('newPw').value = '';
+          document.getElementById('confirmPw').value = '';
+        } else {
+          msg.textContent = data.error || 'Failed to update password.'; msg.style.color = '#c82333';
+        }
+      } catch (e) {
+        msg.textContent = 'Server unavailable. Please try again.'; msg.style.color = '#c82333';
+      }
+    }
+
     loadProfile();
 
     // Search cadets in profile
