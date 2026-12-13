@@ -596,6 +596,44 @@ app.put('/api/cadets/:cadet_no', verifyAdmin, upload.single('photo'), async (req
   res.json({ message: 'Cadet updated successfully', cadet: { ...safe, cadetNo: safe.cadet_no, rollSec: safe.roll_sec, photoUrl: safe.photo_url, presentAddress: safe.present_address || '', permanentAddress: safe.permanent_address || '', fathersName: safe.fathers_name || '', mothersName: safe.mothers_name || '', mobileWhatsapp: safe.mobile_whatsapp || '', lastUpdated: safe.last_updated } });
 });
 
+app.post('/api/cadets/:cadet_no/change-password', async (req, res) => {
+  try {
+    if (!req.user) return res.status(401).json({ error: 'Authentication required' });
+    if (req.user.cadetNo !== req.params.cadet_no) return res.status(403).json({ error: 'You can only change your own password' });
+
+    const { currentPassword, newPassword } = req.body;
+    if (!newPassword || typeof newPassword !== 'string') {
+      return res.status(400).json({ error: 'New password required' });
+    }
+
+    const { data: cadet, error: fetchErr } = await supabase
+      .from('cadets')
+      .select('password_hash')
+      .eq('cadet_no', req.params.cadet_no)
+      .single();
+
+    if (fetchErr || !cadet) return res.status(404).json({ error: 'Cadet not found' });
+
+    if (!currentPassword || typeof currentPassword !== 'string') {
+      return res.status(401).json({ error: 'Current password is incorrect' });
+    }
+    const isCorrect = await bcrypt.compare(currentPassword, cadet.password_hash);
+    if (!isCorrect) return res.status(401).json({ error: 'Current password is incorrect' });
+
+    const newHash = await bcrypt.hash(newPassword, BCRYPT_SALT_ROUNDS);
+    const { error: updateErr } = await supabase
+      .from('cadets')
+      .update({ password_hash: newHash, last_updated: new Date().toISOString() })
+      .eq('cadet_no', req.params.cadet_no);
+
+    if (updateErr) return res.status(500).json({ error: updateErr.message });
+
+    res.json({ message: 'Password updated' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.delete('/api/cadets/:cadet_no', verifyAdmin, async (req, res) => {
   const { data: deleted, error } = await supabase
     .from('cadets')
