@@ -722,6 +722,24 @@ app.get('/api/flight-days', async (req, res) => {
   res.json({ flightDays: data || [] });
 });
 
+app.delete('/api/flight-days/:id', verifyAdmin, async (req, res) => {
+  const { data: row } = await supabase
+    .from('flight_days')
+    .select('id, date')
+    .eq('id', req.params.id)
+    .maybeSingle();
+
+  if (!row) return res.status(404).json({ error: 'Flight day not found' });
+
+  const { error } = await supabase
+    .from('flight_days')
+    .delete()
+    .eq('id', req.params.id);
+
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ message: 'Flight day deleted', deleted: true, date: row.date });
+});
+
 app.post('/api/attendance', async (req, res) => {
   const records = req.body;
   if (!Array.isArray(records) || records.length === 0) {
