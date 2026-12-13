@@ -127,6 +127,15 @@
     }
     .fd-pill:hover { background: #bae6fd; transform: translateY(-1px); }
     .fd-pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .fd-pill-wrap { display: inline-flex; align-items: center; gap: 0.25rem; flex-shrink: 0; }
+    .fd-pill-del {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 1.35rem; height: 1.35rem; border-radius: 50%;
+      background: rgba(211, 47, 47, 0.08); border: 1px solid rgba(211, 47, 47, 0.35);
+      color: #d32f2f; font-size: 0.75rem; font-weight: 700; line-height: 1;
+      cursor: pointer; transition: all 0.15s; font-family: 'Montserrat', sans-serif;
+    }
+    .fd-pill-del:hover { background: #d32f2f; color: #fff; border-color: #d32f2f; }
     .att-table, .sum-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
     .att-table th, .sum-table th {
       background: #0f172a; color: #fff; padding: 0.7rem 1rem; text-align: left;
@@ -1137,7 +1146,10 @@
 
         row.innerHTML = days.map(function(fd) {
           const isActive = selectedFlightDay === fd.id ? ' active' : '';
-          return '<button class="fd-pill' + isActive + '" data-fd="' + fd.id + '" onclick="selectFlightDay(' + fd.id + ')">' + fmtDate(fd.date) + '</button>';
+          return '<span class="fd-pill-wrap" data-date="' + fd.date + '">' +
+            '<button class="fd-pill' + isActive + '" data-fd="' + fd.id + '" onclick="selectFlightDay(' + fd.id + ')">' + fmtDate(fd.date) + '</button>' +
+            '<button class="fd-pill-del" title="Delete this flight day" onclick="deleteFlightDay(' + fd.id + ')">✕</button>' +
+            '</span>';
         }).join('');
       } catch (e) {
         document.getElementById('fdPillRow').innerHTML = '<p style="color: var(--text-muted); font-size: 0.9rem;">Error loading flight days.</p>';
@@ -1175,6 +1187,48 @@
       });
 
       loadAttendanceForDay(fdId);
+    }
+
+    async function deleteFlightDay(fdId) {
+      const pillRow = document.getElementById('fdPillRow');
+      let row = null;
+      pillRow.querySelectorAll('.fd-pill-wrap').forEach(function(w) {
+        if (w.querySelector('.fd-pill[data-fd="' + fdId + '"]')) row = w;
+      });
+      const dateLabel = row && row.dataset.date ? fmtDate(row.dataset.date) : String(fdId);
+
+      if (!confirm('Permanently delete ' + dateLabel + ' and ALL of its attendance records? This cannot be undone.')) return;
+
+      try {
+        const res = await fetch(API_URL + '/api/flight-days/' + fdId, {
+          method: 'DELETE',
+          headers: authHeaders()
+        });
+        const result = await res.json().catch(function() { return {}; });
+
+        if (res.status === 403) {
+          alert('Admin access expired — please log in again.');
+          return;
+        }
+        if (res.status === 404) {
+          alert('Day no longer exists.');
+        }
+        if (!res.ok) {
+          alert(result.error || 'Failed to delete flight day.');
+          return;
+        }
+
+        if (selectedFlightDay === fdId) {
+          selectedFlightDay = null;
+          document.getElementById('attTableWrap').style.display = 'none';
+          document.getElementById('attTableBody').innerHTML = '';
+          document.getElementById('attMsg').innerHTML = '';
+        }
+        loadFlightDays();
+        loadSummary();
+      } catch (e) {
+        alert('Server unavailable.');
+      }
     }
 
     async function loadAttendanceForDay(fdId) {
