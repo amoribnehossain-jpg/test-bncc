@@ -1,6 +1,28 @@
 // Mobile Navigation Toggle
 const hamburger = document.querySelector('.hamburger');
 const navMenu = document.querySelector('.nav-menu');
+const navBackdrop = document.querySelector('.nav-backdrop');
+
+function openNav() {
+  navMenu?.classList.add('active');
+  hamburger?.classList.add('active');
+  navBackdrop?.classList.add('visible');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeNav() {
+  navMenu?.classList.remove('active');
+  hamburger?.classList.remove('active');
+  navBackdrop?.classList.remove('visible');
+  document.body.style.overflow = '';
+}
+
+hamburger?.addEventListener('click', () => {
+  if (navMenu?.classList.contains('active')) closeNav();
+  else openNav();
+});
+
+navBackdrop?.addEventListener('click', closeNav);
 
 // Fetch and display notices
 const API_URL = window.ENV?.API_URL || 'https://bncc-s1ml.onrender.com';
@@ -55,43 +77,51 @@ function absImgUrl(url) {
 }
 
 function formatNotice(notice) {
-  const date = new Date(notice.createdAt).toLocaleDateString('en-US', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric'
-  });
+  const d = new Date(notice.createdAt);
+  const day = String(d.getDate());
+  const month = d.toLocaleDateString('en-US', { month: 'short' });
+  const year = d.getFullYear();
 
+  let cardClass = 'notice-routine';
   let typeClass = 'general';
-  if (notice.type === 'urgent') typeClass = 'urgent';
-  else if (notice.type === 'upcoming') typeClass = 'training';
-  else if (notice.type === 'info') typeClass = 'general';
+  let typeLabel = 'General';
+  if (notice.type === 'urgent') {
+    cardClass = 'notice-urgent';
+    typeClass = 'urgent';
+    typeLabel = 'Urgent';
+  } else if (notice.type === 'upcoming') {
+    typeClass = 'training';
+    typeLabel = 'Training';
+  }
 
   const imgSrc = absImgUrl(notice.imageUrl);
 
   return `
-    <div class="notice-card scroll-reveal stagger-${notice._id}">
-      <div class="notice-card-header">
-        <span class="notice-category ${typeClass}">${notice.type.charAt(0).toUpperCase() + notice.type.slice(1)}</span>
-        <span class="notice-date">${date}</span>
+    <div class="notice-card ${cardClass} scroll-reveal">
+      <div class="notice-date-badge" aria-label="${day} ${month} ${year}">
+        <span class="day">${day}</span>
+        <span class="month">${month} ${year}</span>
       </div>
-      <h3 class="notice-title">${notice.title}</h3>
-      <p class="notice-desc">${notice.content}</p>
-      ${imgSrc ? `<img src="${imgSrc}" alt="${notice.title}" style="margin-top: 0.75rem; max-height: 150px; object-fit: cover;">` : ''}
+      <div class="notice-card-body">
+        <span class="notice-category ${typeClass}">${typeLabel}</span>
+        <h3 class="notice-title">${notice.title}</h3>
+        <p class="notice-desc">${notice.content}</p>
+        ${imgSrc ? `<img src="${imgSrc}" alt="${notice.title}">` : ''}
+      </div>
     </div>
   `;
 }
 
 loadNotices();
 
-hamburger?.addEventListener('click', () => {
-  navMenu.classList.toggle('active');
+// "View All Notices" — smooth-scroll back to the top of the notice list
+document.getElementById('viewAllNotices')?.addEventListener('click', () => {
+  document.getElementById('notices-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
 // Close nav when clicking a link
 document.querySelectorAll('.nav-menu a').forEach(link => {
-  link.addEventListener('click', () => {
-    navMenu.classList.remove('active');
-  });
+  link.addEventListener('click', closeNav);
 });
 
 // Active nav on scroll
@@ -143,6 +173,18 @@ enrollForm?.addEventListener('submit', async (e) => {
     submitBtn.disabled = false;
     setTimeout(() => { formResponse.innerHTML = ''; }, 6000);
   }
+});
+
+// File-input filename display for admin.html
+document.querySelectorAll('input[type="file"]').forEach(input => {
+  const label = input.closest('.file-upload')?.querySelector('.file-upload-btn')
+    || input.parentElement?.querySelector('label');
+  if (!label) return;
+  input.addEventListener('change', () => {
+    label.innerHTML = input.files.length
+      ? `<i class="fas fa-file-image"></i> ${input.files[0].name}`
+      : `<i class="fas fa-upload"></i> Choose Image`;
+  });
 });
 
 // Smooth scroll for anchor links

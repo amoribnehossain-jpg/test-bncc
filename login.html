@@ -52,6 +52,7 @@
     }
     .login-image {
       flex: 1;
+      align-self: stretch;
       background: url('images/hero-jets.jpeg') center center no-repeat;
       background-size: cover;
       min-height: 400px;
@@ -96,7 +97,7 @@
     }
     .logo-container h2 {
       font-family: 'Montserrat', sans-serif;
-      font-size: clamp(2rem, 5vw, 3rem);
+      font-size: clamp(1.5rem, 4vw, 2.25rem);
       font-weight: 700;
       margin: 0;
       letter-spacing: 0.5px;
@@ -206,6 +207,22 @@
     }
     .btn-primary:active {
       transform: translateY(0);
+    }
+    /* "Forgot Password?" — accent blue to match the login button */
+    .forgot-password {
+      text-align: center;
+      margin-top: 1rem;
+    }
+    .forgot-password a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: color 0.2s ease;
+    }
+    .forgot-password a:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
     }
     .response {
       text-align: center;
@@ -372,6 +389,7 @@
           <input type="password" id="password" placeholder="Enter your password" required>
         </div>
         <button type="submit" class="btn btn-primary">Login to Dashboard</button>
+        <div class="forgot-password"><a href="javascript:void(0)">Forgot Password?</a></div>
         <p id="response" class="response"></p>
       </form>
     </div>

@@ -21,6 +21,8 @@
       --text-muted: #6c757d;
       --border: #dee2e6;
       --radius: 12px;
+      --gunmetal: #475569;
+      --aviation-orange: #f97316;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -145,38 +147,50 @@
       color: var(--text);
       font-weight: 600;
     }
+    /* Real-time status: 3-column grid widget with uppercase labels */
     .real-time-status {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 2rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       margin-top: 1.5rem;
-      padding: 1.5rem;
-      background: var(--bg-light);
+      background: var(--white);
+      border: 1px solid #e2e8f0;
       border-radius: var(--radius);
+      overflow: hidden;
     }
     .status-item {
+      padding: 1.25rem 1rem;
       text-align: center;
+      border-right: 1px solid #e2e8f0;
     }
-    .status-item i {
-      font-size: 1.5rem;
-      color: var(--accent);
-      margin-bottom: 0.5rem;
+    .status-item:last-child {
+      border-right: none;
+    }
+    .status-label {
       display: block;
-    }
-    .status-item p {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
       color: var(--text-muted);
-      font-size: 0.9rem;
-      margin: 0;
+      margin-bottom: 0.5rem;
+    }
+    .status-value {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
     }
     .status-indicator {
       display: inline-block;
       width: 10px;
       height: 10px;
-      background: var(--accent);
+      background: #2e7d32;
       border-radius: 50%;
       animation: pulse 2s infinite;
-      margin-right: 8px;
+      flex-shrink: 0;
     }
     @keyframes pulse {
       0%, 100% { opacity: 1; }
@@ -185,10 +199,10 @@
     .last-updated {
       text-align: center;
       color: var(--text-muted);
-      font-size: 0.9rem;
-      margin-top: 2rem;
+      font-size: 0.85rem;
+      margin-top: 1rem;
       padding-top: 1rem;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid #e2e8f0;
     }
     .logout-btn {
       display: block;
@@ -213,6 +227,30 @@
     }
     .logout-btn i {
       margin-right: 0.5rem;
+    }
+    /* Admin Panel CTA — aviation orange, distinct from logout */
+    .admin-panel-btn {
+      display: inline-block;
+      padding: 0.6rem 1.4rem;
+      background: var(--aviation-orange);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius);
+      font-weight: 600;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-decoration: none;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(249, 115, 22, 0.3);
+    }
+    .admin-panel-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 18px rgba(249, 115, 22, 0.45);
+    }
+    .admin-panel-btn i {
+      margin-right: 0.4rem;
     }
     @media (max-width: 768px) {
       html {
@@ -333,29 +371,19 @@
       .cv-section .cv-value {
         font-size: 0.9rem;
       }
+      /* Stack real-time status vertically on mobile */
       .real-time-status {
-        flex-direction: row;
-        flex-wrap: wrap;
-        justify-content: center;
-        align-items: center;
-        gap: 15px;
-        padding: 1rem;
-        background: var(--bg-light);
-        border-radius: var(--radius);
-        margin-top: 1.5rem;
+        grid-template-columns: 1fr;
       }
-      .real-time-status .status-item {
-        text-align: center;
-        flex: 0 1 auto;
+      .status-item {
+        border-right: none;
+        border-bottom: 1px solid #e2e8f0;
       }
-      .real-time-status .status-item i {
-        font-size: 1.25rem;
-        margin-bottom: 0.25rem;
-        display: block;
+      .status-item:last-child {
+        border-bottom: none;
       }
-      .real-time-status p {
-        font-size: 0.8rem;
-        color: var(--text-muted);
+      .admin-panel-btn {
+        width: 100%;
       }
       .logout-btn {
         width: 100%;
@@ -374,6 +402,12 @@
         width: 100% !important;
         display: block !important;
         margin: 0 !important;
+        text-align: center;
+      }
+      #admin-controls .admin-panel-btn {
+        width: 100% !important;
+        display: block !important;
+        margin: 0 0 0.75rem 0 !important;
         text-align: center;
       }
       #cadet-management {
@@ -450,12 +484,7 @@
         margin: 1.5rem auto 0;
       }
       .real-time-status {
-        flex-wrap: wrap;
-        gap: 1rem;
-        padding: 1rem;
-      }
-      .status-item {
-        flex: 1 1 100px;
+        grid-template-columns: 1fr;
       }
     }
     .btn {
@@ -489,7 +518,7 @@
     .att-stat-card .att-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; }
     .att-table-profile { width: 100%; border-collapse: collapse; margin-top: 1rem; }
     .att-table-profile th, .att-table-profile td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); }
-    .att-table-profile th { background: var(--primary); color: var(--white); font-weight: 600; }
+    .att-table-profile th { background: var(--bg-light); color: var(--gunmetal); font-weight: 600; }
     .att-table-profile tbody tr:nth-child(odd) { background: #f8f9fa; }
     .att-badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 2rem;
       font-family: 'Montserrat', sans-serif; font-size: 0.75rem; font-weight: 600; }
@@ -524,7 +553,7 @@
           <i class="fas fa-user-shield" style="color: var(--accent);"></i> Admin Account
         </p>
         <button onclick="toggleAdminControls()" class="btn btn-primary" style="margin: 0 0 0.75rem 0; display: inline-block;"><i class="fas fa-cog"></i> Manage Cadets</button>
-        <a href="admin.html" class="logout-btn" style="margin: 0; display: inline-block;"><i class="fas fa-gavel"></i> Admin Panel</a>
+        <a href="admin.html" class="admin-panel-btn" style="margin: 0; display: inline-block;"><i class="fas fa-gavel"></i> Admin Panel</a>
       </div>
 
       <!-- Cadet Management Section (hidden by default) -->
@@ -564,8 +593,8 @@
         <div class="cv-section">
           <h3><i class="fas fa-key"></i> Change Password</h3>
           <div class="cv-row" style="flex-direction: column; gap: 0.5rem;">
-            <input type="password" id="curPw" placeholder="Current password" style="padding:0.5rem;border:1px solid var(--border);border-radius:8px;width:100%;max-width:320px;">
-            <input type="password" id="newPw" placeholder="New password" style="padding:0.5rem;border:1px solid var(--border);border-radius:8px;width:100%;max-width:320px;">
+            <input type="password" id="curPw" placeholder="Current password" style="padding:0.5rem;border:1px solid var(--border);border-radius:8px;width:100%;max-width:320px;min-height:44px;">
+            <input type="password" id="newPw" placeholder="New password" style="padding:0.5rem;border:1px solid var(--border);border-radius:8px;width:100%;max-width:320px;min-height:44px;">
             <input type="password" id="confirmPw" placeholder="Confirm new password" style="padding:0.5rem;border:1px solid var(--border);border-radius:8px;width:100%;max-width:320px;">
             <button class="btn btn-primary" onclick="changePassword()" style="align-self:flex-start;">Update Password</button>
             <p id="pwMsg" style="margin:0;font-size:0.9rem;"></p>
@@ -596,17 +625,25 @@
           <h3><i class="fas fa-clock"></i> Real-Time Status</h3>
           <div class="real-time-status">
             <div class="status-item">
-              <i class="status-indicator"></i>
-              <i class="fas fa-user-check"></i>
-              <p>Online</p>
+              <span class="status-label">Status</span>
+              <span class="status-value">
+                <i class="status-indicator"></i>
+                <span>Online</span>
+              </span>
             </div>
             <div class="status-item">
-              <i class="status-indicator"></i>
-              <p id="attendance-status">Checking attendance...</p>
+              <span class="status-label">Sync</span>
+              <span class="status-value">
+                <i class="status-indicator"></i>
+                <span id="attendance-status">Checking attendance...</span>
+              </span>
             </div>
             <div class="status-item">
-              <i class="status-indicator"></i>
-              <p id="last-sync">Last sync: --</p>
+              <span class="status-label">Last Update</span>
+              <span class="status-value">
+                <i class="status-indicator"></i>
+                <span id="last-sync">Last sync: --</span>
+              </span>
             </div>
           </div>
           <div class="last-updated" id="lastUpdated">
@@ -622,17 +659,14 @@
         <!-- Summary Cards -->
         <div class="att-stats">
           <div class="att-stat-card">
-            <div class="att-badge badge-present">Present</div>
             <div class="att-value" id="attPresentPct">0%</div>
             <div class="att-label">Attendance %</div>
           </div>
           <div class="att-stat-card">
-            <div class="att-badge badge-present" style="background:#d4edda; color:#2e7d32;">Present</div>
             <div class="att-value" id="attPresentCount">0</div>
             <div class="att-label">Total Present</div>
           </div>
           <div class="att-stat-card">
-            <div class="att-badge badge-absent" style="background:#f8d7da; color:#c82333;">Absent</div>
             <div class="att-value" id="attAbsentCount">0</div>
             <div class="att-label">Total Absent</div>
           </div>
