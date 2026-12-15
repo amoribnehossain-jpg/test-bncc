@@ -86,15 +86,31 @@ try {
     });
     console.log('Email transporter configured via SMTP');
   } else if (process.env.RESEND_API_KEY) {
-    emailTransporter = nodemailer.createTransport({
-      host: 'smtp.resend.io',
-      port: 587,
-      secure: false,
-      auth: {
-        user: 'apikey',
-        pass: process.env.RESEND_API_KEY
+    // Resend has no SMTP interface; use its REST API (HTTPS) via fetch.
+    emailTransporter = {
+      provider: 'resend',
+      async sendMail(options) {
+        const resp = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + process.env.RESEND_API_KEY
+          },
+          body: JSON.stringify({
+            from: options.from,
+            to: Array.isArray(options.to) ? options.to : [options.to],
+            subject: options.subject,
+            html: options.html
+          })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          const detail = data.message || data.name || resp.statusText || 'unknown error';
+          throw new Error('Resend API error ' + resp.status + ': ' + detail);
+        }
+        return { accepted: [options.to], rejected: [], messageId: data.id };
       }
-    });
+    };
     console.log('Email transporter configured via Resend API');
   }
 } catch (e) {
