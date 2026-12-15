@@ -77,7 +77,6 @@ if (!cloudinaryConfig.cloud_name || !cloudinaryConfig.api_key || !cloudinaryConf
 async function sendPasswordResetConfirmationEmail({ to, fullName, cadetNo }) {
   const missing = [
     ['EMAILJS_PUBLIC_KEY', process.env.EMAILJS_PUBLIC_KEY],
-    ['EMAILJS_PRIVATE_KEY', process.env.EMAILJS_PRIVATE_KEY],
     ['EMAILJS_SERVICE_ID', process.env.EMAILJS_SERVICE_ID],
     ['EMAILJS_TEMPLATE_ID', process.env.EMAILJS_TEMPLATE_ID]
   ].filter(([, value]) => !value).map(([name]) => name);
@@ -87,21 +86,37 @@ async function sendPasswordResetConfirmationEmail({ to, fullName, cadetNo }) {
 
   const resetTime = new Date().toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' });
 
-  const response = await emailjs.send(
-    process.env.EMAILJS_SERVICE_ID,
-    process.env.EMAILJS_TEMPLATE_ID,
-    {
-      to_email: to,
-      cadet_name: fullName,
-      cadet_no: cadetNo,
-      reset_time: resetTime,
-      login_url: 'https://bmarpc-bncc-air-wing.netlify.app/login.html'
-    },
-    {
-      publicKey: process.env.EMAILJS_PUBLIC_KEY,
-      privateKey: process.env.EMAILJS_PRIVATE_KEY
-    }
-  );
+  const options = { publicKey: process.env.EMAILJS_PUBLIC_KEY };
+  if (process.env.EMAILJS_PRIVATE_KEY) {
+    options.privateKey = process.env.EMAILJS_PRIVATE_KEY;
+  }
+
+  let response;
+  try {
+    response = await emailjs.send(
+      process.env.EMAILJS_SERVICE_ID,
+      process.env.EMAILJS_TEMPLATE_ID,
+      {
+        to_email: to,
+        cadet_name: fullName,
+        cadet_no: cadetNo,
+        reset_time: resetTime,
+        login_url: 'https://bmarpc-bncc-air-wing.netlify.app/login.html'
+      },
+      options
+    );
+  } catch (err) {
+    console.error("EmailJS send error status:", err?.status);
+    console.error("EmailJS send error text:", err?.text);
+    console.error("EmailJS send error object:", JSON.stringify(err, Object.getOwnPropertyNames(err || {})));
+    console.error("EMAILJS env present:", {
+      service: Boolean(process.env.EMAILJS_SERVICE_ID),
+      template: Boolean(process.env.EMAILJS_TEMPLATE_ID),
+      publicKey: Boolean(process.env.EMAILJS_PUBLIC_KEY),
+      privateKey: Boolean(process.env.EMAILJS_PRIVATE_KEY)
+    });
+    throw err;
+  }
 
   console.log('EmailJS confirmation sent ->', JSON.stringify({ to, status: response.status, text: response.text }));
   return response;
