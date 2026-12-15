@@ -9,7 +9,7 @@ const jwt = require('jsonwebtoken');
 const { createClient } = require('@supabase/supabase-js');
 const { v2: cloudinary } = require('cloudinary');
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
-const nodemailer = require('nodemailer');
+const emailjs = require('@emailjs/nodejs');
 
 const app = express();
 
@@ -70,82 +70,48 @@ if (!cloudinaryConfig.cloud_name || !cloudinaryConfig.api_key || !cloudinaryConf
   console.error('WARNING: Cloudinary is not fully configured (check CLOUDINARY_URL or CLOUDINARY_CLOUD_NAME / _API_KEY / _API_SECRET env vars)');
 }
 
-// Email transporter setup (via nodemailer SMTP, or Resend / Brevo REST APIs)
-// Configure via EMAIL_HOST/EMAIL_USER/EMAIL_PASS (SMTP), RESEND_API_KEY, or BREVO_API_KEY
-let emailTransporter = null;
-try {
-  if (process.env.EMAIL_HOST && process.env.EMAIL_USER && process.env.EMAIL_PASS) {
-    emailTransporter = nodemailer.createTransport({
-      host: process.env.EMAIL_HOST,
-      port: parseInt(process.env.EMAIL_PORT) || 587,
-      secure: process.env.EMAIL_SECURE === 'true',
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-      }
-    });
-    console.log('Email transporter configured via SMTP');
-  } else if (process.env.RESEND_API_KEY) {
-    // Resend has no SMTP interface; use its REST API (HTTPS) via fetch.
-    emailTransporter = {
-      provider: 'resend',
-      async sendMail(options) {
-        const resp = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + process.env.RESEND_API_KEY
-          },
-          body: JSON.stringify({
-            from: options.from,
-            to: Array.isArray(options.to) ? options.to : [options.to],
-            subject: options.subject,
-            html: options.html
-          })
-        });
-        const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) {
-          const detail = data.message || data.name || resp.statusText || 'unknown error';
-          throw new Error('Resend API error ' + resp.status + ': ' + detail);
-        }
-        return { accepted: [options.to], rejected: [], messageId: data.id };
-      }
-    };
-    console.log('Email transporter configured via Resend API');
-  } else if (process.env.BREVO_API_KEY) {
-    // Brevo REST API (HTTPS); works from Render where outbound SMTP is blocked.
-    // The From address must be a sender verified in the Brevo dashboard.
-    emailTransporter = {
-      provider: 'brevo',
-      async sendMail(options) {
-        const fromMatch = /"?(.*?)"?\s*<([^>]+)>/.exec(options.from || '');
-        const senderEmail = fromMatch ? fromMatch[2] : options.from;
-        const senderName = fromMatch && fromMatch[1] ? fromMatch[1] : undefined;
-        const resp = await fetch('https://api.brevo.com/v3/smtp/email', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'api-key': process.env.BREVO_API_KEY
-          },
-          body: JSON.stringify({
-            sender: { name: senderName, email: senderEmail },
-            to: [].concat(options.to).map(address => ({ email: address })),
-            subject: options.subject,
-            htmlContent: options.html
-          })
-        });
-        const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) {
-          const detail = data.message || data.msg || resp.statusText || 'unknown error';
-          throw new Error('Brevo API error ' + resp.status + ': ' + detail);
-        }
-        return { accepted: [options.to], rejected: [], messageId: data.messageId };
-      }
-    };
-    console.log('Email transporter configured via Brevo API');
+// Email sending via EmailJS (@emailjs/nodejs) — HTTPS only, no SMTP.
+// Configure with EMAILJS_PUBLIC_KEY, EMAILJS_PRIVATE_KEY, EMAILJS_SERVICE_ID and
+// EMAILJS_TEMPLATE_ID. The email content (subject, body, From) lives in the EmailJS
+// template; the values below are passed to it as template variables.
+async function sendPasswordResetConfirmationEmail({ to, fullName, cadetNo }) {
+  const missing = [
+    ['EMAILJS_PUBLIC_KEY', process.env.EMAILJS_PUBLIC_KEY],
+    ['EMAILJS_PRIVATE_KEY', process.env.EMAILJS_PRIVATE_KEY],
+    ['EMAILJS_SERVICE_ID', process.env.EMAILJS_SERVICE_ID],
+    ['EMAILJS_TEMPLATE_ID', process.env.EMAILJS_TEMPLATE_ID]
+  ].filter(([, value]) => !value).map(([name]) => name);
+  if (missing.length > 0) {
+    throw new Error('EmailJS not configured — missing environment variable(s): ' + missing.join(', '));
   }
-} catch (e) {
-  console.error('Failed to configure email transporter:', e.message);
+
+  const resetTime = new Date().toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' });
+
+  const response = await emailjs.send(
+    process.env.EMAILJS_SERVICE_ID,
+    process.env.EMAILJS_TEMPLATE_ID,
+    {
+      to_email: to,
+      cadet_name: fullName,
+      cadet_no: cadetNo,
+      reset_time: resetTime,
+      login_url: 'https://bmarpc-bncc-air-wing.netlify.app/login.html'
+    },
+    {
+      publicKey: process.env.EMAILJS_PUBLIC_KEY,
+      privateKey: process.env.EMAILJS_PRIVATE_KEY
+    }
+  );
+
+  console.log('EmailJS confirmation sent ->', JSON.stringify({ to, status: response.status, text: response.text }));
+  return response;
+}
+
+if (process.env.EMAILJS_PUBLIC_KEY && process.env.EMAILJS_PRIVATE_KEY &&
+    process.env.EMAILJS_SERVICE_ID && process.env.EMAILJS_TEMPLATE_ID) {
+  console.log('EmailJS configured (public key, private key, service ID and template ID present)');
+} else {
+  console.log('WARNING: EmailJS not fully configured — set EMAILJS_PUBLIC_KEY, EMAILJS_PRIVATE_KEY, EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID');
 }
 
 // Multer config with CloudinaryStorage
@@ -816,157 +782,25 @@ app.post('/api/password-reset-requests/:id/send-confirmation-email', verifyAdmin
     return res.status(400).json({ error: 'Password reset request must be resolved before sending confirmation email' });
   }
 
-  if (!emailTransporter) {
-    return res.status(500).json({ error: 'Email service not configured. Set EMAIL_HOST/EMAIL_USER/EMAIL_PASS (SMTP), RESEND_API_KEY, or BREVO_API_KEY environment variables.' });
-  }
-
-  // Build the HTML email
-  const timestamp = new Date().toLocaleString('en-GB', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: true
-  });
-
-  // Build URLs from environment or use default
-  const loginUrl = process.env.FRONTEND_URL || 'https://bmarpc-bncc-air-wing.netlify.app';
-  const logoUrl = 'https://bncc-782p.netlify.app/images/bncc-logo.jpg';
-
-  const htmlEmail = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Password Reset Confirmation</title>
-</head>
-<body style="margin:0; padding:0; background-color:#f1f5f9; font-family:Arial, Helvetica, sans-serif; color:#334155;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f1f5f9; padding:24px 12px;">
-    <tr>
-      <td align="center">
-        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px; width:100%; background-color:#ffffff; border-radius:12px; overflow:hidden; box-shadow:0 4px 18px rgba(15,23,42,0.08);">
-          <!-- Header -->
-          <tr>
-            <td align="center" style="background-color:#2c5282; padding:28px 24px; color:#ffffff;">
-              <img src="${logoUrl}" alt="BNCC Logo" width="68" height="68" style="display:block; border-radius:50%; margin-bottom:12px; border:2px solid rgba(255,255,255,0.35);" />
-              <h1 style="margin:0; font-size:20px; letter-spacing:1px; font-weight:800; color:#ffffff;">BMARPC BNCC AIR WING</h1>
-              <p style="margin:6px 0 0; font-size:13px; color:#cbd5e1;">12 No. Flight &bull; 56 BNCC Squadron (Dhaka Sqn)</p>
-            </td>
-          </tr>
-
-          <!-- Body -->
-          <tr>
-            <td style="padding:32px 32px 24px;">
-              <h2 style="margin:0 0 16px; font-size:20px; color:#1e293b;">Password Reset Confirmation</h2>
-              <p style="margin:0 0 14px; font-size:15px; line-height:1.6;">Dear Cadet <strong>${request.full_name}</strong>,</p>
-              <p style="margin:0 0 18px; font-size:15px; line-height:1.6;">
-                This is to confirm that your password for the <strong>BMARPC BNCC Air Wing Cadet Portal</strong> has been successfully reset following Admin verification.
-              </p>
-
-              <!-- Details box -->
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:22px;">
-                <tr>
-                  <td style="padding:14px 18px; font-size:14px; line-height:1.8; color:#475569;">
-                    <strong>Cadet No.:</strong> ${request.cadet_no}<br />
-                    <strong>Status:</strong> Password Reset Completed<br />
-                    <strong>Time:</strong> ${timestamp}
-                  </td>
-                </tr>
-              </table>
-
-              <p style="margin:0 0 22px; font-size:15px; line-height:1.6;">
-                You may now access your profile, training details, and attendance records using your updated credentials.
-              </p>
-
-              <!-- CTA -->
-              <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto 26px;">
-                <tr>
-                  <td align="center" bgcolor="#ff6b35" style="border-radius:8px;">
-                    <a href="${loginUrl}/login.html" target="_blank" style="display:inline-block; padding:14px 30px; font-size:15px; font-weight:700; color:#ffffff; text-decoration:none; border-radius:8px;">Login to Cadet Portal</a>
-                  </td>
-                </tr>
-              </table>
-
-              <!-- Security warning -->
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#fff7ed; border-left:4px solid #f97316; border-radius:6px; margin-bottom:22px;">
-                <tr>
-                  <td style="padding:14px 16px; font-size:14px; line-height:1.6; color:#7c2d12;">
-                    <strong>Important Security Notice:</strong><br />
-                    &bull; If the Admin provided a temporary password, change it immediately via <strong>Cadet Portal &rarr; Change Password</strong>.<br />
-                    &bull; Never share your password with anyone.<br />
-                    &bull; If you did not request this reset, contact Admin immediately at <strong>01897268303</strong>.
-                  </td>
-                </tr>
-              </table>
-
-              <p style="margin:0 0 8px; font-size:14px; line-height:1.6;">
-                Need assistance? Contact the Admin Panel:<br />
-                <strong>In-Charge:</strong> Abrar Ahnaf Rhyme<br />
-                <strong>Phone:</strong> <a href="tel:01897268303" style="color:#0ea5e9;">01897268303</a> / +880 1640-610887<br />
-                <strong>Email:</strong> <a href="mailto:info@abdurroufcollege.ac.bd" style="color:#0ea5e9;">info@abdurroufcollege.ac.bd</a>
-              </p>
-
-              <p style="margin:18px 0 0; font-size:15px; line-height:1.6;">
-                Regards,<br />
-                <strong>Admin Panel</strong><br />
-                BMARPC BNCC Air Wing
-              </p>
-            </td>
-          </tr>
-
-          <!-- Footer -->
-          <tr>
-            <td align="center" style="background-color:#1e293b; padding:20px 24px; color:#94a3b8; font-size:12px; line-height:1.6;">
-              Birsreshtha Munshi Abdur Rouf Public College<br />
-              Peelkhana, BGB Headquarters, Dhaka-1205, Bangladesh<br />
-              <span style="color:#38bdf8;">বাংলার আকাশ রাঙিবে মুক্ত</span> &bull; &copy; 2026 BMARPC BNCC Air Wing
-            </td>
-          </tr>
-
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>`;
-
-  const mailOptions = {
-    from: process.env.EMAIL_FROM || '"BMARPC BNCC Air Wing — Cadet Portal" <noreply@bmarpc-bncc-air.org>',
-    to: request.contact_email,
-    subject: 'Password Reset Confirmation — BMARPC BNCC Air Wing Cadet Portal',
-    html: htmlEmail
-  };
-
-  let result;
   try {
-    result = await emailTransporter.sendMail(mailOptions);
-  } catch (emailError) {
-    console.error('Email send error:', emailError);
-    res.status(500).json({ error: 'Failed to send email: ' + emailError.message });
-    return;
-  }
-  const accepted = result.accepted || [];
-  const rejected = result.rejected || [];
-  console.log('Email sent ->', JSON.stringify({
-    to: request.contact_email,
-    accepted,
-    rejected,
-    messageId: result.messageId
-  }));
-  if (rejected.length > 0) {
-    res.status(500).json({
-      error: 'Mail provider rejected the recipient ' + rejected.join(', ') + '. Check the from-address / sending-domain configuration.',
-      rejected
+    const result = await sendPasswordResetConfirmationEmail({
+      to: request.contact_email,
+      fullName: request.full_name,
+      cadetNo: request.cadet_no,
     });
-    return;
+    console.log('EmailJS confirmation sent ->', JSON.stringify({
+      to: request.contact_email,
+      status: result.status,
+      text: result.text,
+    }));
+    res.json({
+      message: 'Confirmation email sent successfully',
+      emailjsStatus: result.status,
+    });
+  } catch (emailError) {
+    console.error('EmailJS send error:', emailError.message);
+    res.status(500).json({ error: 'Failed to send email: ' + emailError.message });
   }
-  res.json({
-    message: 'Confirmation email sent successfully',
-    accepted,
-    messageId: result.messageId
-  });
 });
 
 // Toggle a cadet's admin flag. Only admins may promote/demote.

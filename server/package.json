@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "server.js",
   "dependencies": {
+    "@emailjs/nodejs": "^5.0.2",
     "@supabase/supabase-js": "^2.39.0",
     "bcrypt": "^6.0.0",
     "cloudinary": "^1.41.3",
@@ -11,8 +12,7 @@
     "express": "^4.22.3",
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.0.1",
-    "multer-storage-cloudinary": "^4.0.0",
-    "nodemailer": "^6.9.14"
+    "multer-storage-cloudinary": "^4.0.0"
   },
   "description": "",
   "scripts": {
