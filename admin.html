@@ -130,6 +130,9 @@
     .btn-resolve { background: #10b981; color: #fff; padding: 0.5rem 1rem; border: none; border-radius: var(--radius); cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; }
     .btn-resolve:hover { opacity: 0.9; }
     .btn-resolve:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-send-email { background: #0ea5e9; color: #fff; padding: 0.5rem 1rem; border: none; border-radius: var(--radius); cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; }
+    .btn-send-email:hover { opacity: 0.9; }
+    .btn-send-email:disabled { background: #9ca3af; cursor: not-allowed; }
     .btn-delete { background: #ef4444; color: #fff; padding: 0.5rem 1rem; border: none; border-radius: var(--radius); cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; }
     .btn-delete:hover { opacity: 0.9; }
     /* --- End Password Reset Requests Section --- */
@@ -1184,6 +1187,7 @@
               '<td>' + new Date(req.created_at).toLocaleString() + '</td>' +
               '<td><span class="status-badge ' + statusClass + '">' + statusLabel + '</span></td>' +
               '<td><button class="btn-resolve" onclick="resolveRequest(\'' + req.id + '\', this)" ' + (req.status === 'resolved' ? ' disabled' : '') + '><i class="fa-solid fa-check"></i></button>' +
+              '<button class="btn-send-email" onclick="sendConfirmationEmail(\'' + req.id + '\', this)" ' + (req.status !== 'resolved' ? ' disabled' : '') + '><i class="fa-solid fa-paper-plane"></i></button>' +
               '<button class="btn-delete" onclick="deleteRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-trash"></i></button></td>' +
             '</tr>';
           }).join('');
@@ -1231,6 +1235,27 @@
         }
       } catch(e) {
         alert('Server error');
+      }
+    }
+
+    async function sendConfirmationEmail(id, btn) {
+      if (!confirm('Send confirmation email to the cadet for this password reset request?')) return;
+      try {
+        const res = await fetch(API_URL + '/api/password-reset-requests/' + id + '/send-confirmation-email', {
+          method: 'POST',
+          headers: authHeaders()
+        });
+        const result = await res.json();
+        if (res.ok) {
+          msg.innerHTML = '<div class="success">Confirmation email sent successfully</div>';
+          setTimeout(() => { msg.innerHTML = ''; }, 3000);
+        } else {
+          msg.innerHTML = '<div class="error">' + (result.error || 'Failed to send email') + '</div>';
+          setTimeout(() => { msg.innerHTML = ''; }, 5000);
+        }
+      } catch(e) {
+        msg.innerHTML = '<div class="error">Server error</div>';
+        setTimeout(() => { msg.innerHTML = ''; }, 5000);
       }
     }
 

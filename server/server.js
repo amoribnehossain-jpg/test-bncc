@@ -9,6 +9,7 @@ const jwt = require('jsonwebtoken');
 const { createClient } = require('@supabase/supabase-js');
 const { v2: cloudinary } = require('cloudinary');
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
+const nodemailer = require('nodemailer');
 
 const app = express();
 
@@ -67,6 +68,37 @@ if (process.env.CLOUDINARY_URL) {
 cloudinary.config(cloudinaryConfig);
 if (!cloudinaryConfig.cloud_name || !cloudinaryConfig.api_key || !cloudinaryConfig.api_secret) {
   console.error('WARNING: Cloudinary is not fully configured (check CLOUDINARY_URL or CLOUDINARY_CLOUD_NAME / _API_KEY / _API_SECRET env vars)');
+}
+
+// Email transporter setup (via nodemailer)
+// Configure via EMAIL_HOST, EMAIL_PORT, EMAIL_USER, EMAIL_PASS, or use Resend API key
+let emailTransporter = null;
+try {
+  if (process.env.EMAIL_HOST && process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+    emailTransporter = nodemailer.createTransport({
+      host: process.env.EMAIL_HOST,
+      port: parseInt(process.env.EMAIL_PORT) || 587,
+      secure: process.env.EMAIL_SECURE === 'true',
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
+      }
+    });
+    console.log('Email transporter configured via SMTP');
+  } else if (process.env.RESEND_API_KEY) {
+    emailTransporter = nodemailer.createTransport({
+      host: 'smtp.resend.io',
+      port: 587,
+      secure: false,
+      auth: {
+        user: 'apikey',
+        pass: process.env.RESEND_API_KEY
+      }
+    });
+    console.log('Email transporter configured via Resend API');
+  }
+} catch (e) {
+  console.error('Failed to configure email transporter:', e.message);
 }
 
 // Multer config with CloudinaryStorage
@@ -715,6 +747,222 @@ app.delete('/api/password-reset-requests/:id', verifyAdmin, async (req, res) => 
   if (!deleted || deleted.length === 0) return res.status(404).json({ error: 'Request not found' });
 
   res.json({ message: 'Request deleted successfully' });
+});
+
+// Send confirmation email for password reset request
+app.post('/api/password-reset-requests/:id/send-confirmation-email', verifyAdmin, async (req, res) => {
+  const { id } = req.params;
+
+  // Fetch the request
+  const { data: request, error: fetchError } = await supabase
+    .from('password_reset_requests')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if (fetchError || !request) {
+    return res.status(404).json({ error: 'Password reset request not found' });
+  }
+
+  // Check if request is resolved or password has been reset
+  if (request.status !== 'resolved') {
+    return res.status(400).json({ error: 'Password reset request must be resolved before sending confirmation email' });
+  }
+
+  if (!emailTransporter) {
+    return res.status(500).json({ error: 'Email service not configured. Set EMAIL_HOST/EMAIL_USER/EMAIL_PASS or RESEND_API_KEY environment variables.' });
+  }
+
+  // Build the HTML email
+  const timestamp = new Date().toLocaleString('en-GB', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+  });
+
+  const frontEndUrl = process.env.FRONTEND_URL || 'http://localhost:5500';
+  const logoUrl = frontEndUrl.replace(/\/$/, '') + '/images/bncc-logo.jpg';
+
+  const htmlEmail = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Reset Confirmation | BMARPC Air Wing</title>
+  <style>
+    body {
+      font-family: 'Open Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f4f6f9;
+      color: #2c3e50;
+      line-height: 1.6;
+    }
+    .email-container {
+      max-width: 600px;
+      margin: 2rem auto;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      border: 1px solid rgba(255,255,255,0.6);
+      overflow: hidden;
+    }
+    .email-header {
+      background: linear-gradient(135deg, #0a2540 0%, #183b56 100%);
+      padding: 2rem;
+      text-align: center;
+      color: #fff;
+    }
+    .email-header h2 {
+      margin: 0;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .email-body {
+      padding: 2rem;
+    }
+    .logo-wrapper {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .logo-wrapper img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: #fff;
+      padding: 0.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .info-row:last-child {
+      border-bottom: none;
+    }
+    .info-label {
+      font-weight: 600;
+      color: #475569;
+    }
+    .info-value {
+      color: #2c3e50;
+    }
+    .button-wrapper {
+      text-align: center;
+      margin: 2rem 0;
+    }
+    .btn-login {
+      display: inline-block;
+      background: #f97316;
+      color: #fff;
+      text-decoration: none;
+      padding: 1rem 2rem;
+      border-radius: 8px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: all 0.2s;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
+    }
+    .btn-login:hover {
+      background: #ea580c;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.4);
+    }
+    .security-notice {
+      background: #fef3c7;
+      border: 1px solid #fbbf24;
+      border-left: 4px solid #f97316;
+      padding: 1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1.5rem 0;
+      font-size: 0.9rem;
+    }
+    .security-notice strong {
+      color: #92400e;
+    }
+    .footer {
+      background: #f8fafc;
+      padding: 1.5rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+    .contact-info {
+      margin-top: 0.5rem;
+    }
+    .contact-info a {
+      color: #0ea5e9;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="email-container">
+    <div class="email-header">
+      <h2>Password Reset Confirmation</h2>
+    </div>
+    <div class="email-body">
+      <div class="logo-wrapper">
+        <img src="${logoUrl}" alt="BNCC Logo">
+      </div>
+      <h3 style="margin-top: 0; color: #0a2540; font-family: 'Montserrat', sans-serif;">Hello ${request.full_name},</h3>
+      <p>Your password reset request has been processed. Your temporary password has been set.</p>
+      <div class="info-row">
+        <span class="info-label">Cadet Name:</span>
+        <span class="info-value">${request.full_name}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Cadet No:</span>
+        <span class="info-value">${request.cadet_no}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Email:</span>
+        <span class="info-value">${request.contact_email}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Reset At:</span>
+        <span class="info-value">${timestamp}</span>
+      </div>
+      <div class="button-wrapper">
+        <a href="${frontEndUrl}/login.html" class="btn-login">Login to Cadet Portal</a>
+      </div>
+      <div class="security-notice">
+        <strong>Security Notice:</strong> Change your temporary password immediately after logging in. If you did not request this password reset, please contact us at <a href="tel:+8801897268303">01897268303</a>.
+      </div>
+    </div>
+    <div class="footer">
+      <p>BMARPC BNCC Air Wing Cadet Portal</p>
+      <div class="contact-info">
+        Need help? Contact admin at <a href="tel:+8801897268303">01897268303</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+  const mailOptions = {
+    from: process.env.EMAIL_FROM || 'noreply@bmarpc-bncc-air.org',
+    to: request.contact_email,
+    subject: 'Password Reset Confirmation - BMARPC Air Wing',
+    html: htmlEmail
+  };
+
+  try {
+    await emailTransporter.sendMail(mailOptions);
+    res.json({ message: 'Confirmation email sent successfully' });
+  } catch (emailError) {
+    console.error('Email send error:', emailError);
+    res.status(500).json({ error: 'Failed to send email: ' + emailError.message });
+  }
 });
 
 // Toggle a cadet's admin flag. Only admins may promote/demote.
