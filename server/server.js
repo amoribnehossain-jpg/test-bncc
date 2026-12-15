@@ -647,25 +647,24 @@ app.delete('/api/cadets/:cadet_no', verifyAdmin, async (req, res) => {
 // ---------- Password Reset Requests ----------
 
 app.post('/api/password-reset-requests', async (req, res) => {
-  const { cadet_name, email, cadet_no, description } = req.body;
+  const { full_name, contact_email, cadet_no, description } = req.body;
 
-  if (!cadet_name || !email || !cadet_no || !description) {
+  if (!full_name || !contact_email || !cadet_no || !description) {
     return res.status(400).json({ error: 'All fields are required' });
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email)) {
+  if (!emailRegex.test(contact_email)) {
     return res.status(400).json({ error: 'Invalid email format' });
   }
 
   const { data, error } = await supabase
     .from('password_reset_requests')
     .insert({
-      cadet_name,
-      email,
+      full_name,
+      contact_email,
       cadet_no,
       description,
-      created_at: new Date().toISOString(),
       status: 'pending'
     })
     .select()
@@ -692,7 +691,7 @@ app.put('/api/password-reset-requests/:id', verifyAdmin, async (req, res) => {
 
   const { data, error } = await supabase
     .from('password_reset_requests')
-    .update({ status, updated_at: new Date().toISOString() })
+    .update({ status })
     .eq('id', id)
     .select()
     .single();

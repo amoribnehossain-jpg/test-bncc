@@ -1177,8 +1177,8 @@
             const statusClass = req.status === 'resolved' ? 'status-resolved' : 'status-pending';
             const statusLabel = req.status === 'resolved' ? 'Resolved' : 'Pending';
             return '<tr id="pr-' + req.id + '">' +
-              '<td>' + (req.cadet_name || '') + '</td>' +
-              '<td>' + (req.email || '') + '</td>' +
+              '<td>' + (req.full_name || '') + '</td>' +
+              '<td>' + (req.contact_email || '') + '</td>' +
               '<td>' + (req.cadet_no || '') + '</td>' +
               '<td>' + (req.description || '') + '</td>' +
               '<td>' + new Date(req.created_at).toLocaleString() + '</td>' +
