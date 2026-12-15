@@ -886,19 +886,40 @@ app.post('/api/password-reset-requests/:id/send-confirmation-email', verifyAdmin
 </html>`;
 
   const mailOptions = {
-    from: '"BMARPC BNCC Air Wing — Cadet Portal" <noreply@bmarpc-bncc-air.org>',
+    from: process.env.EMAIL_FROM || '"BMARPC BNCC Air Wing — Cadet Portal" <noreply@bmarpc-bncc-air.org>',
     to: request.contact_email,
     subject: 'Password Reset Confirmation — BMARPC BNCC Air Wing Cadet Portal',
     html: htmlEmail
   };
 
+  let result;
   try {
-    await emailTransporter.sendMail(mailOptions);
-    res.json({ message: 'Confirmation email sent successfully' });
+    result = await emailTransporter.sendMail(mailOptions);
   } catch (emailError) {
     console.error('Email send error:', emailError);
     res.status(500).json({ error: 'Failed to send email: ' + emailError.message });
+    return;
   }
+  const accepted = result.accepted || [];
+  const rejected = result.rejected || [];
+  console.log('Email sent ->', JSON.stringify({
+    to: request.contact_email,
+    accepted,
+    rejected,
+    messageId: result.messageId
+  }));
+  if (rejected.length > 0) {
+    res.status(500).json({
+      error: 'Mail provider rejected the recipient ' + rejected.join(', ') + '. Check the from-address / sending-domain configuration.',
+      rejected
+    });
+    return;
+  }
+  res.json({
+    message: 'Confirmation email sent successfully',
+    accepted,
+    messageId: result.messageId
+  });
 });
 
 // Toggle a cadet's admin flag. Only admins may promote/demote.
