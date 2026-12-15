@@ -70,8 +70,8 @@ if (!cloudinaryConfig.cloud_name || !cloudinaryConfig.api_key || !cloudinaryConf
   console.error('WARNING: Cloudinary is not fully configured (check CLOUDINARY_URL or CLOUDINARY_CLOUD_NAME / _API_KEY / _API_SECRET env vars)');
 }
 
-// Email transporter setup (via nodemailer)
-// Configure via EMAIL_HOST, EMAIL_PORT, EMAIL_USER, EMAIL_PASS, or use Resend API key
+// Email transporter setup (via nodemailer SMTP, or Resend / Brevo REST APIs)
+// Configure via EMAIL_HOST/EMAIL_USER/EMAIL_PASS (SMTP), RESEND_API_KEY, or BREVO_API_KEY
 let emailTransporter = null;
 try {
   if (process.env.EMAIL_HOST && process.env.EMAIL_USER && process.env.EMAIL_PASS) {
@@ -112,6 +112,37 @@ try {
       }
     };
     console.log('Email transporter configured via Resend API');
+  } else if (process.env.BREVO_API_KEY) {
+    // Brevo REST API (HTTPS); works from Render where outbound SMTP is blocked.
+    // The From address must be a sender verified in the Brevo dashboard.
+    emailTransporter = {
+      provider: 'brevo',
+      async sendMail(options) {
+        const fromMatch = /"?(.*?)"?\s*<([^>]+)>/.exec(options.from || '');
+        const senderEmail = fromMatch ? fromMatch[2] : options.from;
+        const senderName = fromMatch && fromMatch[1] ? fromMatch[1] : undefined;
+        const resp = await fetch('https://api.brevo.com/v3/smtp/email', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'api-key': process.env.BREVO_API_KEY
+          },
+          body: JSON.stringify({
+            sender: { name: senderName, email: senderEmail },
+            to: [].concat(options.to).map(address => ({ email: address })),
+            subject: options.subject,
+            htmlContent: options.html
+          })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          const detail = data.message || data.msg || resp.statusText || 'unknown error';
+          throw new Error('Brevo API error ' + resp.status + ': ' + detail);
+        }
+        return { accepted: [options.to], rejected: [], messageId: data.messageId };
+      }
+    };
+    console.log('Email transporter configured via Brevo API');
   }
 } catch (e) {
   console.error('Failed to configure email transporter:', e.message);
@@ -786,7 +817,7 @@ app.post('/api/password-reset-requests/:id/send-confirmation-email', verifyAdmin
   }
 
   if (!emailTransporter) {
-    return res.status(500).json({ error: 'Email service not configured. Set EMAIL_HOST/EMAIL_USER/EMAIL_PASS or RESEND_API_KEY environment variables.' });
+    return res.status(500).json({ error: 'Email service not configured. Set EMAIL_HOST/EMAIL_USER/EMAIL_PASS (SMTP), RESEND_API_KEY, or BREVO_API_KEY environment variables.' });
   }
 
   // Build the HTML email
