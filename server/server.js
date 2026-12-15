@@ -784,175 +784,111 @@ app.post('/api/password-reset-requests/:id/send-confirmation-email', verifyAdmin
     hour12: true
   });
 
-  const frontEndUrl = process.env.FRONTEND_URL || 'http://localhost:5500';
-  const logoUrl = frontEndUrl.replace(/\/$/, '') + '/images/bncc-logo.jpg';
+  // Build URLs from environment or use default
+  const loginUrl = process.env.FRONTEND_URL || 'https://bmarpc-bncc-air-wing.netlify.app';
+  const logoUrl = 'https://bncc-782p.netlify.app/images/bncc-logo.jpg';
 
   const htmlEmail = `<!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Password Reset Confirmation | BMARPC Air Wing</title>
-  <style>
-    body {
-      font-family: 'Open Sans', sans-serif;
-      margin: 0;
-      padding: 0;
-      background-color: #f4f6f9;
-      color: #2c3e50;
-      line-height: 1.6;
-    }
-    .email-container {
-      max-width: 600px;
-      margin: 2rem auto;
-      background: #fff;
-      border-radius: 10px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-      border: 1px solid rgba(255,255,255,0.6);
-      overflow: hidden;
-    }
-    .email-header {
-      background: linear-gradient(135deg, #0a2540 0%, #183b56 100%);
-      padding: 2rem;
-      text-align: center;
-      color: #fff;
-    }
-    .email-header h2 {
-      margin: 0;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 1.5rem;
-      font-weight: 700;
-    }
-    .email-body {
-      padding: 2rem;
-    }
-    .logo-wrapper {
-      text-align: center;
-      margin-bottom: 1.5rem;
-    }
-    .logo-wrapper img {
-      width: 60px;
-      height: 60px;
-      object-fit: contain;
-      border-radius: 50%;
-      background: #fff;
-      padding: 0.5rem;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    }
-    .info-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 0.75rem 0;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    .info-row:last-child {
-      border-bottom: none;
-    }
-    .info-label {
-      font-weight: 600;
-      color: #475569;
-    }
-    .info-value {
-      color: #2c3e50;
-    }
-    .button-wrapper {
-      text-align: center;
-      margin: 2rem 0;
-    }
-    .btn-login {
-      display: inline-block;
-      background: #f97316;
-      color: #fff;
-      text-decoration: none;
-      padding: 1rem 2rem;
-      border-radius: 8px;
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 600;
-      font-size: 1rem;
-      transition: all 0.2s;
-      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
-    }
-    .btn-login:hover {
-      background: #ea580c;
-      transform: translateY(-2px);
-      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.4);
-    }
-    .security-notice {
-      background: #fef3c7;
-      border: 1px solid #fbbf24;
-      border-left: 4px solid #f97316;
-      padding: 1rem;
-      border-radius: 0 8px 8px 0;
-      margin: 1.5rem 0;
-      font-size: 0.9rem;
-    }
-    .security-notice strong {
-      color: #92400e;
-    }
-    .footer {
-      background: #f8fafc;
-      padding: 1.5rem;
-      text-align: center;
-      font-size: 0.85rem;
-      color: #64748b;
-    }
-    .contact-info {
-      margin-top: 0.5rem;
-    }
-    .contact-info a {
-      color: #0ea5e9;
-      text-decoration: underline;
-    }
-  </style>
+  <title>Password Reset Confirmation</title>
 </head>
-<body>
-  <div class="email-container">
-    <div class="email-header">
-      <h2>Password Reset Confirmation</h2>
-    </div>
-    <div class="email-body">
-      <div class="logo-wrapper">
-        <img src="${logoUrl}" alt="BNCC Logo">
-      </div>
-      <h3 style="margin-top: 0; color: #0a2540; font-family: 'Montserrat', sans-serif;">Hello ${request.full_name},</h3>
-      <p>Your password reset request has been processed. Your temporary password has been set.</p>
-      <div class="info-row">
-        <span class="info-label">Cadet Name:</span>
-        <span class="info-value">${request.full_name}</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">Cadet No:</span>
-        <span class="info-value">${request.cadet_no}</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">Email:</span>
-        <span class="info-value">${request.contact_email}</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">Reset At:</span>
-        <span class="info-value">${timestamp}</span>
-      </div>
-      <div class="button-wrapper">
-        <a href="${frontEndUrl}/login.html" class="btn-login">Login to Cadet Portal</a>
-      </div>
-      <div class="security-notice">
-        <strong>Security Notice:</strong> Change your temporary password immediately after logging in. If you did not request this password reset, please contact us at <a href="tel:+8801897268303">01897268303</a>.
-      </div>
-    </div>
-    <div class="footer">
-      <p>BMARPC BNCC Air Wing Cadet Portal</p>
-      <div class="contact-info">
-        Need help? Contact admin at <a href="tel:+8801897268303">01897268303</a>
-      </div>
-    </div>
-  </div>
+<body style="margin:0; padding:0; background-color:#f1f5f9; font-family:Arial, Helvetica, sans-serif; color:#334155;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f1f5f9; padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px; width:100%; background-color:#ffffff; border-radius:12px; overflow:hidden; box-shadow:0 4px 18px rgba(15,23,42,0.08);">
+          <!-- Header -->
+          <tr>
+            <td align="center" style="background-color:#2c5282; padding:28px 24px; color:#ffffff;">
+              <img src="${logoUrl}" alt="BNCC Logo" width="68" height="68" style="display:block; border-radius:50%; margin-bottom:12px; border:2px solid rgba(255,255,255,0.35);" />
+              <h1 style="margin:0; font-size:20px; letter-spacing:1px; font-weight:800; color:#ffffff;">BMARPC BNCC AIR WING</h1>
+              <p style="margin:6px 0 0; font-size:13px; color:#cbd5e1;">12 No. Flight &bull; 56 BNCC Squadron (Dhaka Sqn)</p>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding:32px 32px 24px;">
+              <h2 style="margin:0 0 16px; font-size:20px; color:#1e293b;">Password Reset Confirmation</h2>
+              <p style="margin:0 0 14px; font-size:15px; line-height:1.6;">Dear Cadet <strong>${request.full_name}</strong>,</p>
+              <p style="margin:0 0 18px; font-size:15px; line-height:1.6;">
+                This is to confirm that your password for the <strong>BMARPC BNCC Air Wing Cadet Portal</strong> has been successfully reset following Admin verification.
+              </p>
+
+              <!-- Details box -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:22px;">
+                <tr>
+                  <td style="padding:14px 18px; font-size:14px; line-height:1.8; color:#475569;">
+                    <strong>Cadet No.:</strong> ${request.cadet_no}<br />
+                    <strong>Status:</strong> Password Reset Completed<br />
+                    <strong>Time:</strong> ${timestamp}
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:0 0 22px; font-size:15px; line-height:1.6;">
+                You may now access your profile, training details, and attendance records using your updated credentials.
+              </p>
+
+              <!-- CTA -->
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto 26px;">
+                <tr>
+                  <td align="center" bgcolor="#ff6b35" style="border-radius:8px;">
+                    <a href="${loginUrl}/login.html" target="_blank" style="display:inline-block; padding:14px 30px; font-size:15px; font-weight:700; color:#ffffff; text-decoration:none; border-radius:8px;">Login to Cadet Portal</a>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Security warning -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#fff7ed; border-left:4px solid #f97316; border-radius:6px; margin-bottom:22px;">
+                <tr>
+                  <td style="padding:14px 16px; font-size:14px; line-height:1.6; color:#7c2d12;">
+                    <strong>Important Security Notice:</strong><br />
+                    &bull; If the Admin provided a temporary password, change it immediately via <strong>Cadet Portal &rarr; Change Password</strong>.<br />
+                    &bull; Never share your password with anyone.<br />
+                    &bull; If you did not request this reset, contact Admin immediately at <strong>01897268303</strong>.
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:0 0 8px; font-size:14px; line-height:1.6;">
+                Need assistance? Contact the Admin Panel:<br />
+                <strong>In-Charge:</strong> Abrar Ahnaf Rhyme<br />
+                <strong>Phone:</strong> <a href="tel:01897268303" style="color:#0ea5e9;">01897268303</a> / +880 1640-610887<br />
+                <strong>Email:</strong> <a href="mailto:info@abdurroufcollege.ac.bd" style="color:#0ea5e9;">info@abdurroufcollege.ac.bd</a>
+              </p>
+
+              <p style="margin:18px 0 0; font-size:15px; line-height:1.6;">
+                Regards,<br />
+                <strong>Admin Panel</strong><br />
+                BMARPC BNCC Air Wing
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td align="center" style="background-color:#1e293b; padding:20px 24px; color:#94a3b8; font-size:12px; line-height:1.6;">
+              Birsreshtha Munshi Abdur Rouf Public College<br />
+              Peelkhana, BGB Headquarters, Dhaka-1205, Bangladesh<br />
+              <span style="color:#38bdf8;">বাংলার আকাশ রাঙিবে মুক্ত</span> &bull; &copy; 2026 BMARPC BNCC Air Wing
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
 </body>
 </html>`;
 
   const mailOptions = {
-    from: process.env.EMAIL_FROM || 'noreply@bmarpc-bncc-air.org',
+    from: '"BMARPC BNCC Air Wing — Cadet Portal" <noreply@bmarpc-bncc-air.org>',
     to: request.contact_email,
-    subject: 'Password Reset Confirmation - BMARPC Air Wing',
+    subject: 'Password Reset Confirmation — BMARPC BNCC Air Wing Cadet Portal',
     html: htmlEmail
   };
 
