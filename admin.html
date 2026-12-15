@@ -520,7 +520,7 @@
     <!-- Manage Password Reset Requests Section -->
     <div class="card">
       <h2><i class="fa-solid fa-key"></i> Manage Password Reset Requests</h2>
-      <div id="prlContainer">
+      <div id="prlContainer" style="overflow-x: auto;">
         <table class="prl-table">
           <thead>
             <tr>
@@ -1167,13 +1167,13 @@
     // Load cadets on page load
     // ==================== Password Reset Requests ====================
     async function loadPasswordResetRequests() {
-      const container = document.getElementById('prlContainer');
-      if (!container) return;
+      const body = document.getElementById('prlBody');
+      if (!body) return;
       try {
         const res = await fetch(API_URL + '/api/password-reset-requests', { headers: authHeaders() });
         const data = await res.json();
         if (data.requests && data.requests.length > 0) {
-          container.innerHTML = data.requests.map(function(req) {
+          body.innerHTML = data.requests.map(function(req) {
             const statusClass = req.status === 'resolved' ? 'status-resolved' : 'status-pending';
             const statusLabel = req.status === 'resolved' ? 'Resolved' : 'Pending';
             return '<tr id="pr-' + req.id + '">' +
@@ -1183,19 +1183,19 @@
               '<td>' + (req.description || '') + '</td>' +
               '<td>' + new Date(req.created_at).toLocaleString() + '</td>' +
               '<td><span class="status-badge ' + statusClass + '">' + statusLabel + '</span></td>' +
-              '<td><button class="btn-resolve" onclick="resolveRequest(' + req.id + ')" ' + (req.status === 'resolved' ? ' disabled' : '') + '><i class="fa-solid fa-check"></i></button>' +
-              '<button class="btn-delete" onclick="deleteRequest(' + req.id + ')"><i class="fa-solid fa-trash"></i></button></td>' +
+              '<td><button class="btn-resolve" onclick="resolveRequest(\'' + req.id + '\', this)" ' + (req.status === 'resolved' ? ' disabled' : '') + '><i class="fa-solid fa-check"></i></button>' +
+              '<button class="btn-delete" onclick="deleteRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-trash"></i></button></td>' +
             '</tr>';
           }).join('');
         } else {
-          container.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No requests found</td></tr>';
+          body.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No requests found</td></tr>';
         }
       } catch(e) {
-        container.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Error loading requests</td></tr>';
+        body.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Error loading requests</td></tr>';
       }
     }
 
-    async function resolveRequest(id) {
+    async function resolveRequest(id, btn) {
       if (!confirm('Mark this request as resolved?')) return;
       try {
         const res = await fetch(API_URL + '/api/password-reset-requests/' + id, {
@@ -1205,7 +1205,6 @@
         });
         const result = await res.json();
         if (res.ok) {
-          const btn = event?.target;
           if (btn) btn.disabled = true;
           loadPasswordResetRequests();
         } else {
