@@ -907,7 +907,6 @@ img {
   box-shadow: var(--shadow);
   transition: var(--transition);
   aspect-ratio: 4/3;
-  cursor: pointer;
 }
 
 .gallery-item img {
@@ -1554,8 +1553,22 @@ img {
     gap: 20px;
   }
   .gallery-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 0;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+  }
+
+  .gallery-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gallery-item {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
   }
 
   /* Right-slide drawer */

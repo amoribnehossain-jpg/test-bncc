@@ -644,6 +644,80 @@ app.delete('/api/cadets/:cadet_no', verifyAdmin, async (req, res) => {
   res.json({ message: 'Cadet deleted successfully' });
 });
 
+// ---------- Password Reset Requests ----------
+
+app.post('/api/password-reset-requests', async (req, res) => {
+  const { cadet_name, email, cadet_no, description } = req.body;
+
+  if (!cadet_name || !email || !cadet_no || !description) {
+    return res.status(400).json({ error: 'All fields are required' });
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    return res.status(400).json({ error: 'Invalid email format' });
+  }
+
+  const { data, error } = await supabase
+    .from('password_reset_requests')
+    .insert({
+      cadet_name,
+      email,
+      cadet_no,
+      description,
+      created_at: new Date().toISOString(),
+      status: 'pending'
+    })
+    .select()
+    .single();
+
+  if (error) return res.status(500).json({ error: error.message });
+
+  res.status(201).json({ message: 'Password reset request submitted', request: data });
+});
+
+app.get('/api/password-reset-requests', verifyAdmin, async (req, res) => {
+  const { data, error } = await supabase
+    .from('password_reset_requests')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ requests: data || [] });
+});
+
+app.put('/api/password-reset-requests/:id', verifyAdmin, async (req, res) => {
+  const { id } = req.params;
+  const { status } = req.body;
+
+  const { data, error } = await supabase
+    .from('password_reset_requests')
+    .update({ status, updated_at: new Date().toISOString() })
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (error) return res.status(500).json({ error: error.message });
+  if (!data) return res.status(404).json({ error: 'Request not found' });
+
+  res.json({ message: 'Request updated', request: data });
+});
+
+app.delete('/api/password-reset-requests/:id', verifyAdmin, async (req, res) => {
+  const { id } = req.params;
+
+  const { data: deleted, error } = await supabase
+    .from('password_reset_requests')
+    .delete()
+    .eq('id', id)
+    .select();
+
+  if (error) return res.status(500).json({ error: error.message });
+  if (!deleted || deleted.length === 0) return res.status(404).json({ error: 'Request not found' });
+
+  res.json({ message: 'Request deleted successfully' });
+});
+
 // Toggle a cadet's admin flag. Only admins may promote/demote.
 // Pass { is_admin: true/false }, or omit to toggle the current value.
 async function toggleAdminStatus(cadetNo, req, res) {

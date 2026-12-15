@@ -255,3 +255,189 @@ window.addEventListener('load', () => {
     });
   }, 100);
 });
+
+// Mobile gallery carousel: seamless infinite loop with auto-play (forward-only navigation)
+(function() {
+  const galleryGrid = document.querySelector('.gallery-grid');
+  if (!galleryGrid) return;
+
+  // Only activate on mobile (matches CSS media query)
+  const isMobile = () => window.matchMedia('(max-width: 768px)').matches;
+  if (!isMobile()) return;
+
+  // Store original items in array for reference
+  const originalItems = Array.from(galleryGrid.querySelectorAll('.gallery-item'));
+  const totalOriginalItems = originalItems.length;
+  if (totalOriginalItems === 0) return;
+
+  // Clone items for seamless infinite loop
+  // Strategy: Prepend clones at start, append clones at end
+  // DOM structure becomes: [clone0, clone1, ..., cloneN-1, item0, item1, ..., itemN-1, clone0, clone1, ..., cloneN-1]
+  // Start at index = totalOriginalItems (first original item)
+  // Scroll forward through originals (index totalOriginalItems to 2*totalOriginalItems - 1)
+  // When reaching end, jump to index = totalOriginalItems (first original) - NO backward scroll!
+
+  // Clone items at the END
+  originalItems.forEach(item => {
+    const clone = item.cloneNode(true);
+    galleryGrid.appendChild(clone);
+  });
+
+  // Clone items at the START (prepend)
+  const clonesAtStart = [];
+  originalItems.forEach(item => {
+    const clone = item.cloneNode(true);
+    galleryGrid.insertBefore(clone, galleryGrid.firstChild);
+    clonesAtStart.push(clone);
+  });
+
+  let currentIndex = totalOriginalItems; // Start at first original item (after prepended clones)
+  let autoPlayInterval = null;
+  const autoPlayDelay = 2500; // 2.5 seconds
+  let isAnimating = false;
+  let totalItems = galleryGrid.querySelectorAll('.gallery-item').length;
+
+  // Get item width
+  function getItemWidth() {
+    return originalItems[0]?.offsetWidth || 0;
+  }
+
+  // Update total count after DOM changes
+  function updateTotalCount() {
+    totalItems = galleryGrid.querySelectorAll('.gallery-item').length;
+  }
+
+  // Scroll to a specific item index with optional instant behavior
+  function scrollToIndex(index, instant = false) {
+    const itemWidth = getItemWidth();
+    if (itemWidth === 0) return;
+
+    const scrollPosition = index * itemWidth;
+    if (instant) {
+      galleryGrid.style.scrollBehavior = 'auto';
+    } else {
+      galleryGrid.style.scrollBehavior = 'smooth';
+    }
+
+    galleryGrid.scrollTo({
+      left: scrollPosition,
+      behavior: instant ? 'auto' : 'smooth'
+    });
+    currentIndex = index;
+
+    if (instant) {
+      setTimeout(() => {
+        galleryGrid.style.scrollBehavior = '';
+      }, 50);
+    }
+  }
+
+  function startAutoPlay() {
+    if (autoPlayInterval) clearInterval(autoPlayInterval);
+    autoPlayInterval = setInterval(() => {
+      if (isAnimating) return;
+
+      isAnimating = true;
+
+      // If we are at the last original item, smooth scroll to the first append clone,
+      // then instantly reset back to the first original item.
+      if (currentIndex === 2 * totalOriginalItems - 1) {
+        scrollToIndex(currentIndex + 1, false);
+        setTimeout(() => {
+          scrollToIndex(totalOriginalItems, true);
+          isAnimating = false;
+        }, 300);
+      } else {
+        // Normal smooth scroll to next item
+        scrollToIndex(currentIndex + 1, false);
+        setTimeout(() => {
+          isAnimating = false;
+        }, 300);
+      }
+    }, autoPlayDelay);
+  }
+
+  function stopAutoPlay() {
+    if (autoPlayInterval) {
+      clearInterval(autoPlayInterval);
+      autoPlayInterval = null;
+    }
+  }
+
+  // Initial scroll to show first original item (instant)
+  scrollToIndex(totalOriginalItems, true);
+
+  // Handle swipe/touch navigation
+  let touchStartX = 0;
+  let touchStartTime = 0;
+
+  galleryGrid.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX;
+    touchStartTime = e.timeStamp;
+    stopAutoPlay();
+  }, { passive: true });
+
+  galleryGrid.addEventListener('touchend', (e) => {
+    if (isAnimating) return;
+
+    const touchEndX = e.changedTouches[0].clientX;
+    const touchEndTime = e.timeStamp;
+    const deltaX = touchStartX - touchEndX;
+    const deltaTime = touchEndTime - touchStartTime;
+    const velocity = Math.abs(deltaX / deltaTime);
+    const threshold = velocity > 0.3 || Math.abs(deltaX) > 30;
+
+    // Only allow forward navigation (deltaX > 0 means swipe-left)
+    if (threshold && deltaX > 0) {
+      isAnimating = true;
+      if (currentIndex === 2 * totalOriginalItems - 1) {
+        scrollToIndex(currentIndex + 1, false);
+        setTimeout(() => {
+          scrollToIndex(totalOriginalItems, true);
+          isAnimating = false;
+          startAutoPlay();
+        }, 300);
+      } else {
+        scrollToIndex(currentIndex + 1, false);
+        setTimeout(() => {
+          isAnimating = false;
+          startAutoPlay();
+        }, 300);
+      }
+      return;
+    }
+
+    // Resume auto-play if no navigation happened
+    setTimeout(startAutoPlay, 5000);
+  }, { passive: true });
+
+  // Handle resize
+  window.addEventListener('resize', () => {
+    if (isMobile()) {
+      // Reset on resize - rebuild structure
+      updateTotalCount();
+      galleryGrid.scrollLeft = currentIndex * getItemWidth();
+    }
+  });
+
+  // Handle viewport changes
+  window.matchMedia('(max-width: 768px)').addEventListener('change', (e) => {
+    if (e.matches) {
+      // Switch to mobile
+      updateTotalCount();
+      galleryGrid.scrollLeft = totalOriginalItems * getItemWidth();
+      currentIndex = totalOriginalItems;
+      startAutoPlay();
+    } else {
+      // Switch to desktop
+      stopAutoPlay();
+      // Remove cloned items when switching to desktop
+      originalItems.forEach(item => item.remove());
+      galleryGrid.scrollLeft = 0;
+      location.reload();
+    }
+  });
+
+  // Start auto-play
+  startAutoPlay();
+})();
