@@ -47,28 +47,28 @@
         <a href="#ranks">Ranks</a>
         <a href="#gallery">Gallery</a>
         <a href="login.html"><i class="fas fa-sign-in-alt"></i> Login</a>
-        <a href="#contact" class="btn-nav">Join Platoon</a>
+        <a href="#contact" class="btn-nav">Apply Now</a>
       </nav>
-      <div class="hamburger">
-        <i class="fas fa-bars"></i>
+      <div class="hamburger" role="button" aria-label="Toggle menu">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
       </div>
     </div>
   </header>
+  <div class="nav-backdrop"></div>
 
-  <!-- Hero Section (Split Layout) -->
+  <!-- Hero Section -->
   <section id="home" class="hero">
-    <div class="hero-left">
+    <div class="hero-content">
       <a href="https://www.bncc.info/" target="_blank"><img src="images/bncc-logo.jpg" alt="BNCC Logo" class="hero-logo"></a>
-      <h1>BMARPC BNCC Air Wing</h1>
+      <h1>Excellence in Leadership, Aviation &amp; Service</h1>
       <p class="hero-bengali">বাংলার আকাশ রাখিব মুক্ত</p>
       <p class="hero-description">Official Air Wing Contingent (12 No. Flight, 56 BNCC Squadron Dhaka). Training young minds with aviation excellence, discipline, and absolute patriotism.</p>
       <div class="hero-buttons">
-        <a href="#contact" class="btn btn-primary">Enlist Now</a>
+        <a href="#contact" class="btn btn-primary">Join the Air Wing</a>
         <a href="#about" class="btn btn-secondary">Discover Flight</a>
       </div>
-    </div>
-    <div class="hero-right">
-      <img src="images/hero-jets.jpeg" alt="Fighter Jets" class="hero-image">
     </div>
   </section>
 
@@ -392,6 +392,7 @@
           </div>
         </div>
 
+        <div style="max-width: 900px; margin: 0 auto; width: 100%;">
         <form id="enrollForm" name="cadet-inquiry" method="POST" data-netlify="true" class="enroll-form">
           <h3>Cadet Enlistment Inquiry</h3>
           <input type="hidden" name="form-name" value="cadet-inquiry">
@@ -413,6 +414,7 @@
           <button type="submit" class="btn btn-primary btn-full">Submit Application</button>
           <p id="formResponse" class="form-response"></p>
         </form>
+        </div>
       </div>
     </div>
   </section>
