@@ -1005,7 +1005,7 @@ app.post('/api/enlistment-inquiries/:id/send-selection-email', verifyAdmin, asyn
   }
 });
 
- Toggle a cadet's admin flag. Only admins may promote/demote.
+// Toggle a cadet's admin flag. Only admins may promote/demote.
 // Pass { is_admin: true/false }, or omit to toggle the current value.
 async function toggleAdminStatus(cadetNo, req, res) {
   const { data: rows, error } = await supabase
