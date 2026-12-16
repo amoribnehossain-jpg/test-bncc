@@ -127,7 +127,7 @@
     }
     .login-form-container {
       flex: 1;
-      padding: 3.5rem;
+      padding: 2rem 3.5rem;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -135,7 +135,7 @@
     }
     .login-header {
       text-align: center;
-      margin-bottom: 2.5rem;
+      margin-bottom: 1.5rem;
     }
     .login-header h1 {
       font-family: 'Montserrat', sans-serif;
@@ -153,11 +153,11 @@
       font-size: 1.1rem;
     }
     .form-group {
-      margin-bottom: 1.75rem;
+      margin-bottom: 1.1rem;
     }
     .form-group label {
       display: block;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.5rem;
       color: var(--text);
       font-weight: 600;
       font-size: 0.95rem;
@@ -167,7 +167,7 @@
     }
     .form-group input {
       width: 100%;
-      padding: 1.25rem 1.5rem;
+      padding: 0.9rem 1.1rem;
       border: 2px solid var(--border);
       border-radius: var(--radius);
       font-size: 1rem;
@@ -207,6 +207,14 @@
     }
     .btn-primary:active {
       transform: translateY(0);
+    }
+    .btn-create {
+      margin-top: 0.75rem;
+      background: var(--primary-dark);
+    }
+    .btn-create:hover {
+      background: var(--primary);
+      transform: translateY(-2px);
     }
     /* "Forgot Password?" — accent blue to match the login button */
     .forgot-password {
@@ -429,11 +437,10 @@
           <input type="password" id="password" placeholder="Enter your password" required>
         </div>
         <button type="submit" class="btn btn-primary">Login to Dashboard</button>
+        <a href="register.html" class="btn btn-create">
+          <i class="fas fa-user-plus"></i> Create Account
+        </a>
         <div class="forgot-password"><a href="forgot-password.html">Forgot Password?</a></div>
-        <div class="create-account">
-          <p>Don't have an account?</p>
-          <a href="register.html" class="btn-register"><i class="fas fa-user-plus"></i> Create Account</a>
-        </div>
         <p id="response" class="response"></p>
       </form>
     </div>
