@@ -1005,6 +1005,229 @@ app.post('/api/enlistment-inquiries/:id/send-selection-email', verifyAdmin, asyn
   }
 });
 
+//
+// ============================================================================
+// CADET REGISTRATION REQUESTS ENDPOINTS
+// ============================================================================
+
+// Public: Submit a cadet registration request
+app.post('/api/cadet-registration-requests', async (req, res) => {
+  const {
+    name,
+    cadet_no,
+    password,
+    roll_sec,
+    batch,
+    rank,
+    shift,
+    nationality,
+    sex,
+    photo_url,
+    present_address,
+    permanent_address,
+    fathers_name,
+    mothers_name,
+    mobile_whatsapp
+  } = req.body;
+
+  if (!name || !cadet_no || !password) {
+    return res.status(400).json({ error: 'Name, Cadet No, and Password are required' });
+  }
+
+  // Check if cadet_no already exists in cadets table
+  const { data: existingCadet } = await supabase
+    .from('cadets')
+    .select('id')
+    .eq('cadet_no', cadet_no)
+    .limit(1);
+
+  if (existingCadet && existingCadet.length > 0) {
+    return res.status(409).json({ error: 'Cadet No already exists' });
+  }
+
+  // Check if cadet_no already has a pending request
+  const { data: existingRequest } = await supabase
+    .from('cadet_registration_requests')
+    .select('id')
+    .eq('cadet_no', cadet_no)
+    .eq('status', 'pending')
+    .limit(1);
+
+  if (existingRequest && existingRequest.length > 0) {
+    return res.status(409).json({ error: 'A pending registration request already exists for this Cadet No' });
+  }
+
+  // Hash password with bcrypt (10 rounds)
+  const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
+
+  const { data, error } = await supabase
+    .from('cadet_registration_requests')
+    .insert({
+      name,
+      cadet_no,
+      password_hash: passwordHash,
+      roll_sec: roll_sec || '',
+      batch: batch || '',
+      rank: rank || 'Cadet',
+      shift: shift || 'EV',
+      nationality: nationality || 'Bangladeshi',
+      sex: sex || 'Male',
+      photo_url: photo_url || '',
+      present_address: present_address || '',
+      permanent_address: permanent_address || '',
+      fathers_name: fathers_name || '',
+      mothers_name: mothers_name || '',
+      mobile_whatsapp: mobile_whatsapp || '',
+      status: 'pending'
+    })
+    .select()
+    .single();
+
+  if (error) return res.status(500).json({ error: error.message });
+
+  res.status(201).json({ message: 'Registration request submitted successfully', request: data });
+});
+
+// Admin: Get all cadet registration requests
+app.get('/api/admin/cadet-registration-requests', verifyAdmin, async (req, res) => {
+  const { data, error } = await supabase
+    .from('cadet_registration_requests')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ requests: data || [] });
+});
+
+// Admin: Approve a cadet registration request - creates cadet in cadets table
+app.post('/api/admin/cadet-registration-requests/:id/approve', verifyAdmin, async (req, res) => {
+  const { id } = req.params;
+
+  // Fetch the request
+  const { data: request, error: fetchError } = await supabase
+    .from('cadet_registration_requests')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if (fetchError || !request) {
+    return res.status(404).json({ error: 'Registration request not found' });
+  }
+
+  if (request.status !== 'pending') {
+    return res.status(400).json({ error: 'Only pending requests can be approved' });
+  }
+
+  // Check if cadet_no already exists in cadets table
+  const { data: existingCadet } = await supabase
+    .from('cadets')
+    .select('id')
+    .eq('cadet_no', request.cadet_no)
+    .limit(1);
+
+  if (existingCadet && existingCadet.length > 0) {
+    return res.status(409).json({ error: 'Cadet No already exists in cadets table' });
+  }
+
+  // Create cadet in cadets table with exact column mapping
+  const { data: cadet, error: insertError } = await supabase
+    .from('cadets')
+    .insert({
+      name: request.name,
+      cadet_no: request.cadet_no,
+      password_hash: request.password_hash,
+      roll_sec: request.roll_sec,
+      batch: request.batch,
+      rank: request.rank,
+      shift: request.shift,
+      nationality: request.nationality,
+      sex: request.sex,
+      photo_url: request.photo_url,
+      present_address: request.present_address,
+      permanent_address: request.permanent_address,
+      fathers_name: request.fathers_name,
+      mothers_name: request.mothers_name,
+      mobile_whatsapp: request.mobile_whatsapp,
+      is_admin: false
+    })
+    .select()
+    .single();
+
+  if (insertError) return res.status(500).json({ error: insertError.message });
+
+  // Update request status to approved
+  const { data: updatedRequest, error: updateError } = await supabase
+    .from('cadet_registration_requests')
+    .update({
+      status: 'approved',
+      reviewed_at: new Date().toISOString(),
+      reviewed_by: req.user.id
+    })
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (updateError) return res.status(500).json({ error: updateError.message });
+
+  res.json({
+    message: 'Registration request approved and cadet created',
+    cadet,
+    request: updatedRequest
+  });
+});
+
+// Admin: Reject a cadet registration request
+app.post('/api/admin/cadet-registration-requests/:id/reject', verifyAdmin, async (req, res) => {
+  const { id } = req.params;
+  const { rejection_reason } = req.body;
+
+  const { data: request, error: fetchError } = await supabase
+    .from('cadet_registration_requests')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if (fetchError || !request) {
+    return res.status(404).json({ error: 'Registration request not found' });
+  }
+
+  if (request.status !== 'pending') {
+    return res.status(400).json({ error: 'Only pending requests can be rejected' });
+  }
+
+  const { data: updatedRequest, error: updateError } = await supabase
+    .from('cadet_registration_requests')
+    .update({
+      status: 'rejected',
+      reviewed_at: new Date().toISOString(),
+      reviewed_by: req.user.id,
+      rejection_reason: rejection_reason || ''
+    })
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (updateError) return res.status(500).json({ error: updateError.message });
+
+  res.json({ message: 'Registration request rejected', request: updatedRequest });
+});
+
+// Admin: Delete a cadet registration request
+app.delete('/api/admin/cadet-registration-requests/:id', verifyAdmin, async (req, res) => {
+  const { id } = req.params;
+
+  const { data: deleted, error } = await supabase
+    .from('cadet_registration_requests')
+    .delete()
+    .eq('id', id)
+    .select();
+
+  if (error) return res.status(500).json({ error: error.message });
+  if (!deleted || deleted.length === 0) return res.status(404).json({ error: 'Registration request not found' });
+
+  res.json({ message: 'Registration request deleted successfully' });
+});
+
 // Toggle a cadet's admin flag. Only admins may promote/demote.
 // Pass { is_admin: true/false }, or omit to toggle the current value.
 async function toggleAdminStatus(cadetNo, req, res) {

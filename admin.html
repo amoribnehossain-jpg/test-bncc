@@ -545,6 +545,34 @@
       </div>
     </div>
 
+    <!-- Manage Cadet Registration Requests Section -->
+    <div class="card">
+      <h2><i class="fa-solid fa-user-plus"></i> Manage Cadet Registration Requests</h2>
+      <p id="cadetRegMsg"></p>
+      <div id="cadetRegContainer" style="overflow-x: auto;">
+        <table class="prl-table">
+          <thead>
+            <tr>
+              <th>Full Name</th>
+              <th>Cadet No</th>
+              <th>Roll/Section</th>
+              <th>Batch</th>
+              <th>Rank</th>
+              <th>Shift</th>
+              <th>Nationality</th>
+              <th>Sex</th>
+              <th>Status</th>
+              <th>Requested At</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="cadetRegBody">
+            <tr><td colspan="11" style="text-align: center; color: var(--text-muted);">Loading requests...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- Manage Cadet Enlistment Inquiries Section -->
     <div class="card">
       <h2><i class="fa-solid fa-plane"></i> Manage Cadet Enlistment Inquiries</h2>
@@ -1392,9 +1420,109 @@
       }
     }
 
+    // ==================== Cadet Registration Requests ====================
+    async function loadCadetRegistrationRequests() {
+      const body = document.getElementById('cadetRegBody');
+      if (!body) return;
+      try {
+        const res = await fetch(API_URL + '/api/admin/cadet-registration-requests', { headers: authHeaders() });
+        const data = await res.json();
+        if (data.requests && data.requests.length > 0) {
+          body.innerHTML = data.requests.map(function(req) {
+            let statusClass = 'status-pending';
+            let statusLabel = 'Pending';
+            if (req.status === 'approved') { statusClass = 'status-resolved'; statusLabel = 'Approved'; }
+            else if (req.status === 'rejected') { statusClass = 'status-rejected'; statusLabel = 'Rejected'; }
+            return '<tr id="cr-' + req.id + '">' +
+              '<td>' + (req.name || '') + '</td>' +
+              '<td>' + (req.cadet_no || '') + '</td>' +
+              '<td>' + (req.roll_sec || '') + '</td>' +
+              '<td>' + (req.batch || '') + '</td>' +
+              '<td>' + (req.rank || '') + '</td>' +
+              '<td>' + (req.shift || '') + '</td>' +
+              '<td>' + (req.nationality || '') + '</td>' +
+              '<td>' + (req.sex || '') + '</td>' +
+              '<td><span class="status-badge ' + statusClass + '">' + statusLabel + '</span></td>' +
+              '<td>' + new Date(req.created_at).toLocaleString() + '</td>' +
+              '<td>' +
+                (req.status === 'pending' ?
+                  '<button class="btn-resolve" onclick="approveRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-check"></i> Approve</button>' +
+                  '<button class="btn-resolve" style="background:#ef4444;" onclick="rejectRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-xmark"></i> Reject</button>' :
+                  ''
+                ) +
+                '<button class="btn-delete" onclick="deleteRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-trash"></i></button>' +
+              '</td>' +
+            '</tr>';
+          }).join('');
+        } else {
+          body.innerHTML = '<tr><td colspan="11" style="text-align: center; color: var(--text-muted);">No requests found</td></tr>';
+        }
+      } catch(e) {
+        body.innerHTML = '<tr><td colspan="11" style="text-align: center; color: var(--text-muted);">Error loading requests</td></tr>';
+      }
+    }
+
+    async function approveRegistrationRequest(id, btn) {
+      if (!confirm('Approve this registration request? This will create a cadet account.')) return;
+      try {
+        const res = await fetch(API_URL + '/api/admin/cadet-registration-requests/' + id + '/approve', {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' })
+        });
+        const result = await res.json();
+        if (res.ok) {
+          loadCadetRegistrationRequests();
+        } else {
+          alert(result.error || 'Failed to approve request');
+        }
+      } catch(e) {
+        alert('Server error');
+      }
+    }
+
+    async function rejectRegistrationRequest(id, btn) {
+      const reason = prompt('Enter rejection reason (optional):');
+      if (reason === null) return; // User cancelled
+      try {
+        const res = await fetch(API_URL + '/api/admin/cadet-registration-requests/' + id + '/reject', {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ rejection_reason: reason })
+        });
+        const result = await res.json();
+        if (res.ok) {
+          loadCadetRegistrationRequests();
+        } else {
+          alert(result.error || 'Failed to reject request');
+        }
+      } catch(e) {
+        alert('Server error');
+      }
+    }
+
+    async function deleteRegistrationRequest(id, btn) {
+      if (!confirm('Delete this registration request? This cannot be undone.')) return;
+      try {
+        const res = await fetch(API_URL + '/api/admin/cadet-registration-requests/' + id, {
+          method: 'DELETE',
+          headers: authHeaders()
+        });
+        const result = await res.json();
+        if (res.ok) {
+          const row = document.getElementById('cr-' + id);
+          if (row) row.remove();
+        } else {
+          alert(result.error || 'Failed to delete request');
+        }
+      } catch(e) {
+        alert('Server error');
+      }
+    }
+
     // Load password reset requests on page load
     loadPasswordResetRequests();
     loadEnlistmentInquiries();
+    loadCadetRegistrationRequests();
     loadCadets();
 
     // ==================== Attendance ====================

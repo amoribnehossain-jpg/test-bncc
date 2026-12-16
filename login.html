@@ -224,6 +224,27 @@
       color: var(--accent-hover);
       text-decoration: underline;
     }
+    .create-account {
+      text-align: center;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .create-account p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+    .create-account a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+    .create-account a:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
     .response {
       text-align: center;
       margin-top: 1.5rem;
@@ -390,6 +411,9 @@
         </div>
         <button type="submit" class="btn btn-primary">Login to Dashboard</button>
         <div class="forgot-password"><a href="forgot-password.html">Forgot Password?</a></div>
+        <div class="create-account">
+          <p>Don't have an account? <a href="register.html">Create Account</a></p>
+        </div>
         <p id="response" class="response"></p>
       </form>
     </div>
