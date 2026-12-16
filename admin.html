@@ -20,6 +20,7 @@
       --text: #1e293b;
       --text-muted: #64748b;
       --border: #e2e8f0;
+      --danger: #dc2626;
       --radius: 12px;
       --radius-sm: 8px;
       --success-bg: #d1fae5;
@@ -206,11 +207,20 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid #cbd5e1;
       position: sticky;
       top: 0;
       z-index: 50;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    .main {
+      flex: 1;
+      margin-left: 260px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      scroll-margin-top: 64px;
     }
 
     .topbar-left {
@@ -284,6 +294,7 @@
       flex: 1;
       padding: 1.5rem;
       overflow-x: hidden;
+      scroll-margin-top: 64px;
     }
 
     .view { display: none; }
@@ -364,11 +375,11 @@
       font-size: 1.2rem;
     }
 
-    .kpi-card .kpi-icon.blue { background: rgba(14, 165, 233, 0.1); color: var(--sky-accent); }
-    .kpi-card .kpi-icon.green { background: rgba(34, 197, 94, 0.1); color: #16a34a; }
-    .kpi-card .kpi-icon.orange { background: rgba(249, 115, 22, 0.1); color: var(--aviation-orange); }
-    .kpi-card .kpi-icon.purple { background: rgba(139, 92, 246, 0.1); color: #8b5cf6; }
-    .kpi-card .kpi-icon.red { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+    .kpi-card .kpi-icon.blue { background: #fff; border: 1px solid #cbd5e1; color: var(--primary-air); }
+    .kpi-card .kpi-icon.green { background: #fff; border: 1px solid #cbd5e1; color: #047857; }
+    .kpi-card .kpi-icon.orange { background: #fff; border: 1px solid #cbd5e1; color: var(--aviation-orange); }
+    .kpi-card .kpi-icon.purple { background: #fff; border: 1px solid #cbd5e1; color: #6d28d9; }
+    .kpi-card .kpi-icon.red { background: #fff; border: 1px solid #cbd5e1; color: var(--danger); }
 
     .kpi-card .kpi-value {
       font-family: 'Montserrat', sans-serif;
@@ -385,6 +396,84 @@
       text-transform: uppercase;
       letter-spacing: 0.03em;
       margin-top: 0.25rem;
+    }
+
+    .qa-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.9rem 0;
+    }
+
+    .qa-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: 'Montserrat', sans-serif;
+      color: var(--primary-air-dark, #2c5282);
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .qa-btn i {
+      color: var(--sky-accent, #0ea5e9);
+      font-size: 0.95rem;
+    }
+
+    .qa-btn:hover {
+      background: #f8fafc;
+      border-color: var(--sky-accent, #0ea5e9);
+      box-shadow: 0 1px 4px rgba(14, 165, 233, 0.18);
+    }
+
+    /* === RECENT ACTIVITY LIST === */
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .activity-item:last-child { border-bottom: none; }
+
+    .activity-item .activity-icon {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .activity-item .activity-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .activity-item .activity-time {
+      flex-shrink: 0;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
     /* === FORM ELEMENTS === */
@@ -548,7 +637,12 @@
     .info { background: var(--info-bg); color: var(--info-text); padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; }
 
     /* === TABLES === */
-    .table-wrap { overflow-x: auto; }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
 
     .data-table {
       width: 100%;
@@ -559,26 +653,31 @@
     .data-table th {
       background: var(--workspace);
       color: var(--gunmetal);
-      padding: 0.75rem 1rem;
+      padding: 0.7rem 1rem;
       text-align: left;
       font-family: 'Montserrat', sans-serif;
       font-weight: 600;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       white-space: nowrap;
-      border-bottom: 2px solid var(--border);
+      border-bottom: 2px solid var(--gunmetal);
+      border-right: 1px solid var(--border);
     }
+    .data-table th:last-child { border-right: none; }
 
     .data-table td {
-      padding: 0.7rem 1rem;
+      padding: 0.65rem 1rem;
       border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
       vertical-align: middle;
     }
+    .data-table td:last-child { border-right: none; }
+    .data-table tbody tr:last-child td { border-bottom: none; }
 
-    .data-table tbody tr:nth-child(odd) { background: #f8fafc; }
+    .data-table tbody tr:nth-child(odd) { background: #fafbfc; }
     .data-table tbody tr:nth-child(even) { background: #fff; }
-    .data-table tbody tr:hover { background: rgba(14, 165, 233, 0.04); }
+    .data-table tbody tr:hover { background: #eef4fb; }
 
     .data-table .col-center { text-align: center; }
 
@@ -619,45 +718,69 @@
     .type-upcoming { background: rgba(34, 197, 94, 0.12); color: #15803d; }
 
     /* === NOTICE ITEMS === */
-    .notice-item-list {
+    .notice-card {
+      display: flex;
+      gap: 1rem;
       background: var(--card-bg);
-      padding: 1.25rem;
-      border-radius: var(--radius);
-      border-left: 4px solid var(--sky-accent);
-      margin-bottom: 1rem;
       border: 1px solid var(--border);
       border-left: 4px solid var(--sky-accent);
+      border-radius: var(--radius);
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      align-items: flex-start;
     }
-
-    .notice-header {
+    .notice-thumb {
+      flex-shrink: 0;
+      width: 160px;
+      height: 110px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+    }
+    .notice-thumb-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--input-bg, #f1f5f9);
+      color: var(--text-muted);
+      font-size: 2rem;
+    }
+    .notice-card-body { flex: 1; min-width: 0; }
+    .notice-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+    .notice-card-top h4 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.95rem;
+      color: var(--primary-air-dark);
+      margin: 0;
+    }
+    .notice-card-content {
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 0.88rem;
+      margin: 0.35rem 0;
+      white-space: pre-line;
+    }
+    .notice-card-foot {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 0.5rem;
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border);
     }
-
-    .notice-item-list h4 {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.95rem;
-      color: var(--primary-air-dark);
+    .notice-card-date {
+      color: var(--text-muted);
+      font-size: 0.78rem;
     }
-
-    .notice-meta { color: var(--text-muted); font-size: 0.82rem; margin: 0.5rem 0; }
-    .notice-content { color: var(--text); line-height: 1.6; font-size: 0.9rem; }
-
-    .notice-item-list img {
-      display: block;
-      width: 100%;
-      max-width: 320px;
-      aspect-ratio: 16/9;
-      object-fit: cover;
-      border-radius: var(--radius-sm);
-      margin-top: 0.75rem;
-    }
-
+    .notice-card-date i { margin-right: 0.25rem; }
     .notice-actions {
-      margin-top: 0.75rem;
       display: flex;
       gap: 0.5rem;
       flex-wrap: wrap;
@@ -674,6 +797,7 @@
       margin-bottom: 0.6rem;
       background: #fff;
       transition: border-color 0.2s;
+      min-height: 40px;
     }
 
     .cadet-item:hover { border-color: var(--sky-accent); }
@@ -689,6 +813,54 @@
     .cadet-item .cadet-info div {
       color: var(--text-muted);
       font-size: 0.8rem;
+    }
+
+    /* === CADET TOOLBAR === */
+    .cadet-toolbar {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .cadet-toolbar .toolbar-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      background: #fff;
+      color: var(--gunmetal);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .cadet-toolbar .toolbar-input:focus { border-color: var(--sky-accent); }
+    .cadet-toolbar .toolbar-select {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      background: #fff;
+      color: var(--gunmetal);
+      outline: none;
+      cursor: pointer;
+      min-width: 140px;
+    }
+
+    /* === CADET TABLE / MOBILE LIST === */
+    .cadet-mobile-list { display: none; }
+    .desktop-only { display: table; }
+
+    .cadet-mobile-list .cadet-item { min-height: 40px; }
+
+    @media (max-width: 767px) {
+      .desktop-only { display: none !important; }
+      .cadet-mobile-list { display: block; }
+      .cadet-toolbar { flex-direction: column; align-items: stretch; }
+      .cadet-toolbar .toolbar-input { min-width: 100%; }
+      .cadet-toolbar .toolbar-select { width: 100%; }
+      .cadet-toolbar .btn { width: 100%; }
     }
 
     /* === FLIGHT DAY PILLS === */
@@ -831,7 +1003,7 @@
     .sidebar-overlay.show { display: block; }
 
     /* === RESPONSIVE === */
-    @media (max-width: 768px) {
+    @media (max-width: 1023px) {
       .sidebar {
         transform: translateX(-100%);
         width: 280px;
@@ -850,7 +1022,8 @@
       }
 
       .topbar {
-        padding: 0.7rem 1rem;
+        height: 52px;
+        padding: 0 0.85rem;
       }
 
       .topbar-title { font-size: 0.95rem; }
@@ -868,11 +1041,37 @@
 
       .kpi-grid {
         grid-template-columns: repeat(2, 1fr);
-        gap: 0.75rem;
+        gap: 0.65rem;
       }
 
-      .kpi-card { padding: 1rem; }
+      .kpi-card {
+        padding: 0.75rem 0.8rem;
+        border-radius: 8px;
+        min-height: auto;
+      }
       .kpi-card .kpi-value { font-size: 1.25rem; }
+      .kpi-card .kpi-label { font-size: 0.68rem; }
+      .kpi-card .kpi-icon { width: 36px; height: 36px; font-size: 1.1rem; border-radius: 8px; }
+      .kpi-card:nth-child(5) { grid-column: span 2; }
+
+      .qa-bar {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.5rem;
+      }
+      .qa-btn { min-height: 40px; }
+      .qa-btn i { font-size: 0.9rem; }
+      .qa-btn:last-child { grid-column: span 2; }
+
+      .activity-item .activity-text {
+        white-space: normal;
+        overflow-wrap: break-word;
+        overflow: visible;
+        text-overflow: clip;
+        line-height: 1.35;
+      }
+      .activity-item .activity-time { font-size: 0.68rem; }
+      .activity-item .activity-icon { width: 28px; height: 28px; font-size: 0.75rem; border-radius: 6px; }
 
       .card { padding: 1rem; }
 
@@ -915,10 +1114,12 @@
         padding: 1rem;
       }
 
-      .notice-item-list {
-        padding: 1rem;
+      .notice-card {
+        flex-direction: column;
+        padding: 0.9rem;
         overflow-wrap: anywhere;
       }
+      .notice-thumb { width: 100%; height: 140px; }
 
       .notice-actions {
         display: flex;
@@ -928,7 +1129,9 @@
     }
 
     @media (max-width: 480px) {
-      .kpi-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 0.55rem; }
+      .content { padding: 0.75rem; }
+      .kpi-card .kpi-icon { width: 32px; height: 32px; font-size: 1rem; }
       .topbar-right .topbar-link i { display: none; }
     }
   </style>
@@ -1012,11 +1215,6 @@
           </button>
           <span class="topbar-title" id="topbarTitle">Overview</span>
         </div>
-        <div class="topbar-right">
-          <a href="profile.html" class="topbar-link"><i class="fa-solid fa-user"></i> Profile</a>
-          <a href="index.html" class="topbar-link"><i class="fa-solid fa-house"></i> Home</a>
-          <a href="#" class="topbar-link logout" id="logoutBtn2"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
-        </div>
       </header>
 
       <div class="content">
@@ -1066,6 +1264,14 @@
             </div>
           </div>
 
+          <div class="qa-bar">
+            <button class="qa-btn" onclick="switchView('cadets'); toggleAddCadet(true)"><i class="fa-solid fa-user-plus"></i> Add Cadet</button>
+            <button class="qa-btn" onclick="switchView('notices'); openNoticeFormModal('add')"><i class="fa-solid fa-bullhorn"></i> New Notice</button>
+            <button class="qa-btn" onclick="switchView('attendance')"><i class="fa-solid fa-clipboard-check"></i> Attendance</button>
+            <button class="qa-btn" onclick="switchView('registration')"><i class="fa-solid fa-user-check"></i> Registrations</button>
+            <button class="qa-btn" onclick="switchView('enlistment')"><i class="fa-solid fa-plane"></i> Inquiries</button>
+          </div>
+
           <div class="card">
             <div class="card-header">
               <h2><i class="fa-solid fa-clipboard-list"></i> Recent Activity</h2>
@@ -1081,10 +1287,20 @@
             <p>Add, search, and edit cadet profiles</p>
           </div>
 
-          <!-- Add Cadet Form -->
-          <div class="card" id="addCadetForm">
+          <!-- Toolbar -->
+          <div class="cadet-toolbar">
+            <input type="text" id="searchCadets" placeholder="Search by name or Cadet No..." class="toolbar-input">
+            <select id="rankFilter" class="toolbar-select">
+              <option value="">All Ranks</option>
+            </select>
+            <button class="btn btn-accent" onclick="toggleAddCadet()"><i class="fa-solid fa-plus"></i> Add Cadet</button>
+          </div>
+
+          <!-- Add Cadet Form (collapsible) -->
+          <div class="card" id="addCadetForm" style="display:none;">
             <div class="card-header">
               <h2><i class="fa-solid fa-user-plus"></i> Add New Cadet</h2>
+              <button class="btn btn-sm btn-outline" onclick="toggleAddCadet()"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="form-grid">
               <div class="form-group">
@@ -1138,6 +1354,10 @@
                 <label>Mobile / WhatsApp</label>
                 <input type="tel" id="mobileWhatsapp" placeholder="01712345678">
               </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="personalEmail" placeholder="cadet@example.com">
+              </div>
               <div class="form-group full-width">
                 <label>Profile Photo (optional)</label>
                 <label class="file-upload">
@@ -1153,15 +1373,29 @@
             <p id="msg" class="msg"></p>
           </div>
 
-          <!-- Search & List -->
-          <div class="card">
+          <!-- Cadet List -->
+          <div class="card" id="cadetsListCard">
             <div class="card-header">
-              <h2><i class="fa-solid fa-magnifying-glass"></i> Search Cadets</h2>
+              <h2><i class="fa-solid fa-users"></i> Cadets</h2>
+              <span id="cadetCount" style="color: var(--text-muted); font-size: 0.82rem;"></span>
             </div>
-            <div class="form-group" style="margin-bottom: 1rem;">
-              <input type="text" id="searchCadets" placeholder="Search by name or Cadet No..." style="width: 100%;">
+            <div class="table-wrap">
+              <table class="data-table cadet-table desktop-only">
+                <thead>
+                  <tr>
+                    <th>Cadet No</th>
+                    <th>Full Name</th>
+                    <th>Rank</th>
+                    <th>Roll/Section</th>
+                    <th>Batch</th>
+                    <th>Shift</th>
+                    <th class="col-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="cadetTableBody"></tbody>
+              </table>
             </div>
-            <div id="cadetsList">
+            <div id="cadetsList" class="cadet-mobile-list">
               <p style="color: var(--text-muted);">Loading cadets...</p>
             </div>
           </div>
@@ -1251,42 +1485,11 @@
             <p>Create, edit, and delete announcements</p>
           </div>
 
-          <!-- Add/Edit Notice Form -->
-          <div class="card" id="notice-form">
-            <div class="card-header">
-              <h2><i class="fa-solid fa-plus"></i> <span id="noticeFormTitle">Add New Notice</span></h2>
-            </div>
-            <div class="form-grid">
-              <div class="form-group">
-                <label>Title</label>
-                <input type="text" id="noticeTitle" placeholder="Notice title">
-              </div>
-              <div class="form-group">
-                <label>Type</label>
-                <select id="noticeType">
-                  <option value="info">Info</option>
-                  <option value="urgent">Urgent</option>
-                  <option value="upcoming">Upcoming</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-group" style="margin-top: 0.75rem;">
-              <label>Content</label>
-              <textarea id="noticeContent" placeholder="Notice content"></textarea>
-            </div>
-            <div class="form-group" style="margin-top: 0.75rem;">
-              <label>Notice Image (optional)</label>
-              <label class="file-upload">
-                <input type="file" id="noticeImageInput" accept="image/*">
-                <span class="file-upload-btn"><i class="fa-solid fa-image"></i> Choose Image</span>
-              </label>
-              <div id="photoPreview" class="photo-preview"></div>
-            </div>
-            <div class="form-actions">
-              <button class="btn btn-accent" id="noticeActionBtn" onclick="addNotice()"><i class="fa-solid fa-plus"></i> Add Notice</button>
-            </div>
-            <p id="noticeMsg" class="msg"></p>
+          <div style="margin-bottom: 1rem;">
+            <button class="btn btn-accent" onclick="openNoticeFormModal('add')"><i class="fa-solid fa-plus"></i> Add Notice</button>
           </div>
+
+          <p id="noticeMsg" class="msg"></p>
 
           <!-- Notice List -->
           <div class="card">
@@ -1295,6 +1498,48 @@
             </div>
             <div id="noticesList">
               <p style="color: var(--text-muted);">Loading notices...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add/Edit Notice Modal -->
+        <div id="noticeFormModal" class="modal-overlay" style="display:none;">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3 id="noticeModalTitle"><i class="fa-solid fa-plus"></i> Add New Notice</h3>
+              <button class="modal-close" onclick="closeNoticeFormModal()">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 1.25rem;">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Title</label>
+                  <input type="text" id="noticeTitle" placeholder="Notice title">
+                </div>
+                <div class="form-group">
+                  <label>Type</label>
+                  <select id="noticeType">
+                    <option value="info">Info</option>
+                    <option value="urgent">Urgent</option>
+                    <option value="upcoming">Upcoming</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group" style="margin-top: 0.75rem;">
+                <label>Content</label>
+                <textarea id="noticeContent" placeholder="Notice content" rows="4"></textarea>
+              </div>
+              <div class="form-group" style="margin-top: 0.75rem;">
+                <label>Notice Image (optional)</label>
+                <label class="file-upload">
+                  <input type="file" id="noticeImageInput" accept="image/*">
+                  <span class="file-upload-btn"><i class="fa-solid fa-image"></i> Choose Image</span>
+                </label>
+                <div id="photoPreview" class="photo-preview"></div>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-accent" id="noticeActionBtn" onclick="addNotice()"><i class="fa-solid fa-plus"></i> Add Notice</button>
+                <button class="btn btn-outline" onclick="closeNoticeFormModal()">Cancel</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1312,23 +1557,31 @@
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Full Name</th>
                     <th>Cadet No</th>
-                    <th>Roll/Section</th>
+                    <th>Name (EN)</th>
                     <th>Batch</th>
-                    <th>Rank</th>
+                    <th>Roll/Sec</th>
                     <th>Shift</th>
-                    <th>Nationality</th>
-                    <th>Sex</th>
                     <th>Status</th>
                     <th>Requested At</th>
-                    <th>Actions</th>
+                    <th class="col-center">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="cadetRegBody">
-                  <tr><td colspan="11" style="text-align: center; color: var(--text-muted);">Loading requests...</td></tr>
+                  <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Loading requests...</td></tr>
                 </tbody>
               </table>
+            </div>
+          </div>
+
+          <!-- Registration Details Modal -->
+          <div id="regDetailsModal" class="modal-overlay" style="display:none;">
+            <div class="modal-box">
+              <div class="modal-header">
+                <h3><i class="fa-solid fa-user-check"></i> Registration Details</h3>
+                <button class="modal-close" onclick="closeRegDetails()">&times;</button>
+              </div>
+              <div id="regDetailsBody" class="modal-body"></div>
             </div>
           </div>
         </div>
@@ -1346,20 +1599,31 @@
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Full Name</th>
+                    <th>Name</th>
                     <th>Class / Section</th>
                     <th class="col-center">Email</th>
                     <th>WhatsApp</th>
                     <th>Motivation</th>
-                    <th>Submitted At</th>
                     <th>Status</th>
-                    <th>Actions</th>
+                    <th>Submitted</th>
+                    <th class="col-center">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="enlistBody">
                   <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Loading inquiries...</td></tr>
                 </tbody>
               </table>
+            </div>
+          </div>
+
+          <!-- Enlistment Details Modal -->
+          <div id="enDetailsModal" class="modal-overlay" style="display:none;">
+            <div class="modal-box">
+              <div class="modal-header">
+                <h3><i class="fa-solid fa-plane"></i> Enlistment Details</h3>
+                <button class="modal-close" onclick="closeEnDetails()">&times;</button>
+              </div>
+              <div id="enDetailsBody" class="modal-body"></div>
             </div>
           </div>
         </div>
@@ -1378,8 +1642,8 @@
                 <thead>
                   <tr>
                     <th>Cadet Name</th>
-                    <th>Email</th>
                     <th>Cadet No</th>
+                    <th>Email</th>
                     <th>Description</th>
                     <th>Requested At</th>
                     <th>Status</th>
@@ -1453,6 +1717,10 @@
         <div class="form-group">
           <label>Mobile / WhatsApp</label>
           <input type="tel" id="editMobileWhatsapp" placeholder="01712345678">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="editPersonalEmail" placeholder="cadet@example.com">
         </div>
       </div>
       <div class="form-group" style="margin-top: 0.75rem;">
@@ -1605,6 +1873,31 @@
       }
     });
 
+    // === NOTICE FORM MODAL ===
+    function openNoticeFormModal(mode) {
+      const modal = document.getElementById('noticeFormModal');
+      const titleEl = document.getElementById('noticeModalTitle');
+      if (mode === 'edit') {
+        titleEl.innerHTML = '<i class="fa-solid fa-pen"></i> Edit Notice';
+      } else {
+        titleEl.innerHTML = '<i class="fa-solid fa-plus"></i> Add New Notice';
+      }
+      modal.style.display = 'flex';
+    }
+
+    function closeNoticeFormModal() {
+      document.getElementById('noticeFormModal').style.display = 'none';
+      editingNoticeId = null;
+      document.getElementById('noticeTitle').value = '';
+      document.getElementById('noticeContent').value = '';
+      document.getElementById('noticeType').value = 'info';
+      document.getElementById('noticeImageInput').value = '';
+      document.getElementById('photoPreview').innerHTML = '';
+      const btn = document.getElementById('noticeActionBtn');
+      btn.innerHTML = '<i class="fa-solid fa-plus"></i> Add Notice';
+      btn.onclick = addNotice;
+    }
+
     // === ADD NOTICE ===
     async function addNotice() {
       const title = document.getElementById('noticeTitle').value;
@@ -1637,11 +1930,7 @@
 
         if (res.ok) {
           msg.innerHTML = '<div class="success">' + result.message + '</div>';
-          document.getElementById('noticeTitle').value = '';
-          document.getElementById('noticeContent').value = '';
-          document.getElementById('noticeType').value = 'info';
-          document.getElementById('noticeImageInput').value = '';
-          document.getElementById('photoPreview').innerHTML = '';
+          closeNoticeFormModal();
           loadNotices();
           loadOverviewKPIs();
         } else {
@@ -1669,9 +1958,7 @@
       btn.textContent = 'Update Notice';
       btn.innerHTML = '<i class="fa-solid fa-check"></i> Update Notice';
       btn.onclick = updateNotice;
-      document.getElementById('noticeFormTitle').textContent = 'Edit Notice';
-
-      document.getElementById('noticeTitle').scrollIntoView({ behavior: 'smooth' });
+      openNoticeFormModal('edit');
     }
 
     async function updateNotice() {
@@ -1707,16 +1994,7 @@
 
         if (res.ok) {
           msg.innerHTML = '<div class="success">Notice updated successfully</div>';
-          editingNoticeId = null;
-          document.getElementById('noticeTitle').value = '';
-          document.getElementById('noticeContent').value = '';
-          document.getElementById('noticeType').value = 'info';
-          document.getElementById('noticeImageInput').value = '';
-          document.getElementById('photoPreview').innerHTML = '';
-          document.getElementById('noticeFormTitle').textContent = 'Add New Notice';
-          const btn = document.getElementById('noticeActionBtn');
-          btn.innerHTML = '<i class="fa-solid fa-plus"></i> Add Notice';
-          btn.onclick = addNotice;
+          closeNoticeFormModal();
           loadNotices();
         } else {
           msg.innerHTML = '<div class="error">' + (result.error || 'Failed to update notice') + '</div>';
@@ -1733,20 +2011,36 @@
         const res = await fetch(API_URL + '/notices');
         const data = await res.json();
 
+        window.noticesData = (data.notices || []).map(n => ({
+          ...n,
+          createdAt: n.createdAt || n.created_at
+        })).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
         if (data.notices && data.notices.length > 0) {
-          const notices = data.notices.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          const notices = (data.notices || []).map(n => ({
+            ...n,
+            createdAt: n.createdAt || n.created_at
+          })).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
           container.innerHTML = notices.map(function(notice) {
-            return '<div class="notice-item-list" id="notice-' + notice.id + '">' +
-              '<div class="notice-header">' +
-                '<h4>' + notice.title + '</h4>' +
-                '<span class="type-badge type-' + notice.type + '">' + notice.type + '</span>' +
-              '</div>' +
-              '<div class="notice-meta">' + new Date(notice.createdAt).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) + '</div>' +
-              '<div class="notice-content">' + notice.content + '</div>' +
-              (notice.imageUrl ? '<img src="' + absImgUrl(notice.imageUrl) + '" alt="' + notice.title + '">' : '') +
-              '<div class="notice-actions">' +
-                '<button class="btn btn-sm btn-outline" onclick="openEditNotice(\'' + notice.id + '\', \'' + notice.title.replace(/'/g, "\\'") + '\', \'' + notice.content.replace(/'/g, "\\'") + '\', \'' + notice.type + '\', \'' + (notice.imageUrl || '').replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-pen"></i> Edit</button>' +
-                '<button class="btn btn-sm btn-danger" onclick="deleteNotice(\'' + notice.id + '\')"><i class="fa-solid fa-trash"></i> Delete</button>' +
+            const dateStr = new Date(notice.createdAt).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+            const thumb = notice.imageUrl
+              ? '<img class="notice-thumb" src="' + absImgUrl(notice.imageUrl) + '" alt="' + notice.title + '">'
+              : '<div class="notice-thumb notice-thumb-empty"><i class="fa-solid fa-bullhorn"></i></div>';
+            return '<div class="notice-card" id="notice-' + notice.id + '">' +
+              thumb +
+              '<div class="notice-card-body">' +
+                '<div class="notice-card-top">' +
+                  '<h4>' + notice.title + '</h4>' +
+                  '<span class="type-badge type-' + notice.type + '">' + notice.type + '</span>' +
+                '</div>' +
+                '<div class="notice-card-content">' + notice.content + '</div>' +
+                '<div class="notice-card-foot">' +
+                  '<span class="notice-card-date"><i class="fa-regular fa-calendar"></i> ' + dateStr + '</span>' +
+                  '<div class="notice-actions">' +
+                    '<button class="btn btn-sm btn-outline" onclick="openEditNotice(\'' + notice.id + '\', \'' + notice.title.replace(/'/g, "\\'") + '\', \'' + notice.content.replace(/'/g, "\\'") + '\', \'' + notice.type + '\', \'' + (notice.imageUrl || '').replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-pen"></i> Edit</button>' +
+                    '<button class="btn btn-sm btn-danger" onclick="deleteNotice(\'' + notice.id + '\')"><i class="fa-solid fa-trash"></i> Delete</button>' +
+                  '</div>' +
+                '</div>' +
               '</div>' +
             '</div>';
           }).join('');
@@ -1796,6 +2090,7 @@
         fathersName: document.getElementById('fathersName').value,
         mothersName: document.getElementById('mothersName').value,
         mobileWhatsapp: document.getElementById('mobileWhatsapp').value,
+        personalEmail: document.getElementById('personalEmail').value,
       };
 
       if (!cadetData.name || !cadetData.cadetNo || !cadetData.password) {
@@ -1867,7 +2162,10 @@
 
     // === LOAD & SEARCH CADETS ===
     async function loadCadets(searchTerm = '') {
-      const container = document.getElementById('cadetsList');
+      const mobileList = document.getElementById('cadetsList');
+      const tableBody = document.getElementById('cadetTableBody');
+      const countEl = document.getElementById('cadetCount');
+      const rankFilter = document.getElementById('rankFilter');
       try {
         const res = await fetch(API_URL + '/students');
         const data = await res.json();
@@ -1880,31 +2178,82 @@
               c.cadetNo.toLowerCase().includes(searchTerm.toLowerCase())
             );
           }
+          const rankVal = rankFilter ? rankFilter.value : '';
+          if (rankVal) {
+            cadets = cadets.filter(c => (c.rank || '').toLowerCase() === rankVal.toLowerCase());
+          }
           cadets = cadets.sort((a, b) => {
             const aNum = parseInt(a.cadetNo, 10);
             const bNum = parseInt(b.cadetNo, 10);
             if (!isNaN(aNum) && !isNaN(bNum)) return aNum - bNum;
             return String(a.cadetNo).localeCompare(String(b.cadetNo));
           });
-          container.innerHTML = cadets.map(function(cadet) {
-            return '<div class="cadet-item" id="cadet-' + cadet.cadetNo + '">' +
+
+          if (tableBody) {
+            tableBody.innerHTML = cadets.map(function(c) {
+              return '<tr>' +
+                '<td style="font-variant-numeric: tabular-nums; white-space: nowrap;">' + c.cadetNo + '</td>' +
+                '<td>' + c.name + '</td>' +
+                '<td>' + (c.rank || '—') + '</td>' +
+                '<td>' + (c.rollSec || '—') + '</td>' +
+                '<td>' + (c.batch || '—') + '</td>' +
+                '<td class="col-center">' + (c.shift || '—') + '</td>' +
+                '<td class="col-center"><button class="btn btn-sm btn-outline" style="width:30px;height:30px;padding:0;" title="Edit" onclick="openEdit(\'' + c.cadetNo + '\')"><i class="fa-solid fa-pen"></i></button></td>' +
+              '</tr>';
+            }).join('');
+          }
+
+          mobileList.innerHTML = cadets.map(function(c) {
+            return '<div class="cadet-item" id="cadet-' + c.cadetNo + '">' +
               '<div class="cadet-info">' +
-                '<h4>' + cadet.name + '</h4>' +
-                '<div>Cadet No: ' + cadet.cadetNo + ' | Rank: ' + (cadet.rank || '—') + '</div>' +
+                '<h4>' + c.cadetNo + ' &middot; ' + c.name + '</h4>' +
+                '<div>' + (c.rank || '—') + ' &middot; ' + (c.rollSec || '—') + ' &middot; ' + (c.batch || '—') + ' &middot; ' + (c.shift || '—') + '</div>' +
               '</div>' +
-              '<button class="btn btn-sm btn-outline" title="Edit" onclick="openEdit(\'' + cadet.cadetNo + '\')"><i class="fa-solid fa-pen"></i></button>' +
+              '<button class="btn btn-sm btn-outline" style="width:40px;height:40px;padding:0;" title="Edit" onclick="openEdit(\'' + c.cadetNo + '\')"><i class="fa-solid fa-pen"></i></button>' +
             '</div>';
           }).join('');
+
+          if (countEl) countEl.textContent = cadets.length + ' cadet' + (cadets.length !== 1 ? 's' : '');
+
+          // Populate rank filter
+          if (rankFilter && rankFilter.options.length <= 1) {
+            const ranks = [...new Set(data.students.map(c => c.rank).filter(Boolean))].sort();
+            ranks.forEach(r => {
+              const opt = document.createElement('option');
+              opt.value = r; opt.textContent = r;
+              rankFilter.appendChild(opt);
+            });
+          }
+
+          window.cadetsData = cadets.map(c => ({
+            name: c.name,
+            cadetNo: c.cadetNo,
+            createdAt: c.createdAt || new Date().toISOString()
+          }));
         } else {
-          container.innerHTML = '<p style="color: var(--text-muted);">No cadets found.</p>';
+          if (tableBody) tableBody.innerHTML = '<tr><td colspan="7" style="color: var(--text-muted); text-align: center;">No cadets found.</td></tr>';
+          mobileList.innerHTML = '<p style="color: var(--text-muted);">No cadets found.</p>';
+          if (countEl) countEl.textContent = '';
+          window.cadetsData = [];
         }
       } catch (e) {
-        container.innerHTML = '<p style="color: var(--error-text);">Error loading cadets.</p>';
+        if (tableBody) tableBody.innerHTML = '<tr><td colspan="7" style="color: var(--error-text); text-align: center;">Error loading cadets.</td></tr>';
+        mobileList.innerHTML = '<p style="color: var(--error-text);">Error loading cadets.</p>';
+        window.cadetsData = [];
       }
+    }
+
+    function toggleAddCadet(forceOpen) {
+      const form = document.getElementById('addCadetForm');
+      if (forceOpen) { form.style.display = 'block'; return; }
+      form.style.display = form.style.display === 'none' ? 'block' : 'none';
     }
 
     document.getElementById('searchCadets')?.addEventListener('input', function(e) {
       loadCadets(e.target.value);
+    });
+    document.getElementById('rankFilter')?.addEventListener('change', function() {
+      loadCadets(document.getElementById('searchCadets').value);
     });
 
     // === OPEN EDIT MODAL ===
@@ -1928,6 +2277,7 @@
         document.getElementById('editFathersName').value = cadet.fathersName || '';
         document.getElementById('editMothersName').value = cadet.mothersName || '';
         document.getElementById('editMobileWhatsapp').value = cadet.mobileWhatsapp || '';
+        document.getElementById('editPersonalEmail').value = cadet.personal_email || '';
 
         document.getElementById('editPhotoPreview').innerHTML = '';
         if (cadet.photoUrl) {
@@ -1970,6 +2320,7 @@
         fathersName: document.getElementById('editFathersName').value,
         mothersName: document.getElementById('editMothersName').value,
         mobileWhatsapp: document.getElementById('editMobileWhatsapp').value,
+        personalEmail: document.getElementById('editPersonalEmail').value,
       };
 
       const newPass = document.getElementById('editPassword').value;
@@ -2035,25 +2386,33 @@
       try {
         const res = await fetch(API_URL + '/api/password-reset-requests', { headers: authHeaders() });
         const data = await res.json();
+
+        const normalizedPR = (data.requests || []).map(r => ({
+          ...r,
+          createdAt: r.createdAt || r.created_at
+        })).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        window.passwordResetsData = normalizedPR;
         if (data.requests && data.requests.length > 0) {
-          body.innerHTML = data.requests.map(function(req) {
+          body.innerHTML = normalizedPR.map(function(req) {
             const statusClass = req.status === 'resolved' ? 'status-resolved' : 'status-pending';
             const statusLabel = req.status === 'resolved' ? 'Resolved' : 'Pending';
+            const desc = req.description || '';
+            const descTrunc = desc.length > 60 ? desc.slice(0, 57) + '…' : desc;
             return '<tr id="pr-' + req.id + '">' +
               '<td>' + (req.full_name || '') + '</td>' +
-              '<td>' + (req.contact_email || '') + '</td>' +
               '<td>' + (req.cadet_no || '') + '</td>' +
-              '<td>' + (req.description || '') + '</td>' +
-              '<td>' + new Date(req.created_at).toLocaleString() + '</td>' +
+              '<td>' + (req.contact_email || '') + '</td>' +
+              '<td title="' + (desc || '').replace(/"/g, '&quot;') + '">' + descTrunc + '</td>' +
+              '<td>' + new Date(req.createdAt).toLocaleString() + '</td>' +
               '<td><span class="status-badge ' + statusClass + '">' + statusLabel + '</span></td>' +
               '<td><div class="table-actions">' +
-                '<button class="btn btn-sm btn-success" onclick="resolveRequest(\'' + req.id + '\', this)" ' + (req.status === 'resolved' ? 'disabled' : '') + '><i class="fa-solid fa-check"></i></button>' +
-                '<button class="btn btn-sm btn-sky" onclick="sendConfirmationEmail(\'' + req.id + '\', this)" ' + (req.status !== 'resolved' ? 'disabled' : '') + '><i class="fa-solid fa-paper-plane"></i></button>' +
-                '<button class="btn btn-sm btn-danger" onclick="deleteRequest(\'' + req.id + '\')"><i class="fa-solid fa-trash"></i></button>' +
+                '<button class="btn btn-sm btn-sky" onclick="sendConfirmationEmail(\'' + req.id + '\', this)" ' + (req.status !== 'resolved' ? 'disabled' : '') + ' title="Send confirmation email"><i class="fa-solid fa-paper-plane"></i> Email</button>' +
+                '<button class="btn btn-sm btn-success" onclick="resolveRequest(\'' + req.id + '\', this)" ' + (req.status === 'resolved' ? 'disabled' : '') + '><i class="fa-solid fa-check"></i> Resolve</button>' +
+                '<button class="btn btn-sm btn-danger" onclick="deleteRequest(\'' + req.id + '\')"><i class="fa-solid fa-trash"></i> Delete</button>' +
               '</div></td>' +
             '</tr>';
           }).join('');
-          updateBadge('prBadge', data.requests.filter(r => r.status !== 'resolved').length);
+          updateBadge('prBadge', normalizedPR.filter(r => r.status !== 'resolved').length);
         } else {
           body.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No requests found</td></tr>';
           updateBadge('prBadge', 0);
@@ -2141,8 +2500,14 @@
       try {
         const res = await fetch(API_URL + '/api/enlistment-inquiries', { headers: authHeaders() });
         const data = await res.json();
+
+        const normalizedEN = (data.inquiries || []).map(e => ({
+          ...e,
+          createdAt: e.createdAt || e.created_at
+        })).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        window.enlistmentsData = normalizedEN;
         if (data.inquiries && data.inquiries.length > 0) {
-          body.innerHTML = data.inquiries.map(function(inq) {
+          body.innerHTML = normalizedEN.map(function(inq) {
             let statusClass = 'status-pending';
             let statusLabel = 'Pending';
             if (inq.status === 'selected') { statusClass = 'status-selected'; statusLabel = 'Selected'; }
@@ -2150,20 +2515,21 @@
             return '<tr id="en-' + inq.id + '">' +
               '<td>' + (inq.full_name || '') + '</td>' +
               '<td>' + (inq.class_section || '') + '</td>' +
-              '<td class="col-center">' + (inq.email || '') + '</td>' +
+              '<td class="col-center" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (inq.email || '') + '</td>' +
               '<td>' + (inq.whatsapp || '') + '</td>' +
-              '<td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' + (inq.motivation || '') + '</td>' +
-              '<td>' + new Date(inq.created_at).toLocaleString() + '</td>' +
+              '<td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + (inq.motivation || '').replace(/"/g, '&quot;') + '">' + (inq.motivation || '') + '</td>' +
               '<td><span class="status-badge ' + statusClass + '">' + statusLabel + '</span></td>' +
-              '<td><div class="table-actions">' +
-                '<button class="btn btn-sm btn-success" onclick="updateEnlistmentStatus(\'' + inq.id + '\', \'selected\', this)" ' + (inq.status === 'selected' ? 'disabled' : '') + '><i class="fa-solid fa-check"></i></button>' +
-                '<button class="btn btn-sm btn-danger" onclick="updateEnlistmentStatus(\'' + inq.id + '\', \'rejected\', this)" ' + (inq.status === 'rejected' ? 'disabled' : '') + '><i class="fa-solid fa-xmark"></i></button>' +
-                '<button class="btn btn-sm btn-sky" onclick="sendSelectionEmail(\'' + inq.id + '\', this)" ' + (inq.status !== 'selected' ? 'disabled' : '') + '><i class="fa-solid fa-paper-plane"></i></button>' +
+              '<td>' + new Date(inq.createdAt).toLocaleString() + '</td>' +
+              '<td class="col-center"><div class="table-actions">' +
+                '<button class="btn btn-sm btn-outline" onclick="openEnDetails(' + inq.id + ')"><i class="fa-solid fa-eye"></i> Details</button>' +
+                '<button class="btn btn-sm btn-success" onclick="updateEnlistmentStatus(\'' + inq.id + '\', \'selected\', this)" ' + (inq.status === 'selected' ? 'disabled' : '') + '><i class="fa-solid fa-check"></i> Select</button>' +
+                '<button class="btn btn-sm btn-danger" onclick="updateEnlistmentStatus(\'' + inq.id + '\', \'rejected\', this)" ' + (inq.status === 'rejected' ? 'disabled' : '') + '><i class="fa-solid fa-xmark"></i> Reject</button>' +
+                '<button class="btn btn-sm btn-sky" onclick="sendSelectionEmail(\'' + inq.id + '\', this)" ' + (inq.status !== 'selected' ? 'disabled' : '') + '><i class="fa-solid fa-paper-plane"></i> Email</button>' +
                 '<button class="btn btn-sm btn-danger" onclick="deleteEnlistmentInquiry(\'' + inq.id + '\', this)"><i class="fa-solid fa-trash"></i></button>' +
               '</div></td>' +
             '</tr>';
           }).join('');
-          updateBadge('enlistBadge', data.inquiries.filter(i => i.status === 'pending' || !i.status).length);
+          updateBadge('enlistBadge', normalizedEN.filter(i => i.status === 'pending' || !i.status).length);
         } else {
           body.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">No inquiries found</td></tr>';
           updateBadge('enlistBadge', 0);
@@ -2245,6 +2611,31 @@
       }
     }
 
+    function openEnDetails(id) {
+      const inq = (window.enlistmentsData || []).find(e => String(e.id) === String(id));
+      if (!inq) return;
+      const rows = [
+        ['Full Name', inq.full_name || '—'],
+        ['Class / Section', inq.class_section || '—'],
+        ['Email', inq.email || '—'],
+        ['WhatsApp', inq.whatsapp || '—'],
+        ['Motivation', inq.motivation || '—'],
+        ['Status', inq.status || 'Pending'],
+        ['Submitted At', new Date(inq.createdAt).toLocaleString()]
+      ];
+      document.getElementById('enDetailsBody').innerHTML =
+        '<table class="data-table" style="margin:0.5rem 0;">' +
+        rows.map(function(r) {
+          return '<tr><td style="font-weight:600;width:140px;color:var(--gunmetal);">' + r[0] + '</td><td style="word-break:break-word;">' + r[1] + '</td></tr>';
+        }).join('') +
+        '</table>';
+      document.getElementById('enDetailsModal').style.display = 'flex';
+    }
+
+    function closeEnDetails() {
+      document.getElementById('enDetailsModal').style.display = 'none';
+    }
+
     // ==================== CADET REGISTRATION REQUESTS ====================
     async function loadCadetRegistrationRequests() {
       const body = document.getElementById('cadetRegBody');
@@ -2252,25 +2643,28 @@
       try {
         const res = await fetch(API_URL + '/api/admin/cadet-registration-requests', { headers: authHeaders() });
         const data = await res.json();
+
+        const normalizedREG = (data.requests || []).map(r => ({
+          ...r,
+          createdAt: r.createdAt || r.created_at
+        })).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        window.registrationsData = normalizedREG;
         if (data.requests && data.requests.length > 0) {
-          body.innerHTML = data.requests.map(function(req) {
+          body.innerHTML = normalizedREG.map(function(req) {
             let statusClass = 'status-pending';
             let statusLabel = 'Pending';
             if (req.status === 'approved') { statusClass = 'status-resolved'; statusLabel = 'Approved'; }
             else if (req.status === 'rejected') { statusClass = 'status-rejected'; statusLabel = 'Rejected'; }
-            // Bug 2 fix: use full_name_en / full_name_bn instead of req.name
             return '<tr id="cr-' + req.id + '">' +
+              '<td style="font-variant-numeric: tabular-nums; white-space: nowrap;">' + (req.cadet_no || '') + '</td>' +
               '<td>' + (req.full_name_en || req.full_name_bn || '') + '</td>' +
-              '<td>' + (req.cadet_no || '') + '</td>' +
-              '<td>' + (req.roll_sec || '') + '</td>' +
               '<td>' + (req.batch || '') + '</td>' +
-              '<td>' + (req.rank || '') + '</td>' +
+              '<td>' + (req.roll_sec || '') + '</td>' +
               '<td>' + (req.shift || '') + '</td>' +
-              '<td>' + (req.nationality || '') + '</td>' +
-              '<td>' + (req.sex || '') + '</td>' +
               '<td><span class="status-badge ' + statusClass + '">' + statusLabel + '</span></td>' +
-              '<td>' + new Date(req.created_at).toLocaleString() + '</td>' +
-              '<td><div class="table-actions">' +
+              '<td>' + new Date(req.createdAt).toLocaleString() + '</td>' +
+              '<td class="col-center"><div class="table-actions">' +
+                '<button class="btn btn-sm btn-outline" onclick="openRegDetails(' + req.id + ')"><i class="fa-solid fa-eye"></i> Details</button>' +
                 (req.status === 'pending' ?
                   '<button class="btn btn-sm btn-success" onclick="approveRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-check"></i> Approve</button>' +
                   '<button class="btn btn-sm btn-danger" onclick="rejectRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-xmark"></i> Reject</button>' :
@@ -2280,14 +2674,43 @@
               '</div></td>' +
             '</tr>';
           }).join('');
-          updateBadge('regBadge', data.requests.filter(r => r.status === 'pending' || !r.status).length);
+          updateBadge('regBadge', normalizedREG.filter(r => r.status === 'pending' || !r.status).length);
         } else {
-          body.innerHTML = '<tr><td colspan="11" style="text-align: center; color: var(--text-muted);">No requests found</td></tr>';
+          body.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">No requests found</td></tr>';
           updateBadge('regBadge', 0);
         }
       } catch(e) {
-        body.innerHTML = '<tr><td colspan="11" style="text-align: center; color: var(--text-muted);">Error loading requests</td></tr>';
+        body.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Error loading requests</td></tr>';
       }
+    }
+
+    function openRegDetails(id) {
+      const req = (window.registrationsData || []).find(r => String(r.id) === String(id));
+      if (!req) return;
+      const detailRows = [
+        ['Full Name (EN)', req.full_name_en || '—'],
+        ['Full Name (BN)', req.full_name_bn || '—'],
+        ['Cadet No', req.cadet_no || '—'],
+        ['Rank', req.rank || '—'],
+        ['Roll/Sec', req.roll_sec || '—'],
+        ['Batch', req.batch || '—'],
+        ['Shift', req.shift || '—'],
+        ['Nationality', req.nationality || '—'],
+        ['Sex', req.sex || '—'],
+        ['Status', req.status || '—'],
+        ['Requested At', new Date(req.createdAt).toLocaleString()]
+      ];
+      document.getElementById('regDetailsBody').innerHTML =
+        '<table class="data-table" style="margin:0.5rem 0;">' +
+        detailRows.map(function(r) {
+          return '<tr><td style="font-weight:600;width:140px;color:var(--gunmetal);">' + r[0] + '</td><td>' + r[1] + '</td></tr>';
+        }).join('') +
+        '</table>';
+      document.getElementById('regDetailsModal').style.display = 'flex';
+    }
+
+    function closeRegDetails() {
+      document.getElementById('regDetailsModal').style.display = 'none';
     }
 
     async function approveRegistrationRequest(id, btn) {
@@ -2613,6 +3036,97 @@
         document.getElementById('kpiPrPending').textContent = pending;
         updateBadge('prBadge', pending);
       } catch(e) { document.getElementById('kpiPrPending').textContent = '—'; }
+
+      // Recent Activity
+      renderRecentActivity();
+    }
+
+    function renderRecentActivity() {
+      const container = document.getElementById('overviewRecent');
+      if (!container) return;
+
+      const activities = [];
+
+      // Recent cadets - take most recent 5 (already sorted newest first)
+      if (window.cadetsData) {
+        window.cadetsData.slice(0, 5).forEach(c => {
+          activities.push({ type: 'cadet', createdAt: c.createdAt, text: `${c.name} added to cadets`, color: 'blue' });
+        });
+      }
+
+      // Recent notices - take most recent 3 (already sorted newest first)
+      if (window.noticesData) {
+        window.noticesData.slice(0, 3).forEach(n => {
+          activities.push({ type: 'notice', createdAt: n.createdAt, text: `Notice: ${n.title}`, color: 'green' });
+        });
+      }
+
+      // Recent registrations - take most recent 3 (already sorted newest first)
+      if (window.registrationsData) {
+        window.registrationsData.slice(0, 3).forEach(r => {
+          const status = r.status || 'pending';
+          const regName = r.full_name_en || r.full_name_bn || r.name || 'Unknown';
+          activities.push({ type: 'reg', createdAt: r.createdAt, text: `Registration: ${regName} (${status})`, color: 'orange' });
+        });
+      }
+
+      // Recent enlistments - take most recent 3 (already sorted newest first)
+      if (window.enlistmentsData) {
+        window.enlistmentsData.slice(0, 3).forEach(e => {
+          const status = e.status || 'pending';
+          const enName = e.full_name || e.name || 'Unknown';
+          activities.push({ type: 'enlist', createdAt: e.createdAt, text: `Inquiry: ${enName} (${status})`, color: 'purple' });
+        });
+      }
+
+      // Recent password resets - take most recent 3 (already sorted newest first)
+      if (window.passwordResetsData) {
+        window.passwordResetsData.slice(0, 3).forEach(p => {
+          const status = p.status || 'pending';
+          const prLabel = p.full_name || p.contact_email || 'Unknown';
+          activities.push({ type: 'reset', createdAt: p.createdAt, text: `Password reset: ${prLabel} (${status})`, color: 'red' });
+        });
+      }
+
+      // Sort by time (oldest first) and take top 10 newest
+      activities.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+      const recent = activities.slice(-10).reverse();
+
+      if (recent.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-muted);">No recent activity</p>';
+        return;
+      }
+
+      const icons = {
+        cadet: { fa: 'fa-user-plus', color: 'var(--primary-air)' },
+        notice: { fa: 'fa-bell', color: '#16a34a' },
+        reg: { fa: 'fa-file-contract', color: 'var(--aviation-orange)' },
+        enlist: { fa: 'fa-envelope', color: '#6d28d9' },
+        reset: { fa: 'fa-key', color: 'var(--danger)' }
+      };
+
+      container.innerHTML = recent.map(a => {
+        const ic = icons[a.type] || icons.cadet;
+        return '<div class="activity-item">' +
+          '<span class="activity-icon" style="color:' + ic.color + '; border-color:' + ic.color + '33;"><i class="fa-solid ' + ic.fa + '"></i></span>' +
+          '<span class="activity-text" title="' + a.text.replace(/"/g, '&quot;') + '">' + a.text + '</span>' +
+          '<span class="activity-time">' + formatTimeAgo(a.createdAt) + '</span>' +
+        '</div>';
+      }).join('');
+    }
+
+    function formatTimeAgo(dateStr) {
+      if (!dateStr) return 'just now';
+      const date = new Date(dateStr);
+      const now = new Date();
+      const diffMs = now - date;
+      const diffMins = Math.floor(diffMs / 60000);
+      const diffHours = Math.floor(diffMins / 60);
+      const diffDays = Math.floor(diffHours / 24);
+      if (diffMins < 1) return 'just now';
+      if (diffMins < 60) return diffMins + 'm ago';
+      if (diffHours < 24) return diffHours + 'h ago';
+      return diffDays + 'd ago';
     }
 
     function updateBadge(id, count) {

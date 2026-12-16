@@ -588,7 +588,7 @@ app.get('/students/:cadetNo', async (req, res) => {
 });
 
 app.put('/students/:cadetNo', verifyAdmin, upload.single('photo'), async (req, res) => {
-  const { name, rollSec, batch, rank, shift, nationality, sex, photoUrl, password, presentAddress, permanentAddress, fathersName, mothersName, mobileWhatsapp } = req.body;
+  const { name, rollSec, batch, rank, shift, nationality, sex, photoUrl, password, presentAddress, permanentAddress, fathersName, mothersName, mobileWhatsapp, personalEmail } = req.body;
 
   const updatePayload = {};
   if (name) updatePayload.name = name;
@@ -605,6 +605,7 @@ app.put('/students/:cadetNo', verifyAdmin, upload.single('photo'), async (req, r
   if (fathersName) updatePayload.fathers_name = fathersName;
   if (mothersName) updatePayload.mothers_name = mothersName;
   if (mobileWhatsapp) updatePayload.mobile_whatsapp = mobileWhatsapp;
+  if (personalEmail) updatePayload.personal_email = personalEmail;
   if (password) updatePayload.password_hash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
 
   updatePayload.last_updated = new Date().toISOString();
@@ -680,7 +681,7 @@ app.get('/api/cadets', async (req, res) => {
 app.get('/api/cadets/:cadet_no', apiCadetsHandler);
 
 app.put('/api/cadets/:cadet_no', verifyAdmin, upload.single('photo'), async (req, res) => {
-  const { name, rollSec, batch, rank, shift, nationality, sex, photoUrl, password, presentAddress, permanentAddress, fathersName, mothersName, mobileWhatsapp } = req.body;
+  const { name, rollSec, batch, rank, shift, nationality, sex, photoUrl, password, presentAddress, permanentAddress, fathersName, mothersName, mobileWhatsapp, personalEmail } = req.body;
   const updatePayload = {};
   if (name) updatePayload.name = name;
   if (rollSec) updatePayload.roll_sec = rollSec;
@@ -696,6 +697,7 @@ app.put('/api/cadets/:cadet_no', verifyAdmin, upload.single('photo'), async (req
   if (fathersName) updatePayload.fathers_name = fathersName;
   if (mothersName) updatePayload.mothers_name = mothersName;
   if (mobileWhatsapp) updatePayload.mobile_whatsapp = mobileWhatsapp;
+  if (personalEmail) updatePayload.personal_email = personalEmail;
   if (password) updatePayload.password_hash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
   updatePayload.last_updated = new Date().toISOString();
 
@@ -1409,6 +1411,360 @@ app.get('/api/admin/attendance-summary', verifyAdmin, async (req, res) => {
   });
 
   res.json({ totalFlightDays, summary });
+});
+
+//
+// ============================================================================
+// AUTOMATED EMAIL-OTP PASSWORD RESET LANE (GAS relay)
+// ============================================================================
+
+// GAS Web App relay helper
+async function sendOtpViaGAS({ to, cadetName, cadetNo, otp }) {
+  const gasUrl = process.env.GAS_WEBAPP_URL;
+  const gasSecret = process.env.GAS_SHARED_SECRET;
+
+  if (!gasUrl || !gasSecret) {
+    console.error('GAS_WEBAPP_URL or GAS_SHARED_SECRET not configured');
+    return { ok: false, error: 'Email service not configured' };
+  }
+
+  const payload = {
+    secret: gasSecret,
+    to,
+    cadet_name: cadetName,
+    cadet_no: cadetNo,
+    otp: String(otp),
+  };
+
+  try {
+    const res = await fetch(gasUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    const result = await res.json().catch(() => ({}));
+
+    if (!res.ok || result.ok !== true) {
+      console.error('GAS relay failed:', res.status, result);
+      return { ok: false, error: 'Failed to send email via relay' };
+    }
+
+    return { ok: true };
+  } catch (err) {
+    console.error('GAS relay network error:', err.message);
+    return { ok: false, error: 'Network error sending email' };
+  }
+}
+
+// SHA-256 hash for OTP storage
+async function hashOtp(otp) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(String(otp));
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// A. POST /api/password-reset/email/check
+// Verify cadet exists and personal_email matches
+app.post('/api/password-reset/email/check', async (req, res) => {
+  const { cadet_no, personal_email } = req.body;
+
+  if (!cadet_no || !personal_email) {
+    return res.status(400).json({ error: 'Cadet No. and registered email are required' });
+  }
+
+  const normalizedCadetNo = String(cadet_no).trim();
+  const normalizedEmail = String(personal_email).trim().toLowerCase();
+
+  try {
+    const { data: cadet, error } = await supabase
+      .from('cadets')
+      .select('cadet_no, name, personal_email, email')
+      .eq('cadet_no', normalizedCadetNo)
+      .single();
+
+    if (error || !cadet) {
+      return res.status(404).json({ error: 'Cadet No. or registered email does not match our records.' });
+    }
+
+    // registered email = personal_email || email
+    const registeredEmail = (cadet.personal_email || cadet.email || '').trim().toLowerCase();
+
+    if (!registeredEmail) {
+      return res.status(400).json({ error: 'No registered email on file. Use manual reset or contact Admin at 01897268303.' });
+    }
+
+    if (registeredEmail !== normalizedEmail) {
+      return res.status(400).json({ error: 'Cadet No. or registered email does not match our records.' });
+    }
+
+    return res.json({
+      success: true,
+      message: 'Details verified. Proceed to verification page.',
+    });
+  } catch (err) {
+    console.error('/check error:', err.message);
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// B. POST /api/password-reset/email/send-otp
+// Re-validate cadet + name match, rate-limit 3/15min, generate OTP, hash & store, send via GAS
+app.post('/api/password-reset/email/send-otp', async (req, res) => {
+  const { cadet_no, full_name } = req.body;
+
+  if (!cadet_no || !full_name) {
+    return res.status(400).json({ error: 'Cadet No. and full name are required' });
+  }
+
+  const normalizedCadetNo = String(cadet_no).trim();
+  const normalizedName = String(full_name).trim().toLowerCase().replace(/\s+/g, ' ');
+
+  try {
+    const { data: cadet, error } = await supabase
+      .from('cadets')
+      .select('cadet_no, name, personal_email, email')
+      .eq('cadet_no', normalizedCadetNo)
+      .single();
+
+    if (error || !cadet) {
+      return res.status(400).json({ error: 'Cadet No. or full name does not match our records.' });
+    }
+
+    // Case-insensitive, trimmed, whitespace-collapsed name match
+    const dbName = (cadet.name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    if (dbName !== normalizedName) {
+      return res.status(400).json({ error: 'Cadet No. or full name does not match our records.' });
+    }
+
+    const registeredEmail = (cadet.personal_email || cadet.email || '').trim().toLowerCase();
+    if (!registeredEmail) {
+      return res.status(400).json({ error: 'No registered email on file. Use manual reset or contact Admin at 01897268303.' });
+    }
+
+    // Rate limit: 3 sends per cadet_no per 15 minutes
+    const fifteenMinAgo = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+    const { data: recentOtps, error: rateErr } = await supabase
+      .from('password_reset_otps')
+      .select('id', { count: 'exact' })
+      .eq('cadet_no', normalizedCadetNo)
+      .gte('created_at', fifteenMinAgo);
+
+    if (rateErr) {
+      console.error('Rate limit check error:', rateErr.message);
+    } else if (recentOtps && recentOtps.length >= 3) {
+      return res.status(429).json({ error: 'Too many requests. Please wait 15 minutes before requesting another code.' });
+    }
+
+    // Generate 6-digit OTP
+    const otp = crypto.randomInt(100000, 999999);
+    const otpHash = await hashOtp(otp);
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+
+    // Store in password_reset_otps
+    const { error: insertErr } = await supabase
+      .from('password_reset_otps')
+      .insert({
+        cadet_no: normalizedCadetNo,
+        personal_email: registeredEmail,
+        otp_hash: otpHash,
+        expires_at: expiresAt,
+        attempts: 0,
+        verified: false,
+      });
+
+    if (insertErr) {
+      console.error('OTP insert error:', insertErr.message);
+      return res.status(500).json({ error: 'Failed to create verification code' });
+    }
+
+    // Send via GAS
+    const gasResult = await sendOtpViaGAS({
+      to: registeredEmail,
+      cadetName: cadet.name,
+      cadetNo: normalizedCadetNo,
+      otp,
+    });
+
+    if (!gasResult.ok) {
+      console.error('GAS send failed:', gasResult.error);
+      return res.status(500).json({ error: 'Failed to send verification code. Please try again.' });
+    }
+
+    // Mask email for response
+    const [local, domain] = registeredEmail.split('@');
+    const maskedLocal = local.length > 2 ? local[0] + '*'.repeat(local.length - 2) + local[local.length - 1] : local[0] + '**';
+    const maskedEmail = maskedLocal + '@' + domain;
+
+    return res.json({
+      success: true,
+      masked_email: maskedEmail,
+      message: 'Verification code sent to your registered email.',
+    });
+  } catch (err) {
+    console.error('/send-otp error:', err.message);
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// C. POST /api/password-reset/email/verify-otp
+// Verify OTP, max 5 attempts, issue reset_token (15 min)
+app.post('/api/password-reset/email/verify-otp', async (req, res) => {
+  const { cadet_no, otp } = req.body;
+
+  if (!cadet_no || !otp) {
+    return res.status(400).json({ error: 'Cadet No. and verification code are required' });
+  }
+
+  const normalizedCadetNo = String(cadet_no).trim();
+  const providedOtp = String(otp).trim();
+
+  if (!/^\d{6}$/.test(providedOtp)) {
+    return res.status(400).json({ error: 'Invalid verification code format' });
+  }
+
+  try {
+    // Get latest non-expired OTP row
+    const now = new Date().toISOString();
+    const { data: otpRows, error } = await supabase
+      .from('password_reset_otps')
+      .select('*')
+      .eq('cadet_no', normalizedCadetNo)
+      .gte('expires_at', now)
+      .eq('verified', false)
+      .order('created_at', { ascending: false })
+      .limit(1);
+
+    if (error || !otpRows || otpRows.length === 0) {
+      return res.status(400).json({ error: 'Verification code expired or invalid.' });
+    }
+
+    const otpRow = otpRows[0];
+
+    // Max 5 attempts
+    if (otpRow.attempts >= 5) {
+      return res.status(429).json({ error: 'Too many attempts. Request a new code.' });
+    }
+
+    // Verify OTP
+    const providedHash = await hashOtp(providedOtp);
+    if (providedHash !== otpRow.otp_hash) {
+      // Increment attempts
+      await supabase
+        .from('password_reset_otps')
+        .update({ attempts: otpRow.attempts + 1 })
+        .eq('id', otpRow.id);
+
+      return res.status(400).json({ error: 'Invalid verification code.' });
+    }
+
+    // Success - mark verified, issue reset_token
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    const resetTokenExpiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+
+    const { error: updateErr } = await supabase
+      .from('password_reset_otps')
+      .update({
+        verified: true,
+        reset_token: resetToken,
+        reset_token_expires_at: resetTokenExpiresAt,
+      })
+      .eq('id', otpRow.id);
+
+    if (updateErr) {
+      console.error('OTP verify update error:', updateErr.message);
+      return res.status(500).json({ error: 'Failed to verify code' });
+    }
+
+    return res.json({
+      success: true,
+      reset_token: resetToken,
+    });
+  } catch (err) {
+    console.error('/verify-otp error:', err.message);
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// D. POST /api/password-reset/email/reset
+// Validate token (exists, verified, unexpired), password rules, update cadet password_hash, invalidate OTP row
+app.post('/api/password-reset/email/reset', async (req, res) => {
+  const { reset_token, new_password, confirm_password } = req.body;
+
+  if (!reset_token || !new_password || !confirm_password) {
+    return res.status(400).json({ error: 'All fields are required' });
+  }
+
+  if (new_password !== confirm_password) {
+    return res.status(400).json({ error: 'Passwords do not match' });
+  }
+
+  // Password rules: min 8, upper, lower, number, special
+  if (new_password.length < 8) {
+    return res.status(400).json({ error: 'Password must be at least 8 characters' });
+  }
+  if (!/[A-Z]/.test(new_password)) {
+    return res.status(400).json({ error: 'Password must contain at least one uppercase letter' });
+  }
+  if (!/[a-z]/.test(new_password)) {
+    return res.status(400).json({ error: 'Password must contain at least one lowercase letter' });
+  }
+  if (!/[0-9]/.test(new_password)) {
+    return res.status(400).json({ error: 'Password must contain at least one number' });
+  }
+  if (!/[^A-Za-z0-9]/.test(new_password)) {
+    return res.status(400).json({ error: 'Password must contain at least one special character' });
+  }
+
+  try {
+    // Find valid, verified, unexpired OTP row with this reset_token
+    const now = new Date().toISOString();
+    const { data: otpRows, error } = await supabase
+      .from('password_reset_otps')
+      .select('*')
+      .eq('reset_token', reset_token)
+      .eq('verified', true)
+      .gte('reset_token_expires_at', now)
+      .order('created_at', { ascending: false })
+      .limit(1);
+
+    if (error || !otpRows || otpRows.length === 0) {
+      return res.status(400).json({ error: 'Invalid or expired reset token' });
+    }
+
+    const otpRow = otpRows[0];
+    const cadetNo = otpRow.cadet_no;
+
+    // Hash new password with bcrypt (same as login)
+    const passwordHash = await bcrypt.hash(new_password, BCRYPT_SALT_ROUNDS);
+
+    // Update cadet password_hash
+    const { error: updateErr } = await supabase
+      .from('cadets')
+      .update({ password_hash: passwordHash, last_updated: new Date().toISOString() })
+      .eq('cadet_no', cadetNo);
+
+    if (updateErr) {
+      console.error('Password update error:', updateErr.message);
+      return res.status(500).json({ error: 'Failed to update password' });
+    }
+
+    // Invalidate OTP row (delete or mark used)
+    await supabase
+      .from('password_reset_otps')
+      .delete()
+      .eq('id', otpRow.id);
+
+    return res.json({
+      success: true,
+      message: 'Password updated. Redirecting to login.',
+    });
+  } catch (err) {
+    console.error('/reset error:', err.message);
+    return res.status(500).json({ error: 'Server error' });
+  }
 });
 
 // ---------- Boot ----------
