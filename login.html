@@ -41,11 +41,10 @@
       background: var(--white);
       border-radius: var(--radius);
       box-shadow: 0 25px 60px rgba(0,0,0,0.15);
-      overflow: hidden;
       max-width: 900px;
       width: 100%;
       display: flex;
-      align-items: center;
+      align-items: stretch;
       justify-content: center;
       position: relative;
       animation: loginReveal 0.5s ease both;
@@ -208,13 +207,22 @@
     .btn-primary:active {
       transform: translateY(0);
     }
-    .btn-create {
+    .create-account-btn {
+      display: inline-block;
       margin-top: 0.75rem;
-      background: var(--primary-dark);
+      padding: 0.55rem 1.2rem;
+      background: var(--accent);
+      color: var(--white);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.85rem;
+      border-radius: 50px;
+      transition: all 0.2s ease;
     }
-    .btn-create:hover {
-      background: var(--primary);
-      transform: translateY(-2px);
+    .create-account-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.35);
     }
     /* "Forgot Password?" — accent blue to match the login button */
     .forgot-password {
@@ -422,6 +430,7 @@
       <div class="login-header">
         <h1><i class="fas fa-crown"></i> Cadet Portal</h1>
         <p>Access your profile and training details</p>
+        <a href="register.html" class="create-account-btn"><i class="fas fa-user-plus"></i> New here? Create Account</a>
       </div>
       <form id="loginForm">
         <div class="form-group">
@@ -437,9 +446,6 @@
           <input type="password" id="password" placeholder="Enter your password" required>
         </div>
         <button type="submit" class="btn btn-primary">Login to Dashboard</button>
-        <a href="register.html" class="btn btn-create">
-          <i class="fas fa-user-plus"></i> Create Account
-        </a>
         <div class="forgot-password"><a href="forgot-password.html">Forgot Password?</a></div>
         <p id="response" class="response"></p>
       </form>
