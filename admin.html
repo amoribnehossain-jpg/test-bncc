@@ -3,687 +3,1473 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Panel | BMARPC Air Wing</title>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <title>Admin Panel | BNCC Air Wing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
-    :root { --primary: #0a2540; --primary-dark: #05182a; --primary-light: #183b56; --accent: #d4af37; --bg: #f4f6f9; --white: #fff; --text: #2c3e50; --text-muted: #627d98; --radius: 10px; --radius-sm: 8px; --bg-light: #f8fafc; --gunmetal: #475569; }
+    :root {
+      --primary-air: #2c5282;
+      --primary-air-dark: #1a365d;
+      --sky-accent: #0ea5e9;
+      --gunmetal: #475569;
+      --aviation-orange: #f97316;
+      --sidebar-bg: #0f172a;
+      --sidebar-hover: #1e293b;
+      --workspace: #f1f5f9;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --success-bg: #d1fae5;
+      --success-text: #065f46;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+      --info-bg: #dbeafe;
+      --info-text: #1e40af;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
     body {
       font-family: 'Open Sans', sans-serif;
-      background: linear-gradient(rgba(5, 16, 28, 0.88), rgba(5, 16, 28, 0.78)),
-                  url('images/hero-jets.jpeg') center center no-repeat fixed;
-      background-size: cover;
-      background-attachment: fixed;
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
+      background: var(--workspace);
       color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
     }
-    .admin-topbar {
-      background: var(--primary-dark);
-      padding: 0.9rem 2rem;
+
+    /* Radar grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(14, 165, 233, 0.03) 0%, transparent 70%),
+        linear-gradient(rgba(44, 82, 130, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(44, 82, 130, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* === LAYOUT === */
+    .dashboard {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* === SIDEBAR === */
+    .sidebar {
+      width: 260px;
+      background: var(--sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-brand {
+      padding: 1.5rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-brand .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--sky-accent), var(--primary-air));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: #fff;
+    }
+
+    .sidebar-brand .brand-text {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    .sidebar-brand .brand-text small {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 1rem 0.75rem;
+      overflow-y: auto;
+    }
+
+    .sidebar-nav-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(148, 163, 184, 0.6);
+      padding: 0.75rem 0.75rem 0.5rem;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 0.75rem;
+      margin-bottom: 0.25rem;
+      border-radius: var(--radius-sm);
+      color: rgba(255,255,255,0.7);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      position: relative;
+    }
+
+    .nav-item i {
+      width: 20px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.4);
+      transition: color 0.2s;
+    }
+
+    .nav-item:hover {
+      background: var(--sidebar-hover);
+      color: #fff;
+    }
+
+    .nav-item:hover i { color: var(--sky-accent); }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(44, 82, 130, 0.2));
+      color: #fff;
+      border: 1px solid rgba(14, 165, 233, 0.2);
+    }
+
+    .nav-item.active i { color: var(--sky-accent); }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--aviation-orange);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: 10px;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .sidebar-footer {
+      padding: 1rem 0.75rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .sidebar-footer .nav-item { margin-bottom: 0; }
+    .sidebar-footer .nav-item.logout i { color: #ef4444; }
+    .sidebar-footer .nav-item.logout:hover { background: rgba(239, 68, 68, 0.1); }
+
+    /* === MAIN === */
+    .main {
+      flex: 1;
+      margin-left: 260px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* === TOPBAR === */
+    .topbar {
+      background: var(--card-bg);
+      padding: 0.85rem 1.5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 2px solid var(--accent);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
-    .admin-topbar .topbar-brand {
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .hamburger {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: var(--gunmetal);
+    }
+
+    .topbar-title {
       font-family: 'Montserrat', sans-serif;
-      font-size: 1.1rem;
       font-weight: 700;
-      color: var(--accent);
+      font-size: 1.1rem;
+      color: var(--primary-air-dark);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .topbar-link {
+      color: var(--gunmetal);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: 'Montserrat', sans-serif;
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--radius-sm);
+      background: var(--workspace);
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .topbar-link:hover {
+      background: rgba(14, 165, 233, 0.08);
+      border-color: var(--sky-accent);
+      color: var(--primary-air);
+    }
+
+    .topbar-link.logout {
+      background: rgba(239, 68, 68, 0.06);
+      border-color: rgba(239, 68, 68, 0.2);
+      color: #dc2626;
+    }
+
+    .topbar-link.logout:hover {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: #ef4444;
+    }
+
+    /* === CONTENT === */
+    .content {
+      flex: 1;
+      padding: 1.5rem;
+      overflow-x: hidden;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .view-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .view-header h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary-air-dark);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .view-header h1 i { color: var(--sky-accent); }
+    .view-header p { color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem; }
+
+    /* === CARDS === */
+    .card {
+      background: var(--card-bg);
+      padding: 1.5rem;
+      border-radius: var(--radius);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--border);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .card-header h2 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary-air-dark);
       display: flex;
       align-items: center;
       gap: 0.5rem;
     }
-    .admin-topbar .topbar-brand i { font-size: 1.2rem; }
-    .admin-topbar .topbar-actions { display: flex; gap: 0.75rem; align-items: center; }
-    .admin-topbar .topbar-link {
-      color: var(--white);
-      text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 600;
-      font-family: 'Montserrat', sans-serif;
-      padding: 0.5rem 1rem;
-      border-radius: var(--radius-sm);
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.12);
-      transition: all 0.2s;
+
+    .card-header h2 i { color: var(--sky-accent); }
+
+    /* === KPI CARDS (Overview) === */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
     }
-    .admin-topbar .topbar-link:hover { background: rgba(212, 175, 55, 0.2); border-color: var(--accent); }
-    .admin-topbar .topbar-link i { margin-right: 0.35rem; color: var(--accent); }
-    .admin-topbar .topbar-link.logout { background: rgba(220, 53, 69, 0.15); border-color: rgba(220, 53, 69, 0.4); }
-    .admin-topbar .topbar-link.logout:hover { background: rgba(220, 53, 69, 0.35); }
-    .admin-page {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 2.5rem 1.5rem 3rem;
+
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
-    .admin-page-header {
-      text-align: center;
-      margin-bottom: 2.5rem;
-    }
-    .admin-page-header h1 {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 2rem;
-      color: var(--white);
-      margin: 0 0 0.4rem;
+
+    .kpi-card .kpi-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .kpi-card .kpi-icon.blue { background: rgba(14, 165, 233, 0.1); color: var(--sky-accent); }
+    .kpi-card .kpi-icon.green { background: rgba(34, 197, 94, 0.1); color: #16a34a; }
+    .kpi-card .kpi-icon.orange { background: rgba(249, 115, 22, 0.1); color: var(--aviation-orange); }
+    .kpi-card .kpi-icon.purple { background: rgba(139, 92, 246, 0.1); color: #8b5cf6; }
+    .kpi-card .kpi-icon.red { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+
+    .kpi-card .kpi-value {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary-air-dark);
+      line-height: 1;
+    }
+
+    .kpi-card .kpi-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-top: 0.25rem;
+    }
+
+    /* === FORM ELEMENTS === */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--gunmetal);
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      padding: 0.65rem 0.85rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-family: 'Open Sans', sans-serif;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fff;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--sky-accent);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+    }
+
+    .form-group textarea { min-height: 90px; resize: vertical; }
+
+    .form-group input[readonly] {
+      background: var(--workspace);
+      color: var(--text-muted);
+    }
+
+    .form-group.full-width { grid-column: 1 / -1; }
+
+    .form-actions {
+      display: flex;
       gap: 0.75rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
     }
-    .admin-page-header h1 i { color: var(--accent); }
-    .admin-page-header p {
-      color: rgba(255,255,255,0.55);
-      font-size: 0.95rem;
-      margin: 0;
-      font-weight: 500;
+
+    /* === BUTTONS === */
+    .btn {
+      padding: 0.65rem 1.4rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: 600;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
     }
-    h1 { color: var(--primary); margin-bottom: 1rem; font-family: 'Montserrat', sans-serif; }
-    h2 { color: var(--primary); margin: 2rem 0 1rem; font-family: 'Montserrat', sans-serif; }
-    .card { background: var(--white); padding: 2rem; border-radius: var(--radius); box-shadow: 0 4px 24px rgba(0,0,0,0.12); margin-bottom: 2rem; border: 1px solid rgba(255,255,255,0.6); }
-    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-    .input-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
-    .input-group { flex: 1; min-width: 150px; }
-    .input-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text); }
-    .input-group input, .input-group textarea, .input-group select { width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: var(--radius); font-size: 1rem; }
-    .textarea-multi { min-height: 100px; resize: vertical; }
-    .btn { padding: 0.75rem 1.5rem; border: none; border-radius: var(--radius); cursor: pointer; font-weight: 600; font-family: 'Montserrat', sans-serif; }
-    .btn-save { background: var(--primary); color: var(--white); }
-    .btn-save:hover { opacity: 0.9; }
-    .btn-add { background: var(--accent); color: var(--primary); }
-    .btn-add:hover { opacity: 0.9; transform: translateY(-2px); }
-    .btn-delete { background: #dc3545; color: var(--white); padding: 0.5rem 1rem; }
-    .btn-delete:hover { opacity: 0.9; }
-    .success, .error { padding: 1rem; border-radius: var(--radius); margin-bottom: 1rem; }
-    .success { background: #d4edda; color: #155724; }
-    .error { background: #f8d7da; color: #721c24; }
-    .info { background: #d1ecf1; color: #0c5460; padding: 1rem; border-radius: var(--radius); margin-bottom: 1rem; }
-    .notice-list { margin-top: 1rem; }
-    .notice-item-list { background: var(--white); padding: 1.5rem; border-radius: var(--radius); border-left: 4px solid var(--accent); margin-bottom: 1rem; }
-    .notice-item-list h4 { margin: 0 0 0.5rem; font-family: 'Montserrat', sans-serif; }
-    .notice-item-list .notice-meta { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem; }
-    .notice-item-list .notice-content { color: var(--text); line-height: 1.6; }
-    .notice-actions { margin-top: 0.75rem; }
-    .type-badge { display: inline-block; padding: 0.25rem 0.5rem; border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
-    .type-info { background: rgba(212, 175, 55, 0.15); color: var(--primary); }
-    .type-urgent { background: rgba(229, 57, 53, 0.15); color: #d32f2f; }
-    .type-upcoming { background: rgba(25, 135, 84, 0.15); color: #2e7d32; }
+
+    .btn i { font-size: 0.85rem; }
+
+    .btn-primary {
+      background: var(--primary-air);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-air-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(44,82,130,0.3); }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .btn-accent {
+      background: var(--aviation-orange);
+      color: #fff;
+    }
+
+    .btn-accent:hover { background: #ea580c; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(249,115,22,0.3); }
+    .btn-accent:disabled { background: #94a3b8; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .btn-success {
+      background: #10b981;
+      color: #fff;
+    }
+
+    .btn-success:hover { background: #059669; }
+    .btn-success:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    .btn-sky {
+      background: var(--sky-accent);
+      color: #fff;
+    }
+
+    .btn-sky:hover { background: #0284c7; }
+    .btn-sky:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    .btn-danger {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .btn-danger:hover { background: #dc2626; }
+    .btn-danger:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    .btn-sm {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.78rem;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--gunmetal);
+    }
+
+    .btn-outline:hover { border-color: var(--sky-accent); color: var(--primary-air); }
+
+    /* File upload */
     .file-upload { position: relative; overflow: hidden; display: inline-block; }
     .file-upload input { position: absolute; left: -9999px; }
-    .file-upload-btn { background: var(--primary); color: var(--white); padding: 0.75rem 1.5rem; border-radius: var(--radius); cursor: pointer; font-family: 'Montserrat', sans-serif; }
-    .file-upload-btn:hover { opacity: 0.9; }
-    .photo-preview { margin-top: 1rem; }
-    .photo-preview img { max-width: 100px; max-height: 100px; object-fit: cover; border-radius: var(--radius); border: 1px solid #e2e8f0; }
+    .file-upload-btn {
+      background: var(--primary-air);
+      color: #fff;
+      padding: 0.6rem 1.2rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s;
+    }
+    .file-upload-btn:hover { background: var(--primary-air-dark); }
 
-    /* --- Attendance section --- */
-    /* --- Password Reset Requests Section --- */
-    .prl-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-    .prl-table th, .prl-table td { padding: 0.65rem 1rem; text-align: left; border-bottom: 1px solid #e2e8f0; }
-    .prl-table th { background: var(--bg-light); color: var(--gunmetal); font-family: 'Montserrat', sans-serif; font-weight: 600; white-space: nowrap; border-bottom: 2px solid #e2e8f0; }
-    .prl-table .col-center { text-align: center; }
-    .prl-table tbody tr:nth-child(odd) { background: #f8fafc; }
-    .prl-table tbody tr:nth-child(even) { background: #fff; }
-    .status-badge { display: inline-block; padding: 0.25rem 0.5rem; border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
-    .status-pending { background: rgba(251, 146, 60, 0.15); color: #fb923c; }
-    .status-resolved { background: rgba(34, 197, 94, 0.15); color: #22c55e; }
-    .status-selected { background: rgba(25, 135, 84, 0.15); color: #15803d; }
-    .status-rejected { background: rgba(229, 57, 53, 0.15); color: #c62828; }
-    .btn-resolve { background: #10b981; color: #fff; padding: 0.5rem 1rem; border: none; border-radius: var(--radius); cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; }
-    .btn-resolve:hover { opacity: 0.9; }
-    .btn-resolve:disabled { background: #9ca3af; cursor: not-allowed; }
-    .btn-send-email { background: #0ea5e9; color: #fff; padding: 0.5rem 1rem; border: none; border-radius: var(--radius); cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; }
-    .btn-send-email:hover { opacity: 0.9; }
-    .btn-send-email:disabled { background: #9ca3af; cursor: not-allowed; }
-    .btn-delete { background: #ef4444; color: #fff; padding: 0.5rem 1rem; border: none; border-radius: var(--radius); cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; }
-    .btn-delete:hover { opacity: 0.9; }
-    /* --- End Password Reset Requests Section --- */
-    .fd-pill-row { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.5rem 0 0.75rem; -webkit-overflow-scrolling: touch; }
+    .photo-preview { margin-top: 0.75rem; }
+    .photo-preview img {
+      max-width: 80px;
+      max-height: 80px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+    }
+
+    /* === MESSAGES === */
+    .msg { margin-top: 0.75rem; }
+    .success { background: var(--success-bg); color: var(--success-text); padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; }
+    .error { background: var(--error-bg); color: var(--error-text); padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; }
+    .info { background: var(--info-bg); color: var(--info-text); padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; }
+
+    /* === TABLES === */
+    .table-wrap { overflow-x: auto; }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .data-table th {
+      background: var(--workspace);
+      color: var(--gunmetal);
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .data-table td {
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .data-table tbody tr:nth-child(odd) { background: #f8fafc; }
+    .data-table tbody tr:nth-child(even) { background: #fff; }
+    .data-table tbody tr:hover { background: rgba(14, 165, 233, 0.04); }
+
+    .data-table .col-center { text-align: center; }
+
+    .table-actions {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* === STATUS BADGES === */
+    .status-badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .status-pending { background: rgba(249, 115, 22, 0.12); color: var(--aviation-orange); }
+    .status-resolved { background: rgba(34, 197, 94, 0.12); color: #16a34a; }
+    .status-selected { background: rgba(34, 197, 94, 0.12); color: #15803d; }
+    .status-rejected { background: rgba(239, 68, 68, 0.12); color: #dc2626; }
+
+    /* === TYPE BADGES === */
+    .type-badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .type-info { background: rgba(14, 165, 233, 0.12); color: var(--primary-air); }
+    .type-urgent { background: rgba(239, 68, 68, 0.12); color: #dc2626; }
+    .type-upcoming { background: rgba(34, 197, 94, 0.12); color: #15803d; }
+
+    /* === NOTICE ITEMS === */
+    .notice-item-list {
+      background: var(--card-bg);
+      padding: 1.25rem;
+      border-radius: var(--radius);
+      border-left: 4px solid var(--sky-accent);
+      margin-bottom: 1rem;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--sky-accent);
+    }
+
+    .notice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .notice-item-list h4 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.95rem;
+      color: var(--primary-air-dark);
+    }
+
+    .notice-meta { color: var(--text-muted); font-size: 0.82rem; margin: 0.5rem 0; }
+    .notice-content { color: var(--text); line-height: 1.6; font-size: 0.9rem; }
+
+    .notice-item-list img {
+      display: block;
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      margin-top: 0.75rem;
+    }
+
+    .notice-actions {
+      margin-top: 0.75rem;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* === CADET LIST ITEMS === */
+    .cadet-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 0.6rem;
+      background: #fff;
+      transition: border-color 0.2s;
+    }
+
+    .cadet-item:hover { border-color: var(--sky-accent); }
+
+    .cadet-item .cadet-info h4 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary-air-dark);
+      margin-bottom: 0.2rem;
+    }
+
+    .cadet-item .cadet-info div {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    /* === FLIGHT DAY PILLS === */
+    .fd-pill-row {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding: 0.5rem 0 0.75rem;
+      -webkit-overflow-scrolling: touch;
+    }
+
     .fd-pill {
-      padding: 0.5rem 1.1rem; border-radius: 2rem; border: 2px solid #38bdf8;
-      background: #e0f2fe; color: #0c4a6e; font-weight: 600; cursor: pointer;
-      white-space: nowrap; font-size: 0.85rem; transition: all 0.15s;
-      font-family: 'Montserrat', sans-serif; flex-shrink: 0;
+      padding: 0.45rem 1rem;
+      border-radius: 2rem;
+      border: 2px solid var(--sky-accent);
+      background: rgba(14, 165, 233, 0.06);
+      color: var(--primary-air-dark);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 0.82rem;
+      transition: all 0.15s;
+      font-family: 'Montserrat', sans-serif;
+      flex-shrink: 0;
     }
-    .fd-pill:hover { background: #bae6fd; transform: translateY(-1px); }
-    .fd-pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+    .fd-pill:hover { background: rgba(14, 165, 233, 0.12); transform: translateY(-1px); }
+
+    .fd-pill.active {
+      background: var(--sidebar-bg);
+      color: #fff;
+      border-color: var(--sidebar-bg);
+    }
+
     .fd-pill-wrap { display: inline-flex; align-items: center; gap: 0.25rem; flex-shrink: 0; }
+
     .fd-pill-del {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 1.35rem; height: 1.35rem; border-radius: 50%;
-      background: rgba(211, 47, 47, 0.08); border: 1px solid rgba(211, 47, 47, 0.35);
-      color: #d32f2f; font-size: 0.75rem; font-weight: 700; line-height: 1;
-      cursor: pointer; transition: all 0.15s; font-family: 'Montserrat', sans-serif;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.3rem;
+      height: 1.3rem;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #dc2626;
+      font-size: 0.7rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: 'Montserrat', sans-serif;
     }
-    .fd-pill-del:hover { background: #d32f2f; color: #fff; border-color: #d32f2f; }
-    .att-table, .sum-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-    .att-table th, .sum-table th {
-      background: var(--bg-light); color: var(--gunmetal); padding: 0.7rem 1rem; text-align: left;
-      font-family: 'Montserrat', sans-serif; font-weight: 600; white-space: nowrap;
-      border-bottom: 2px solid #e2e8f0;
-    }
-    .att-table td, .sum-table td { padding: 0.65rem 1rem; border-bottom: 1px solid #e2e8f0; }
-    .att-table tbody tr:nth-child(odd), .sum-table tbody tr:nth-child(odd) { background: #f8fafc; }
-    .att-table tbody tr:nth-child(even), .sum-table tbody tr:nth-child(even) { background: #fff; }
+
+    .fd-pill-del:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+    /* Attendance selects */
     .att-table select {
-      padding: 0.35rem 0.5rem; border-radius: 6px; border: 1px solid #cbd5e1;
-      font-size: 0.85rem; cursor: pointer; min-width: 110px;
+      padding: 0.35rem 0.5rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      font-size: 0.82rem;
+      cursor: pointer;
+      min-width: 110px;
+      background: #fff;
     }
-    .att-table select.sel-present { border-color: #2e7d32; color: #2e7d32; font-weight: 600; }
-    .att-table select.sel-absent { border-color: #d32f2f; color: #d32f2f; font-weight: 600; }
+
+    .att-table select.sel-present { border-color: #16a34a; color: #16a34a; font-weight: 600; }
+    .att-table select.sel-absent { border-color: #dc2626; color: #dc2626; font-weight: 600; }
     .att-table select.sel-suspended { border-color: #b58900; color: #b58900; font-weight: 600; }
+
     .att-save-bar {
-      position: sticky; bottom: 0; background: var(--white); padding: 0.75rem 0;
-      border-top: 2px solid #e2e8f0; display: flex; justify-content: flex-end;
+      position: sticky;
+      bottom: 0;
+      background: var(--card-bg);
+      padding: 0.75rem 0;
+      border-top: 2px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
     }
+
     .pct-val { font-weight: 700; font-family: 'Montserrat', sans-serif; }
-    .pct-bar { display: inline-block; height: 5px; border-radius: 3px; background: #38bdf8; vertical-align: middle; margin-left: 6px; }
+    .pct-bar {
+      display: inline-block;
+      height: 5px;
+      border-radius: 3px;
+      background: var(--sky-accent);
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+
+    /* === MODAL === */
+    #editModal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
     #editModal > div {
+      background: var(--card-bg);
+      padding: 1.75rem;
+      border-radius: var(--radius);
+      max-width: 520px;
+      width: 95%;
+      margin: 1rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
       max-height: calc(100vh - 4rem);
       overflow-y: auto;
     }
+
+    #editModal h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      color: var(--primary-air-dark);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    #editModal h3 i { color: var(--sky-accent); }
+
+    /* === MOBILE SIDEBAR OVERLAY === */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 90;
+    }
+
+    .sidebar-overlay.show { display: block; }
+
+    /* === RESPONSIVE === */
     @media (max-width: 768px) {
-      * {
-        box-sizing: border-box;
+      .sidebar {
+        transform: translateX(-100%);
+        width: 280px;
       }
-      html {
-        overflow-x: hidden;
-        overflow-y: auto;
+
+      .sidebar.open {
+        transform: translateX(0);
       }
-      body {
-        overflow-x: hidden;
-        overflow-y: auto;
-        padding: 15px;
+
+      .main {
+        margin-left: 0;
       }
-      .card {
-        width: 100%;
-        box-sizing: border-box;
-        padding: 15px;
-        overflow-x: hidden;
+
+      .hamburger {
+        display: flex;
       }
-      .card-header {
-        flex-wrap: wrap;
-        gap: 0.5rem;
+
+      .topbar {
+        padding: 0.7rem 1rem;
       }
-      .input-row {
-        flex-direction: column;
-        gap: 15px;
+
+      .topbar-title { font-size: 0.95rem; }
+
+      .topbar-right .topbar-link {
+        padding: 0.4rem 0.6rem;
+        font-size: 0.75rem;
       }
-      .input-group {
-        min-width: 100%;
-        width: 100%;
-        margin-bottom: 15px;
+
+      .content {
+        padding: 1rem;
       }
-      .input-group label {
-        margin-bottom: 0.4rem;
+
+      .view-header h1 { font-size: 1.25rem; }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
       }
-      .input-group input,
-      .input-group textarea,
-      .input-group select {
-        width: 100%;
-        max-width: 100%;
+
+      .kpi-card { padding: 1rem; }
+      .kpi-card .kpi-value { font-size: 1.25rem; }
+
+      .card { padding: 1rem; }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-group input,
+      .form-group textarea,
+      .form-group select {
         font-size: 16px;
         min-height: 44px;
-        box-sizing: border-box;
       }
-      .input-group textarea {
-        min-height: 90px;
+
+      .btn { min-height: 44px; }
+      .btn-primary, .btn-accent { width: 100%; justify-content: center; }
+      .btn-sm { width: auto; min-height: auto; }
+
+      .data-table th, .data-table td {
+        font-size: 0.8rem;
+        padding: 0.55rem 0.6rem;
       }
-      .btn {
-        min-height: 44px;
-      }
-      .btn-add,
-      .btn-save {
-        width: 100%;
-      }
-      .notice-item-list {
-        padding: 1rem;
-        overflow-wrap: anywhere;
-      }
-      .notice-item-list h4 {
-        overflow-wrap: anywhere;
-      }
-      .notice-item-list .notice-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-      }
-      h1 {
-        font-size: 1.5rem;
-      }
-      h2 {
-        font-size: 1.25rem;
-        margin-top: 1.25rem;
-      }
-      h3 {
-        font-size: 1.1rem;
-      }
-      /* Attendance */
-      .att-table th, .att-table td,
-      .sum-table th, .sum-table td {
-        font-size: 0.85rem; padding: 0.5rem 0.6rem;
-      }
+
       .att-table select { min-width: 90px; font-size: 0.8rem; }
       .pct-bar { display: none; }
-      .att-save-bar { position: static; padding: 0.75rem 0; }
-      /* Edit Cadet Modal */
+      .att-save-bar { position: static; }
+
       #editModal {
         align-items: flex-start !important;
         justify-content: flex-start !important;
         overflow-y: auto;
-        padding: 20px 10px !important;
+        padding: 1rem 0.5rem;
       }
+
       #editModal > div {
         width: 100%;
-        max-width: 100% !important;
-        margin: auto !important;
-        max-height: none !important;
-        padding: 15px;
+        max-width: 100%;
+        max-height: none;
+        margin: 0.5rem;
+        padding: 1rem;
       }
-      #editModal .btn {
-        width: 100%;
-        flex: none;
+
+      .notice-item-list {
+        padding: 1rem;
+        overflow-wrap: anywhere;
       }
-      #editModal > div > div[style*="margin-top"] {
-        flex-direction: column;
-      }
-      #editModal .input-group input {
-        font-size: 16px;
-        min-height: 44px;
-      }
-      /* Admin topbar & page */
-      .admin-topbar {
+
+      .notice-actions {
+        display: flex;
         flex-wrap: wrap;
         gap: 0.5rem;
-        padding: 0.7rem 1rem;
       }
-      .admin-topbar .topbar-brand { font-size: 1rem; }
-      .admin-topbar .topbar-actions { width: 100%; justify-content: flex-end; gap: 0.5rem; }
-      .admin-topbar .topbar-link { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
-      .admin-page { padding: 1.5rem 1rem 2rem; }
-      .admin-page-header h1 { font-size: 1.5rem; }
-      .admin-page-header p { font-size: 0.85rem; }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .topbar-right .topbar-link i { display: none; }
     }
   </style>
 </head>
 <body>
-  <!-- Top Bar -->
-  <nav class="admin-topbar">
-    <div class="topbar-brand">
-      <i class="fa-solid fa-shield-halved"></i>
-      BMARPC Admin
-    </div>
-    <div class="topbar-actions">
-      <a href="profile.html" class="topbar-link"><i class="fa-solid fa-user"></i> My Profile</a>
-      <a href="index.html" class="topbar-link"><i class="fa-solid fa-house"></i> Home</a>
-      <a href="#" class="topbar-link logout" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
-    </div>
-  </nav>
+  <div class="dashboard">
+    <!-- Sidebar Overlay (mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
-  <main class="admin-page">
-    <div class="admin-page-header">
-      <h1><i class="fa-solid fa-user-shield"></i> Admin Panel</h1>
-      <p>BMARPC Air Wing &middot; Management Dashboard</p>
-    </div>
-
-    <!-- Add Notice Section -->
-    <div class="card">
-      <div class="card-header">
-        <h2><i class="fa-solid fa-bullhorn"></i> Add New Notice</h2>
-      </div>
-      <div class="input-row">
-        <div class="input-group">
-          <label>Title</label>
-          <input type="text" id="noticeTitle" placeholder="Notice title">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">
+          <i class="fa-solid fa-shield-halved"></i>
         </div>
-        <div class="input-group">
-          <label>Type</label>
-          <select id="noticeType">
-            <option value="info">Info</option>
-            <option value="urgent">Urgent</option>
-            <option value="upcoming">Upcoming</option>
-          </select>
+        <div class="brand-text">
+          BNCC Air Wing
+          <small>Admin Dashboard</small>
         </div>
       </div>
-      <div class="input-group">
-        <label>Content</label>
-        <textarea id="noticeContent" class="textarea-multi" placeholder="Notice content"></textarea>
-      </div>
-      <div class="input-group">
-        <label>Notice Image (optional)</label>
-        <label class="file-upload">
-          <input type="file" id="noticeImageInput" accept="image/*">
-          <span class="file-upload-btn">Choose Image</span>
-        </label>
-      </div>
-      <div id="photoPreview" class="photo-preview"></div>
-      <button class="btn btn-add" style="margin-top: 1rem;" onclick="addNotice()">Add Notice</button>
-      <p id="noticeMsg"></p>
-    </div>
 
-    <!-- Add Cadet with Photo Section -->
-    <div class="card">
-      <h3><i class="fa-solid fa-user-plus"></i> Add New Cadet</h3>
-      <div class="input-row">
-        <div class="input-group">
+      <nav class="sidebar-nav">
+        <div class="sidebar-nav-label">Navigation</div>
+
+        <a class="nav-item active" data-view="overview" onclick="switchView('overview', this)">
+          <i class="fa-solid fa-gauge-high"></i>
+          Overview
+        </a>
+        <a class="nav-item" data-view="cadets" onclick="switchView('cadets', this)">
+          <i class="fa-solid fa-users"></i>
+          Manage Cadets
+        </a>
+        <a class="nav-item" data-view="attendance" onclick="switchView('attendance', this)">
+          <i class="fa-solid fa-calendar-check"></i>
+          Attendance
+        </a>
+        <a class="nav-item" data-view="notices" onclick="switchView('notices', this)">
+          <i class="fa-solid fa-bullhorn"></i>
+          Notices
+        </a>
+        <a class="nav-item" data-view="registration" onclick="switchView('registration', this)">
+          <i class="fa-solid fa-user-plus"></i>
+          Registration Requests
+          <span class="nav-badge" id="regBadge" style="display:none;">0</span>
+        </a>
+        <a class="nav-item" data-view="enlistment" onclick="switchView('enlistment', this)">
+          <i class="fa-solid fa-plane"></i>
+          Enlistment Inquiries
+          <span class="nav-badge" id="enlistBadge" style="display:none;">0</span>
+        </a>
+        <a class="nav-item" data-view="password-resets" onclick="switchView('password-resets', this)">
+          <i class="fa-solid fa-key"></i>
+          Password Resets
+          <span class="nav-badge" id="prBadge" style="display:none;">0</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="nav-item" href="profile.html">
+          <i class="fa-solid fa-user"></i>
+          My Profile
+        </a>
+        <a class="nav-item" href="index.html">
+          <i class="fa-solid fa-house"></i>
+          Home
+        </a>
+        <a class="nav-item logout" id="logoutBtn" href="#">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          Logout
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="hamburger" onclick="toggleSidebar()" aria-label="Toggle menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <span class="topbar-title" id="topbarTitle">Overview</span>
+        </div>
+        <div class="topbar-right">
+          <a href="profile.html" class="topbar-link"><i class="fa-solid fa-user"></i> Profile</a>
+          <a href="index.html" class="topbar-link"><i class="fa-solid fa-house"></i> Home</a>
+          <a href="#" class="topbar-link logout" id="logoutBtn2"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </div>
+      </header>
+
+      <div class="content">
+
+        <!-- ===== VIEW: OVERVIEW ===== -->
+        <div class="view active" data-view="overview" id="view-overview">
+          <div class="view-header">
+            <h1><i class="fa-solid fa-gauge-high"></i> Dashboard Overview</h1>
+            <p>BNCC Air Wing &middot; Management at a glance</p>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon blue"><i class="fa-solid fa-users"></i></div>
+              <div>
+                <div class="kpi-value" id="kpiCadets">--</div>
+                <div class="kpi-label">Total Cadets</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon green"><i class="fa-solid fa-bullhorn"></i></div>
+              <div>
+                <div class="kpi-value" id="kpiNotices">--</div>
+                <div class="kpi-label">Active Notices</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon orange"><i class="fa-solid fa-user-plus"></i></div>
+              <div>
+                <div class="kpi-value" id="kpiRegPending">--</div>
+                <div class="kpi-label">Pending Registrations</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon purple"><i class="fa-solid fa-plane"></i></div>
+              <div>
+                <div class="kpi-value" id="kpiEnlistPending">--</div>
+                <div class="kpi-label">Pending Inquiries</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon red"><i class="fa-solid fa-key"></i></div>
+              <div>
+                <div class="kpi-value" id="kpiPrPending">--</div>
+                <div class="kpi-label">Pending Password Resets</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-clipboard-list"></i> Recent Activity</h2>
+            </div>
+            <div id="overviewRecent" style="color: var(--text-muted); font-size: 0.9rem;">Loading activity...</div>
+          </div>
+        </div>
+
+        <!-- ===== VIEW: MANAGE CADETS ===== -->
+        <div class="view" data-view="cadets" id="view-cadets">
+          <div class="view-header">
+            <h1><i class="fa-solid fa-users"></i> Manage Cadets</h1>
+            <p>Add, search, and edit cadet profiles</p>
+          </div>
+
+          <!-- Add Cadet Form -->
+          <div class="card" id="addCadetForm">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-user-plus"></i> Add New Cadet</h2>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Name</label>
+                <input type="text" id="name" placeholder="Full name">
+              </div>
+              <div class="form-group">
+                <label>Cadet No.</label>
+                <input type="text" id="cadetNo" placeholder="e.g. 001">
+              </div>
+              <div class="form-group">
+                <label>Password</label>
+                <input type="text" id="password" placeholder="Default password">
+              </div>
+              <div class="form-group">
+                <label>Roll/Section</label>
+                <input type="text" id="rollSec" placeholder="e.g. 045/C">
+              </div>
+              <div class="form-group">
+                <label>Batch</label>
+                <input type="text" id="batch" placeholder="e.g. 2024-25">
+              </div>
+              <div class="form-group">
+                <label>Rank</label>
+                <input type="text" id="rank" placeholder="e.g. Cadet, Lance Corporal">
+              </div>
+              <div class="form-group">
+                <label>Shift</label>
+                <select id="shift">
+                  <option value="EV">EV</option>
+                  <option value="BV">BV</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Present Address</label>
+                <input type="text" id="presentAddress" placeholder="House 12, Road 5, Dhaka">
+              </div>
+              <div class="form-group">
+                <label>Permanent Address</label>
+                <input type="text" id="permanentAddress" placeholder="Village-XX, Upazil-XX, District">
+              </div>
+              <div class="form-group">
+                <label>Father's Name</label>
+                <input type="text" id="fathersName">
+              </div>
+              <div class="form-group">
+                <label>Mother's Name</label>
+                <input type="text" id="mothersName">
+              </div>
+              <div class="form-group">
+                <label>Mobile / WhatsApp</label>
+                <input type="tel" id="mobileWhatsapp" placeholder="01712345678">
+              </div>
+              <div class="form-group full-width">
+                <label>Profile Photo (optional)</label>
+                <label class="file-upload">
+                  <input type="file" id="photoInput" accept="image/*">
+                  <span class="file-upload-btn"><i class="fa-solid fa-camera"></i> Choose Photo</span>
+                </label>
+                <div id="cadetPhotoPreview" class="photo-preview"></div>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-accent" onclick="addCadet()"><i class="fa-solid fa-plus"></i> Add Cadet</button>
+            </div>
+            <p id="msg" class="msg"></p>
+          </div>
+
+          <!-- Search & List -->
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-magnifying-glass"></i> Search Cadets</h2>
+            </div>
+            <div class="form-group" style="margin-bottom: 1rem;">
+              <input type="text" id="searchCadets" placeholder="Search by name or Cadet No..." style="width: 100%;">
+            </div>
+            <div id="cadetsList">
+              <p style="color: var(--text-muted);">Loading cadets...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== VIEW: ATTENDANCE ===== -->
+        <div class="view" data-view="attendance" id="view-attendance">
+          <div class="view-header">
+            <h1><i class="fa-solid fa-calendar-check"></i> Manage Attendance</h1>
+            <p>Set flight days, mark cadets, and track summary</p>
+          </div>
+
+          <!-- Flight Day Input -->
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-calendar-plus"></i> Set Flight Day</h2>
+            </div>
+            <div class="form-grid" style="grid-template-columns: auto auto; align-items: end;">
+              <div class="form-group">
+                <label>Flight Date</label>
+                <input type="date" id="flightDayInput">
+              </div>
+              <div class="form-group">
+                <label>&nbsp;</label>
+                <button class="btn btn-primary" onclick="setFlightDay()" style="width: 100%;"><i class="fa-solid fa-plus"></i> Set Flight Day</button>
+              </div>
+            </div>
+            <div style="margin-top: 1.25rem;">
+              <label style="font-weight: 600; color: var(--gunmetal); font-size: 0.82rem; font-family: 'Montserrat', sans-serif; display: block; margin-bottom: 0.5rem;">Recent Flight Days</label>
+              <div id="fdPillRow" class="fd-pill-row">
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0.25rem 0;">No flight days recorded.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Attendance Marking -->
+          <div class="card" id="attTableWrap" style="display: none;">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-list-check"></i> Mark Attendance</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table att-table" id="attTable">
+                <thead>
+                  <tr>
+                    <th>Cadet No</th>
+                    <th>Full Name</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="attTableBody"></tbody>
+              </table>
+            </div>
+            <div class="att-save-bar">
+              <button class="btn btn-primary" onclick="saveAttendance()"><i class="fa-solid fa-check"></i> Save Attendance</button>
+            </div>
+            <p id="attMsg" class="msg"></p>
+          </div>
+
+          <!-- Summary -->
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-chart-bar"></i> Attendance Summary</h2>
+            </div>
+            <div id="sumTableWrap" class="table-wrap">
+              <table class="data-table" id="sumTable">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Present</th>
+                    <th>Absent</th>
+                    <th>Suspended</th>
+                    <th>Attendance %</th>
+                  </tr>
+                </thead>
+                <tbody id="sumTableBody">
+                  <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Loading summary...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== VIEW: NOTICES ===== -->
+        <div class="view" data-view="notices" id="view-notices">
+          <div class="view-header">
+            <h1><i class="fa-solid fa-bullhorn"></i> Manage Notices</h1>
+            <p>Create, edit, and delete announcements</p>
+          </div>
+
+          <!-- Add/Edit Notice Form -->
+          <div class="card" id="notice-form">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-plus"></i> <span id="noticeFormTitle">Add New Notice</span></h2>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="noticeTitle" placeholder="Notice title">
+              </div>
+              <div class="form-group">
+                <label>Type</label>
+                <select id="noticeType">
+                  <option value="info">Info</option>
+                  <option value="urgent">Urgent</option>
+                  <option value="upcoming">Upcoming</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group" style="margin-top: 0.75rem;">
+              <label>Content</label>
+              <textarea id="noticeContent" placeholder="Notice content"></textarea>
+            </div>
+            <div class="form-group" style="margin-top: 0.75rem;">
+              <label>Notice Image (optional)</label>
+              <label class="file-upload">
+                <input type="file" id="noticeImageInput" accept="image/*">
+                <span class="file-upload-btn"><i class="fa-solid fa-image"></i> Choose Image</span>
+              </label>
+              <div id="photoPreview" class="photo-preview"></div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-accent" id="noticeActionBtn" onclick="addNotice()"><i class="fa-solid fa-plus"></i> Add Notice</button>
+            </div>
+            <p id="noticeMsg" class="msg"></p>
+          </div>
+
+          <!-- Notice List -->
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-file-lines"></i> All Notices</h2>
+            </div>
+            <div id="noticesList">
+              <p style="color: var(--text-muted);">Loading notices...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== VIEW: REGISTRATION REQUESTS ===== -->
+        <div class="view" data-view="registration" id="view-registration">
+          <div class="view-header">
+            <h1><i class="fa-solid fa-user-plus"></i> Registration Requests</h1>
+            <p>Review and manage cadet registration submissions</p>
+          </div>
+
+          <p id="cadetRegMsg" class="msg"></p>
+          <div class="card">
+            <div id="cadetRegContainer" class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Full Name</th>
+                    <th>Cadet No</th>
+                    <th>Roll/Section</th>
+                    <th>Batch</th>
+                    <th>Rank</th>
+                    <th>Shift</th>
+                    <th>Nationality</th>
+                    <th>Sex</th>
+                    <th>Status</th>
+                    <th>Requested At</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="cadetRegBody">
+                  <tr><td colspan="11" style="text-align: center; color: var(--text-muted);">Loading requests...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== VIEW: ENLISTMENT INQUIRIES ===== -->
+        <div class="view" data-view="enlistment" id="view-enlistment">
+          <div class="view-header">
+            <h1><i class="fa-solid fa-plane"></i> Enlistment Inquiries</h1>
+            <p>Review candidate submissions and send selection emails</p>
+          </div>
+
+          <p id="enlistMsg" class="msg"></p>
+          <div class="card">
+            <div id="enlistContainer" class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Full Name</th>
+                    <th>Class / Section</th>
+                    <th class="col-center">Email</th>
+                    <th>WhatsApp</th>
+                    <th>Motivation</th>
+                    <th>Submitted At</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="enlistBody">
+                  <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Loading inquiries...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== VIEW: PASSWORD RESETS ===== -->
+        <div class="view" data-view="password-resets" id="view-password-resets">
+          <div class="view-header">
+            <h1><i class="fa-solid fa-key"></i> Password Reset Requests</h1>
+            <p>Resolve pending password reset requests</p>
+          </div>
+
+          <p id="prlMsg" class="msg"></p>
+          <div class="card">
+            <div id="prlContainer" class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Cadet Name</th>
+                    <th>Email</th>
+                    <th>Cadet No</th>
+                    <th>Description</th>
+                    <th>Requested At</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="prlBody">
+                  <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading requests...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /content -->
+    </div><!-- /main -->
+  </div><!-- /dashboard -->
+
+  <!-- Edit Cadet Modal -->
+  <div id="editModal">
+    <div>
+      <h3><i class="fa-solid fa-user-pen"></i> Edit Cadet</h3>
+      <div class="form-grid">
+        <div class="form-group">
           <label>Name</label>
-          <input type="text" id="name">
+          <input type="text" id="editName">
         </div>
-        <div class="input-group">
+        <div class="form-group">
           <label>Cadet No.</label>
-          <input type="text" id="cadetNo">
+          <input type="text" id="editCadetNo" readonly>
         </div>
-        <div class="input-group">
-          <label>Password</label>
-          <input type="text" id="password">
-        </div>
-      </div>
-      <div class="input-row">
-        <div class="input-group">
-          <label>Roll/Section</label>
-          <input type="text" id="rollSec">
-        </div>
-        <div class="input-group">
-          <label>Batch</label>
-          <input type="text" id="batch">
-        </div>
-        <div class="input-group">
+        <div class="form-group">
           <label>Rank</label>
-          <input type="text" id="rank" placeholder="e.g. Cadet, Lance Corporal">
+          <input type="text" id="editRank">
         </div>
-        <div class="input-group">
+        <div class="form-group">
+          <label>Roll/Section</label>
+          <input type="text" id="editRollSec">
+        </div>
+        <div class="form-group">
+          <label>Batch</label>
+          <input type="text" id="editBatch">
+        </div>
+        <div class="form-group">
           <label>Shift</label>
-          <select id="shift">
+          <select id="editShift">
             <option value="EV">EV</option>
             <option value="BV">BV</option>
           </select>
         </div>
-      </div>
-      <div class="input-row" style="grid-template-columns: 1fr 1fr;">
-        <div class="input-group">
+        <div class="form-group">
+          <label>Password</label>
+          <input type="text" id="editPassword" placeholder="Leave blank to keep current">
+        </div>
+        <div class="form-group">
           <label>Present Address</label>
-          <input type="text" id="presentAddress" placeholder="e.g. House 12, Road 5, Dhaka">
+          <input type="text" id="editPresentAddress">
         </div>
-        <div class="input-group">
+        <div class="form-group">
           <label>Permanent Address</label>
-          <input type="text" id="permanentAddress" placeholder="e.g. Village-XX, Upazil-XX, District-XX">
+          <input type="text" id="editPermanentAddress">
         </div>
-      </div>
-      <div class="input-row" style="grid-template-columns: 1fr 1fr;">
-        <div class="input-group">
+        <div class="form-group">
           <label>Father's Name</label>
-          <input type="text" id="fathersName">
+          <input type="text" id="editFathersName">
         </div>
-        <div class="input-group">
+        <div class="form-group">
           <label>Mother's Name</label>
-          <input type="text" id="mothersName">
+          <input type="text" id="editMothersName">
+        </div>
+        <div class="form-group">
+          <label>Mobile / WhatsApp</label>
+          <input type="tel" id="editMobileWhatsapp" placeholder="01712345678">
         </div>
       </div>
-      <div class="input-row" style="grid-template-columns: 1fr;">
-        <div class="input-group">
-          <label>Cadet's Mobile / WhatsApp Number</label>
-          <input type="tel" id="mobileWhatsapp" placeholder="e.g. 01712345678">
-        </div>
-      </div>
-      <div class="input-group">
+      <div class="form-group" style="margin-top: 0.75rem;">
         <label>Profile Photo (optional)</label>
         <label class="file-upload">
-          <input type="file" id="photoInput" accept="image/*">
-          <span class="file-upload-btn">Choose Photo</span>
+          <input type="file" id="editPhotoInput" accept="image/*">
+          <span class="file-upload-btn"><i class="fa-solid fa-camera"></i> Choose Photo</span>
         </label>
-      </div>
-      <div id="cadetPhotoPreview" class="photo-preview"></div>
-      <button class="btn btn-add" style="margin-top: 1rem;" onclick="addCadet()">Add Cadet</button>
-      <p id="msg"></p>
-    </div>
-
-    <!-- View Notices Section -->
-    <div class="card">
-      <h2><i class="fa-solid fa-file-lines"></i> Manage Notices</h2>
-      <div id="noticesList" class="notice-list">
-        <p>Loading notices...</p>
-      </div>
-    </div>
-
-    <!-- Cadet Search and Edit Section -->
-    <div class="card">
-      <div class="card-header">
-        <h2><i class="fa-solid fa-users"></i> Manage Cadets</h2>
-      </div>
-      <div class="input-group">
-        <label>Search Cadets</label>
-        <input type="text" id="searchCadets" placeholder="Search by name or Cadet No...">
-      </div>
-      <div id="cadetsList" class="notice-list">
-        <p>Loading cadets...</p>
-      </div>
-    </div>
-
-    <!-- Manage Attendance Section -->
-    <div class="card">
-      <h2><i class="fa-solid fa-calendar-check"></i> Manage Attendance</h2>
-
-      <!-- Flight Day Picker -->
-      <div class="input-row">
-        <div class="input-group" style="max-width: 200px;">
-          <label>Flight Date</label>
-          <input type="date" id="flightDayInput">
-        </div>
-        <div class="input-group" style="max-width: 160px; align-self: flex-end;">
-          <button class="btn btn-add" onclick="setFlightDay()" style="width: 100%;">Set Flight Day</button>
-        </div>
-      </div>
-
-      <!-- Recent Flight Days Pill List -->
-      <div style="margin-bottom: 1.5rem;">
-        <label style="font-weight: 600; color: var(--text); display: block; margin-bottom: 0.5rem;">Recent Flight Days</label>
-        <div id="fdPillRow" class="fd-pill-row">
-          <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0.25rem 0;">No flight days recorded.</p>
-        </div>
-      </div>
-
-      <!-- Attendance Marking Table -->
-      <div id="attTableWrap" style="display: none;">
-        <div style="overflow-x: auto;">
-          <table class="att-table" id="attTable">
-            <thead>
-              <tr>
-                <th>Cadet No</th>
-                <th>Full Name</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="attTableBody"></tbody>
-          </table>
-        </div>
-        <div class="att-save-bar">
-          <button class="btn btn-save" onclick="saveAttendance()">Save Attendance</button>
-        </div>
-        <p id="attMsg"></p>
-      </div>
-
-      <!-- Attendance Summary -->
-      <h3 style="margin: 2rem 0 1rem; color: var(--primary);"><i class="fa-solid fa-chart-bar"></i> Attendance Summary</h3>
-      <div id="sumTableWrap" style="overflow-x: auto;">
-        <table class="sum-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Present</th>
-              <th>Absent</th>
-              <th>Suspended</th>
-              <th>Attendance %</th>
-            </tr>
-          </thead>
-          <tbody id="sumTableBody">
-            <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Loading summary...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Manage Password Reset Requests Section -->
-    <div class="card">
-      <h2><i class="fa-solid fa-key"></i> Manage Password Reset Requests</h2>
-      <div id="prlContainer" style="overflow-x: auto;">
-        <table class="prl-table">
-          <thead>
-            <tr>
-              <th>Cadet Name</th>
-              <th>Email</th>
-              <th>Cadet No</th>
-              <th>Description</th>
-              <th>Requested At</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="prlBody">
-            <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading requests...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Manage Cadet Registration Requests Section -->
-    <div class="card">
-      <h2><i class="fa-solid fa-user-plus"></i> Manage Cadet Registration Requests</h2>
-      <p id="cadetRegMsg"></p>
-      <div id="cadetRegContainer" style="overflow-x: auto;">
-        <table class="prl-table">
-          <thead>
-            <tr>
-              <th>Full Name</th>
-              <th>Cadet No</th>
-              <th>Roll/Section</th>
-              <th>Batch</th>
-              <th>Rank</th>
-              <th>Shift</th>
-              <th>Nationality</th>
-              <th>Sex</th>
-              <th>Status</th>
-              <th>Requested At</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="cadetRegBody">
-            <tr><td colspan="11" style="text-align: center; color: var(--text-muted);">Loading requests...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Manage Cadet Enlistment Inquiries Section -->
-    <div class="card">
-      <h2><i class="fa-solid fa-plane"></i> Manage Cadet Enlistment Inquiries</h2>
-      <p id="enlistMsg"></p>
-      <div id="enlistContainer" style="overflow-x: auto;">
-        <table class="prl-table">
-          <thead>
-            <tr>
-              <th>Full Name</th>
-              <th>Class / Section</th>
-              <th class="col-center">Email</th>
-              <th>WhatsApp</th>
-              <th>Motivation</th>
-              <th>Submitted At</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="enlistBody">
-            <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Loading inquiries...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Edit Cadet Modal -->
-    <div id="editModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
-      <div style="background: var(--white); padding: 2rem; border-radius: var(--radius); max-width: 500px; margin: 1rem;">
-        <h3 style="margin-bottom: 1rem; color: var(--primary);"><i class="fa-solid fa-user-pen"></i> Edit Cadet</h3>
-        <div class="input-row">
-          <div class="input-group">
-            <label>Name</label>
-            <input type="text" id="editName">
-          </div>
-          <div class="input-group">
-            <label>Cadet No.</label>
-            <input type="text" id="editCadetNo" readonly style="background: #f5f5f5;">
-          </div>
-        </div>
-        <div class="input-row">
-          <div class="input-group">
-            <label>Rank</label>
-            <input type="text" id="editRank">
-          </div>
-          <div class="input-group">
-            <label>Roll/Section</label>
-            <input type="text" id="editRollSec">
-          </div>
-        </div>
-        <div class="input-row">
-          <div class="input-group">
-            <label>Batch</label>
-            <input type="text" id="editBatch">
-          </div>
-          <div class="input-group">
-            <label>Shift</label>
-            <select id="editShift">
-              <option value="EV">EV</option>
-              <option value="BV">BV</option>
-            </select>
-          </div>
-        </div>
-        <div class="input-row">
-          <div class="input-group">
-            <label>Password</label>
-            <input type="text" id="editPassword" placeholder="Leave blank to keep current">
-          </div>
-        </div>
-        <div class="input-row" style="grid-template-columns: 1fr 1fr;">
-          <div class="input-group">
-            <label>Present Address</label>
-            <input type="text" id="editPresentAddress">
-          </div>
-          <div class="input-group">
-            <label>Permanent Address</label>
-            <input type="text" id="editPermanentAddress">
-          </div>
-        </div>
-        <div class="input-row" style="grid-template-columns: 1fr 1fr;">
-          <div class="input-group">
-            <label>Father's Name</label>
-            <input type="text" id="editFathersName">
-          </div>
-          <div class="input-group">
-            <label>Mother's Name</label>
-            <input type="text" id="editMothersName">
-          </div>
-        </div>
-        <div class="input-row" style="grid-template-columns: 1fr;">
-          <div class="input-group">
-            <label>Mobile / WhatsApp Number</label>
-            <input type="tel" id="editMobileWhatsapp" placeholder="e.g. 01712345678">
-          </div>
-        </div>
-        <div class="input-group">
-          <label>Profile Photo (optional)</label>
-          <label class="file-upload">
-            <input type="file" id="editPhotoInput" accept="image/*">
-            <span class="file-upload-btn">Choose Photo</span>
-          </label>
-        </div>
         <div id="editPhotoPreview" class="photo-preview"></div>
-        <div style="margin-top: 1rem; display: flex; gap: 1rem;">
-          <button class="btn btn-add" style="flex: 1;" onclick="saveEdit()">Save Changes</button>
-          <button class="btn btn-delete" style="flex: 1;" onclick="closeModal()">Cancel</button>
-        </div>
-        <p id="editMsg"></p>
       </div>
+      <div class="form-actions">
+        <button class="btn btn-accent" style="flex: 1;" onclick="saveEdit()"><i class="fa-solid fa-check"></i> Save Changes</button>
+        <button class="btn btn-danger" style="flex: 1;" onclick="closeModal()"><i class="fa-solid fa-xmark"></i> Cancel</button>
+      </div>
+      <p id="editMsg" class="msg"></p>
     </div>
-  </main>
+  </div>
 
   <script src="config.js"></script>
   <script>
@@ -719,7 +1505,15 @@
       }
     }
 
+    // Logout
     document.getElementById('logoutBtn')?.addEventListener('click', function(e) {
+      e.preventDefault();
+      localStorage.removeItem('bmarpc_cadet_jwt');
+      localStorage.removeItem('bmarpc_cadet_token');
+      localStorage.removeItem('token');
+      window.location.href = 'login.html';
+    });
+    document.getElementById('logoutBtn2')?.addEventListener('click', function(e) {
       e.preventDefault();
       localStorage.removeItem('bmarpc_cadet_jwt');
       localStorage.removeItem('bmarpc_cadet_token');
@@ -734,41 +1528,84 @@
       return h;
     }
 
-    // Notice images live on the API server's /uploads dir, so relative paths
-    // must be prefixed with API_URL to render on this (Netlify) host.
     function absImgUrl(url) {
       if (!url) return '';
       if (/^https?:\/\//i.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return url;
       return API_URL + (url.startsWith('/') ? url : '/' + url);
     }
 
-    // Preview selected notice image
+    // === VIEW SWITCHING ===
+    function switchView(viewName, navEl) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-item[data-view]').forEach(n => n.classList.remove('active'));
+      const view = document.getElementById('view-' + viewName);
+      if (view) view.classList.add('active');
+      if (navEl) navEl.classList.add('active');
+      else {
+        const nav = document.querySelector('.nav-item[data-view="' + viewName + '"]');
+        if (nav) nav.classList.add('active');
+      }
+      const titles = { overview: 'Overview', cadets: 'Manage Cadets', attendance: 'Attendance', notices: 'Notices', registration: 'Registration Requests', enlistment: 'Enlistment Inquiries', 'password-resets': 'Password Resets' };
+      document.getElementById('topbarTitle').textContent = titles[viewName] || viewName;
+
+      // Close mobile sidebar
+      closeSidebar();
+
+      // Load data for the view
+      if (viewName === 'overview') loadOverviewKPIs();
+      if (viewName === 'cadets') loadCadets(document.getElementById('searchCadets').value);
+      if (viewName === 'notices') loadNotices();
+      if (viewName === 'attendance') { loadFlightDays(); loadSummary(); }
+      if (viewName === 'registration') loadCadetRegistrationRequests();
+      if (viewName === 'enlistment') loadEnlistmentInquiries();
+      if (viewName === 'password-resets') loadPasswordResetRequests();
+    }
+
+    // === MOBILE SIDEBAR ===
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('show');
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebarOverlay').classList.remove('show');
+    }
+
+    // === NOTICE IMAGE PREVIEW ===
     document.getElementById('noticeImageInput')?.addEventListener('change', function(e) {
       const preview = document.getElementById('photoPreview');
       preview.innerHTML = '';
       if (e.target.files && e.target.files[0]) {
         const reader = new FileReader();
-        reader.onload = function(x) {
-          preview.innerHTML = '<img src="' + x.target.result + '">';
-        };
+        reader.onload = function(x) { preview.innerHTML = '<img src="' + x.target.result + '">'; };
         reader.readAsDataURL(e.target.files[0]);
       }
     });
 
-    // Preview selected cadet photo
+    // === CADET PHOTO PREVIEW ===
     document.getElementById('photoInput')?.addEventListener('change', function(e) {
       const preview = document.getElementById('cadetPhotoPreview');
       preview.innerHTML = '';
       if (e.target.files && e.target.files[0]) {
         const reader = new FileReader();
-        reader.onload = function(x) {
-          preview.innerHTML = '<img src="' + x.target.result + '">';
-        };
+        reader.onload = function(x) { preview.innerHTML = '<img src="' + x.target.result + '">'; };
         reader.readAsDataURL(e.target.files[0]);
       }
     });
 
-    // Add Notice
+    // === EDIT PHOTO PREVIEW ===
+    document.getElementById('editPhotoInput')?.addEventListener('change', function(e) {
+      const preview = document.getElementById('editPhotoPreview');
+      preview.innerHTML = '';
+      if (e.target.files && e.target.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(x) { preview.innerHTML = '<img src="' + x.target.result + '" style="border-radius:50%;">'; };
+        reader.readAsDataURL(e.target.files[0]);
+      }
+    });
+
+    // === ADD NOTICE ===
     async function addNotice() {
       const title = document.getElementById('noticeTitle').value;
       const content = document.getElementById('noticeContent').value;
@@ -800,171 +1637,22 @@
 
         if (res.ok) {
           msg.innerHTML = '<div class="success">' + result.message + '</div>';
-          msg.className = '';
           document.getElementById('noticeTitle').value = '';
           document.getElementById('noticeContent').value = '';
           document.getElementById('noticeType').value = 'info';
           document.getElementById('noticeImageInput').value = '';
           document.getElementById('photoPreview').innerHTML = '';
           loadNotices();
+          loadOverviewKPIs();
         } else {
           msg.innerHTML = '<div class="error">' + result.error + '</div>';
-          msg.className = '';
         }
       } catch(e) {
         msg.innerHTML = '<div class="error">Server error</div>';
-        msg.className = '';
       }
     }
 
-    // Add Cadet - upload image to Cloudinary first, then register cadet
-    async function addCadet() {
-      const msg = document.getElementById('msg');
-      const photoInput = document.getElementById('photoInput');
-
-      // Prepare cadet data
-      const cadetData = {
-        name: document.getElementById('name').value,
-        cadetNo: document.getElementById('cadetNo').value,
-        password: document.getElementById('password').value,
-        rollSec: document.getElementById('rollSec').value,
-        batch: document.getElementById('batch').value,
-        rank: document.getElementById('rank').value,
-        shift: document.getElementById('shift').value,
-        nationality: 'Bangladeshi',
-        presentAddress: document.getElementById('presentAddress').value,
-        permanentAddress: document.getElementById('permanentAddress').value,
-        fathersName: document.getElementById('fathersName').value,
-        mothersName: document.getElementById('mothersName').value,
-        mobileWhatsapp: document.getElementById('mobileWhatsapp').value,
-      };
-
-      if (!cadetData.name || !cadetData.cadetNo || !cadetData.password) {
-        msg.innerHTML = '<div class="error">Name, Cadet No, and Password are required</div>';
-        return;
-      }
-
-      try {
-        // Loading state
-        const addBtn = document.querySelector('#addCadetForm .btn-add');
-        if (addBtn) {
-          addBtn.disabled = true;
-          addBtn.textContent = 'Adding...';
-        }
-        msg.innerHTML = '<div class="info">Adding cadet...</div>';
-
-        // Step 1: Upload image to Cloudinary via /api/upload if a photo is selected
-        if (photoInput.files && photoInput.files[0]) {
-          const uploadFormData = new FormData();
-          uploadFormData.append('image', photoInput.files[0]);
-
-          const uploadRes = await fetch(API_URL + '/api/upload', {
-            method: 'POST',
-            headers: authHeaders(), // Include auth for authorization
-            body: uploadFormData
-          });
-          const uploadResult = await uploadRes.json();
-
-          if (!uploadRes.ok) {
-            msg.innerHTML = '<div class="error">' + (uploadResult.error || 'Image upload failed') + '</div>';
-            if (addBtn) { addBtn.disabled = false; addBtn.textContent = 'Add Cadet'; }
-            return;
-          }
-
-          // Step 2: Include the Cloudinary URL in the cadet data
-          cadetData.photoUrl = uploadResult.url;
-        }
-
-        // Step 3: Register cadet with photo_url (if uploaded)
-        const res = await fetch(API_URL + '/register', {
-          method: 'POST',
-          headers: authHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify(cadetData)
-        });
-        const result = await res.json();
-
-        if (res.ok) {
-          msg.innerHTML = '<div class="success">' + result.message + '</div>';
-          msg.className = '';
-          document.getElementById('name').value = '';
-          document.getElementById('cadetNo').value = '';
-          document.getElementById('password').value = '';
-          document.getElementById('rollSec').value = '';
-          document.getElementById('batch').value = '';
-          document.getElementById('rank').value = '';
-          document.getElementById('shift').value = 'EV';
-          document.getElementById('presentAddress').value = '';
-          document.getElementById('permanentAddress').value = '';
-          document.getElementById('fathersName').value = '';
-          document.getElementById('mothersName').value = '';
-          document.getElementById('mobileWhatsapp').value = '';
-          document.getElementById('photoInput').value = '';
-          document.getElementById('cadetPhotoPreview').innerHTML = '';
-        } else {
-          msg.innerHTML = '<div class="error">' + result.error + '</div>';
-          msg.className = '';
-        }
-      } catch(e) {
-        msg.innerHTML = '<div class="error">Server error</div>';
-        msg.className = '';
-      } finally {
-        if (addBtn) { addBtn.disabled = false; addBtn.textContent = 'Add Cadet'; }
-      }
-    }
-
-    // Load and display notices
-    async function loadNotices() {
-      const container = document.getElementById('noticesList');
-      try {
-        const res = await fetch(API_URL + '/notices');
-        const data = await res.json();
-
-        if (data.notices && data.notices.length > 0) {
-          const notices = data.notices.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-          container.innerHTML = notices.map(function(notice) {
-            return '<div class="notice-item-list" id="notice-' + notice.id + '">' +
-              '<div class="notice-header">' +
-                '<h4>' + notice.title + '</h4>' +
-                '<span class="type-badge type-' + notice.type + '">' + notice.type + '</span>' +
-              '</div>' +
-              '<div class="notice-meta">' + new Date(notice.createdAt).toLocaleDateString('en-US', {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric'
-              }) + '</div>' +
-              '<div class="notice-content">' + notice.content + '</div>' +
-              (notice.imageUrl ? '<img src="' + absImgUrl(notice.imageUrl) + '" alt="' + notice.title + '" style="display: block; width: 100%; max-width: 320px; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; margin-top: 0.75rem;">' : '') +
-              '<div class="notice-actions">' +
-                '<button class="btn-edit" onclick="openEditNotice(\'' + notice.id + '\', \'' + notice.title.replace(/'/g, "\\'") + '\', \'' + notice.content.replace(/'/g, "\\'") + '\', \'' + notice.type + '\', \'' + (notice.imageUrl || '').replace(/'/g, "\\'") + '\')">Edit</button>' +
-                '<button class="btn-delete" onclick="deleteNotice(\'' + notice.id + '\')">Delete</button>' +
-              '</div>' +
-            '</div>';
-          }).join('');
-        } else {
-          container.innerHTML = '<p>No notices to display.</p>';
-        }
-      } catch (e) {
-        container.innerHTML = '<p>Error loading notices.</p>';
-      }
-    }
-
-    // Delete notice
-    async function deleteNotice(id) {
-      if (!confirm('Are you sure you want to delete this notice?')) return;
-      try {
-        const res = await fetch(API_URL + '/notices/' + id, { method: 'DELETE', headers: authHeaders() });
-        const result = await res.json();
-        if (res.ok) {
-          document.getElementById('notice-' + id).remove();
-        } else {
-          alert(result.error || 'Failed to delete notice');
-        }
-      } catch(e) {
-        alert('Error deleting notice');
-      }
-    }
-
-    // Edit notice - populate form and switch to edit mode
+    // === UPDATE NOTICE ===
     let editingNoticeId = null;
 
     function openEditNotice(id, title, content, type, imageUrl) {
@@ -977,14 +1665,12 @@
         ? '<img src="' + absImgUrl(imageUrl) + '">'
         : '';
 
-      // Change button to update mode
-      const addBtn = document.querySelector('#notice-form .btn-add, button[onclick="addNotice()"]');
-      if (addBtn) {
-        addBtn.textContent = 'Update Notice';
-        addBtn.onclick = updateNotice;
-      }
+      const btn = document.getElementById('noticeActionBtn');
+      btn.textContent = 'Update Notice';
+      btn.innerHTML = '<i class="fa-solid fa-check"></i> Update Notice';
+      btn.onclick = updateNotice;
+      document.getElementById('noticeFormTitle').textContent = 'Edit Notice';
 
-      // Scroll to form
       document.getElementById('noticeTitle').scrollIntoView({ behavior: 'smooth' });
     }
 
@@ -1021,37 +1707,165 @@
 
         if (res.ok) {
           msg.innerHTML = '<div class="success">Notice updated successfully</div>';
-          msg.className = '';
-
-          // Reset form to add mode
           editingNoticeId = null;
           document.getElementById('noticeTitle').value = '';
           document.getElementById('noticeContent').value = '';
           document.getElementById('noticeType').value = 'info';
           document.getElementById('noticeImageInput').value = '';
           document.getElementById('photoPreview').innerHTML = '';
-
-          const addBtn = document.querySelector('#notice-form .btn-add, button[onclick="addNotice()"]');
-          if (addBtn) {
-            addBtn.textContent = 'Add Notice';
-            addBtn.onclick = addNotice;
-          }
-
+          document.getElementById('noticeFormTitle').textContent = 'Add New Notice';
+          const btn = document.getElementById('noticeActionBtn');
+          btn.innerHTML = '<i class="fa-solid fa-plus"></i> Add Notice';
+          btn.onclick = addNotice;
           loadNotices();
         } else {
           msg.innerHTML = '<div class="error">' + (result.error || 'Failed to update notice') + '</div>';
-          msg.className = '';
         }
       } catch(e) {
         msg.innerHTML = '<div class="error">Server error</div>';
-        msg.className = '';
       }
     }
 
-    // Load notices on page load
-    loadNotices();
+    // === LOAD NOTICES ===
+    async function loadNotices() {
+      const container = document.getElementById('noticesList');
+      try {
+        const res = await fetch(API_URL + '/notices');
+        const data = await res.json();
 
-    // Load and search cadets
+        if (data.notices && data.notices.length > 0) {
+          const notices = data.notices.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          container.innerHTML = notices.map(function(notice) {
+            return '<div class="notice-item-list" id="notice-' + notice.id + '">' +
+              '<div class="notice-header">' +
+                '<h4>' + notice.title + '</h4>' +
+                '<span class="type-badge type-' + notice.type + '">' + notice.type + '</span>' +
+              '</div>' +
+              '<div class="notice-meta">' + new Date(notice.createdAt).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) + '</div>' +
+              '<div class="notice-content">' + notice.content + '</div>' +
+              (notice.imageUrl ? '<img src="' + absImgUrl(notice.imageUrl) + '" alt="' + notice.title + '">' : '') +
+              '<div class="notice-actions">' +
+                '<button class="btn btn-sm btn-outline" onclick="openEditNotice(\'' + notice.id + '\', \'' + notice.title.replace(/'/g, "\\'") + '\', \'' + notice.content.replace(/'/g, "\\'") + '\', \'' + notice.type + '\', \'' + (notice.imageUrl || '').replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-pen"></i> Edit</button>' +
+                '<button class="btn btn-sm btn-danger" onclick="deleteNotice(\'' + notice.id + '\')"><i class="fa-solid fa-trash"></i> Delete</button>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+        } else {
+          container.innerHTML = '<p style="color: var(--text-muted);">No notices to display.</p>';
+        }
+      } catch (e) {
+        container.innerHTML = '<p style="color: var(--error-text);">Error loading notices.</p>';
+      }
+    }
+
+    // === DELETE NOTICE ===
+    async function deleteNotice(id) {
+      if (!confirm('Are you sure you want to delete this notice?')) return;
+      try {
+        const res = await fetch(API_URL + '/notices/' + id, { method: 'DELETE', headers: authHeaders() });
+        const result = await res.json();
+        if (res.ok) {
+          document.getElementById('notice-' + id).remove();
+          loadOverviewKPIs();
+        } else {
+          alert(result.error || 'Failed to delete notice');
+        }
+      } catch(e) {
+        alert('Error deleting notice');
+      }
+    }
+
+    // === ADD CADET ===
+    async function addCadet() {
+      const msg = document.getElementById('msg');
+      const photoInput = document.getElementById('photoInput');
+      // Bug 3 fix: hoist button reference to function scope
+      const addBtn = document.querySelector('#addCadetForm .btn-accent');
+
+      const cadetData = {
+        name: document.getElementById('name').value,
+        cadetNo: document.getElementById('cadetNo').value,
+        password: document.getElementById('password').value,
+        rollSec: document.getElementById('rollSec').value,
+        batch: document.getElementById('batch').value,
+        rank: document.getElementById('rank').value,
+        shift: document.getElementById('shift').value,
+        nationality: 'Bangladeshi',
+        presentAddress: document.getElementById('presentAddress').value,
+        permanentAddress: document.getElementById('permanentAddress').value,
+        fathersName: document.getElementById('fathersName').value,
+        mothersName: document.getElementById('mothersName').value,
+        mobileWhatsapp: document.getElementById('mobileWhatsapp').value,
+      };
+
+      if (!cadetData.name || !cadetData.cadetNo || !cadetData.password) {
+        msg.innerHTML = '<div class="error">Name, Cadet No, and Password are required</div>';
+        return;
+      }
+
+      try {
+        if (addBtn) {
+          addBtn.disabled = true;
+          addBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Adding...';
+        }
+        msg.innerHTML = '<div class="info">Adding cadet...</div>';
+
+        if (photoInput.files && photoInput.files[0]) {
+          const uploadFormData = new FormData();
+          uploadFormData.append('image', photoInput.files[0]);
+
+          const uploadRes = await fetch(API_URL + '/api/upload', {
+            method: 'POST',
+            headers: authHeaders(),
+            body: uploadFormData
+          });
+          const uploadResult = await uploadRes.json();
+
+          if (!uploadRes.ok) {
+            msg.innerHTML = '<div class="error">' + (uploadResult.error || 'Image upload failed') + '</div>';
+            if (addBtn) { addBtn.disabled = false; addBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Add Cadet'; }
+            return;
+          }
+
+          cadetData.photoUrl = uploadResult.url;
+        }
+
+        const res = await fetch(API_URL + '/register', {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify(cadetData)
+        });
+        const result = await res.json();
+
+        if (res.ok) {
+          msg.innerHTML = '<div class="success">' + result.message + '</div>';
+          document.getElementById('name').value = '';
+          document.getElementById('cadetNo').value = '';
+          document.getElementById('password').value = '';
+          document.getElementById('rollSec').value = '';
+          document.getElementById('batch').value = '';
+          document.getElementById('rank').value = '';
+          document.getElementById('shift').value = 'EV';
+          document.getElementById('presentAddress').value = '';
+          document.getElementById('permanentAddress').value = '';
+          document.getElementById('fathersName').value = '';
+          document.getElementById('mothersName').value = '';
+          document.getElementById('mobileWhatsapp').value = '';
+          document.getElementById('photoInput').value = '';
+          document.getElementById('cadetPhotoPreview').innerHTML = '';
+          loadCadets();
+          loadOverviewKPIs();
+        } else {
+          msg.innerHTML = '<div class="error">' + result.error + '</div>';
+        }
+      } catch(e) {
+        msg.innerHTML = '<div class="error">Server error</div>';
+      } finally {
+        if (addBtn) { addBtn.disabled = false; addBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Add Cadet'; }
+      }
+    }
+
+    // === LOAD & SEARCH CADETS ===
     async function loadCadets(searchTerm = '') {
       const container = document.getElementById('cadetsList');
       try {
@@ -1066,7 +1880,6 @@
               c.cadetNo.toLowerCase().includes(searchTerm.toLowerCase())
             );
           }
-          // Sort by cadet number (ascending)
           cadets = cadets.sort((a, b) => {
             const aNum = parseInt(a.cadetNo, 10);
             const bNum = parseInt(b.cadetNo, 10);
@@ -1074,28 +1887,27 @@
             return String(a.cadetNo).localeCompare(String(b.cadetNo));
           });
           container.innerHTML = cadets.map(function(cadet) {
-            return '<div class="notice-item-list" id="cadet-' + cadet.cadetNo + '">' +
-              '<h4 style="margin: 0 0 0.5rem;">' + cadet.name + '</h4>' +
-              '<div style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">Cadet No: ' + cadet.cadetNo + ' | Rank: ' + cadet.rank + '</div>' +
-              '<div style="display: flex; justify-content: flex-end; gap: 0.5rem;">' +
-                '<button class="btn-delete" title="Edit" aria-label="Edit" style="background: #17a2b8; width: auto; padding: 0.5rem 1rem; flex: none;" onclick="openEdit(\'' + cadet.cadetNo + '\')"><i class="fa-solid fa-pen"></i></button>' +
+            return '<div class="cadet-item" id="cadet-' + cadet.cadetNo + '">' +
+              '<div class="cadet-info">' +
+                '<h4>' + cadet.name + '</h4>' +
+                '<div>Cadet No: ' + cadet.cadetNo + ' | Rank: ' + (cadet.rank || '—') + '</div>' +
               '</div>' +
+              '<button class="btn btn-sm btn-outline" title="Edit" onclick="openEdit(\'' + cadet.cadetNo + '\')"><i class="fa-solid fa-pen"></i></button>' +
             '</div>';
           }).join('');
         } else {
-          container.innerHTML = '<p>No cadets found.</p>';
+          container.innerHTML = '<p style="color: var(--text-muted);">No cadets found.</p>';
         }
       } catch (e) {
-        container.innerHTML = '<p>Error loading cadets.</p>';
+        container.innerHTML = '<p style="color: var(--error-text);">Error loading cadets.</p>';
       }
     }
 
-    // Search cadets
     document.getElementById('searchCadets')?.addEventListener('input', function(e) {
       loadCadets(e.target.value);
     });
 
-    // Open edit modal
+    // === OPEN EDIT MODAL ===
     let currentCadetNo = '';
     async function openEdit(cadetNo) {
       currentCadetNo = cadetNo;
@@ -1119,7 +1931,7 @@
 
         document.getElementById('editPhotoPreview').innerHTML = '';
         if (cadet.photoUrl) {
-          document.getElementById('editPhotoPreview').innerHTML = '<img src="' + cadet.photoUrl + '" alt="Photo" style="max-width: 80px; max-height: 80px; object-fit: cover; border-radius: 50%;">';
+          document.getElementById('editPhotoPreview').innerHTML = '<img src="' + cadet.photoUrl + '" alt="Photo" style="border-radius:50%;">';
         }
 
         document.getElementById('editModal').style.display = 'flex';
@@ -1129,7 +1941,6 @@
       }
     }
 
-    // Close modal
     function closeModal() {
       document.getElementById('editModal').style.display = 'none';
       document.getElementById('editPhotoInput').value = '';
@@ -1141,13 +1952,12 @@
       document.getElementById('editMobileWhatsapp').value = '';
     }
 
-    // Save edit - upload image to Cloudinary first, then update cadet profile
+    // === SAVE EDIT ===
     async function saveEdit() {
       const msg = document.getElementById('editMsg');
       const photoInput = document.getElementById('editPhotoInput');
-      const saveBtn = document.querySelector('#editModal .btn-add');
+      const saveBtn = document.querySelector('#editModal .btn-accent');
 
-      // Prepare cadet data
       const cadetData = {
         name: document.getElementById('editName').value,
         rollSec: document.getElementById('editRollSec').value,
@@ -1163,19 +1973,15 @@
       };
 
       const newPass = document.getElementById('editPassword').value;
-      if (newPass) {
-        cadetData.password = newPass;
-      }
+      if (newPass) cadetData.password = newPass;
 
-      // Loading state
       if (saveBtn) {
         saveBtn.disabled = true;
-        saveBtn.textContent = 'Saving...';
+        saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
       }
       msg.innerHTML = '<div class="info">Saving changes...</div>';
 
       try {
-        // Step 1: Upload image to Cloudinary via /api/upload if a photo is selected
         if (photoInput.files && photoInput.files[0]) {
           const uploadFormData = new FormData();
           uploadFormData.append('image', photoInput.files[0]);
@@ -1189,14 +1995,13 @@
 
           if (!uploadRes.ok) {
             msg.innerHTML = '<div class="error">' + (uploadResult.error || 'Image upload failed') + '</div>';
-            if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Changes'; }
+            if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = '<i class="fa-solid fa-check"></i> Save Changes'; }
             return;
           }
 
           cadetData.photoUrl = uploadResult.url;
         }
 
-        // Step 2: Update cadet profile
         const res = await fetch(API_URL + '/students/' + currentCadetNo, {
           method: 'PUT',
           headers: authHeaders({ 'Content-Type': 'application/json' }),
@@ -1214,7 +2019,7 @@
       } catch (e) {
         msg.innerHTML = '<div class="error">Server error</div>';
       } finally {
-        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Changes'; }
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = '<i class="fa-solid fa-check"></i> Save Changes'; }
       }
     }
 
@@ -1223,8 +2028,7 @@
       if (e.target === this) closeModal();
     });
 
-    // Load cadets on page load
-    // ==================== Password Reset Requests ====================
+    // ==================== PASSWORD RESET REQUESTS ====================
     async function loadPasswordResetRequests() {
       const body = document.getElementById('prlBody');
       if (!body) return;
@@ -1242,13 +2046,17 @@
               '<td>' + (req.description || '') + '</td>' +
               '<td>' + new Date(req.created_at).toLocaleString() + '</td>' +
               '<td><span class="status-badge ' + statusClass + '">' + statusLabel + '</span></td>' +
-              '<td><button class="btn-resolve" onclick="resolveRequest(\'' + req.id + '\', this)" ' + (req.status === 'resolved' ? ' disabled' : '') + '><i class="fa-solid fa-check"></i></button>' +
-              '<button class="btn-send-email" onclick="sendConfirmationEmail(\'' + req.id + '\', this)" ' + (req.status !== 'resolved' ? ' disabled' : '') + '><i class="fa-solid fa-paper-plane"></i></button>' +
-              '<button class="btn-delete" onclick="deleteRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-trash"></i></button></td>' +
+              '<td><div class="table-actions">' +
+                '<button class="btn btn-sm btn-success" onclick="resolveRequest(\'' + req.id + '\', this)" ' + (req.status === 'resolved' ? 'disabled' : '') + '><i class="fa-solid fa-check"></i></button>' +
+                '<button class="btn btn-sm btn-sky" onclick="sendConfirmationEmail(\'' + req.id + '\', this)" ' + (req.status !== 'resolved' ? 'disabled' : '') + '><i class="fa-solid fa-paper-plane"></i></button>' +
+                '<button class="btn btn-sm btn-danger" onclick="deleteRequest(\'' + req.id + '\')"><i class="fa-solid fa-trash"></i></button>' +
+              '</div></td>' +
             '</tr>';
           }).join('');
+          updateBadge('prBadge', data.requests.filter(r => r.status !== 'resolved').length);
         } else {
           body.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No requests found</td></tr>';
+          updateBadge('prBadge', 0);
         }
       } catch(e) {
         body.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Error loading requests</td></tr>';
@@ -1267,6 +2075,7 @@
         if (res.ok) {
           if (btn) btn.disabled = true;
           loadPasswordResetRequests();
+          loadOverviewKPIs();
         } else {
           alert(result.error || 'Failed to resolve request');
         }
@@ -1286,6 +2095,8 @@
         if (res.ok) {
           const row = document.getElementById('pr-' + id);
           if (row) row.remove();
+          loadPasswordResetRequests();
+          loadOverviewKPIs();
         } else {
           alert(result.error || 'Failed to delete request');
         }
@@ -1294,8 +2105,10 @@
       }
     }
 
+    // Bug 1 fix: use dedicated prlMsg element instead of bare `msg`
     async function sendConfirmationEmail(id, btn) {
       if (!confirm('Send confirmation email to the cadet for this password reset request?')) return;
+      const msgEl = document.getElementById('prlMsg');
       try {
         const res = await fetch(API_URL + '/api/password-reset-requests/' + id + '/send-confirmation-email', {
           method: 'POST',
@@ -1303,19 +2116,25 @@
         });
         const result = await res.json();
         if (res.ok) {
-          msg.innerHTML = '<div class="success">Confirmation email sent successfully</div>';
-          setTimeout(() => { msg.innerHTML = ''; }, 3000);
+          if (msgEl) {
+            msgEl.innerHTML = '<div class="success">Confirmation email sent successfully</div>';
+            setTimeout(() => { msgEl.innerHTML = ''; }, 3000);
+          }
         } else {
-          msg.innerHTML = '<div class="error">' + (result.error || 'Failed to send email') + '</div>';
-          setTimeout(() => { msg.innerHTML = ''; }, 5000);
+          if (msgEl) {
+            msgEl.innerHTML = '<div class="error">' + (result.error || 'Failed to send email') + '</div>';
+            setTimeout(() => { msgEl.innerHTML = ''; }, 5000);
+          }
         }
       } catch(e) {
-        msg.innerHTML = '<div class="error">Server error</div>';
-        setTimeout(() => { msg.innerHTML = ''; }, 5000);
+        if (msgEl) {
+          msgEl.innerHTML = '<div class="error">Server error</div>';
+          setTimeout(() => { msgEl.innerHTML = ''; }, 5000);
+        }
       }
     }
 
-    // ==================== Cadet Enlistment Inquiries ====================
+    // ==================== ENLISTMENT INQUIRIES ====================
     async function loadEnlistmentInquiries() {
       const body = document.getElementById('enlistBody');
       if (!body) return;
@@ -1336,16 +2155,18 @@
               '<td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' + (inq.motivation || '') + '</td>' +
               '<td>' + new Date(inq.created_at).toLocaleString() + '</td>' +
               '<td><span class="status-badge ' + statusClass + '">' + statusLabel + '</span></td>' +
-              '<td>' +
-                '<button class="btn-resolve" onclick="updateEnlistmentStatus(\'' + inq.id + '\', \'selected\', this)" ' + (inq.status === 'selected' ? ' disabled' : '') + '><i class="fa-solid fa-check"></i></button>' +
-                '<button class="btn-resolve" style="background:#ef4444;" onclick="updateEnlistmentStatus(\'' + inq.id + '\', \'rejected\', this)" ' + (inq.status === 'rejected' ? ' disabled' : '') + '><i class="fa-solid fa-xmark"></i></button>' +
-                '<button class="btn-send-email" onclick="sendSelectionEmail(\'' + inq.id + '\', this)" ' + (inq.status !== 'selected' ? ' disabled' : '') + '><i class="fa-solid fa-paper-plane"></i></button>' +
-                '<button class="btn-delete" onclick="deleteEnlistmentInquiry(\'' + inq.id + '\', this)"><i class="fa-solid fa-trash"></i></button>' +
-              '</td>' +
+              '<td><div class="table-actions">' +
+                '<button class="btn btn-sm btn-success" onclick="updateEnlistmentStatus(\'' + inq.id + '\', \'selected\', this)" ' + (inq.status === 'selected' ? 'disabled' : '') + '><i class="fa-solid fa-check"></i></button>' +
+                '<button class="btn btn-sm btn-danger" onclick="updateEnlistmentStatus(\'' + inq.id + '\', \'rejected\', this)" ' + (inq.status === 'rejected' ? 'disabled' : '') + '><i class="fa-solid fa-xmark"></i></button>' +
+                '<button class="btn btn-sm btn-sky" onclick="sendSelectionEmail(\'' + inq.id + '\', this)" ' + (inq.status !== 'selected' ? 'disabled' : '') + '><i class="fa-solid fa-paper-plane"></i></button>' +
+                '<button class="btn btn-sm btn-danger" onclick="deleteEnlistmentInquiry(\'' + inq.id + '\', this)"><i class="fa-solid fa-trash"></i></button>' +
+              '</div></td>' +
             '</tr>';
           }).join('');
+          updateBadge('enlistBadge', data.inquiries.filter(i => i.status === 'pending' || !i.status).length);
         } else {
           body.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">No inquiries found</td></tr>';
+          updateBadge('enlistBadge', 0);
         }
       } catch(e) {
         body.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Error loading inquiries</td></tr>';
@@ -1364,6 +2185,7 @@
         const result = await res.json();
         if (res.ok) {
           loadEnlistmentInquiries();
+          loadOverviewKPIs();
         } else {
           alert(result.error || 'Failed to update status');
         }
@@ -1372,7 +2194,7 @@
       }
     }
 
-    async function deleteEnlistmentInquiry(id) {
+    async function deleteEnlistmentInquiry(id, btn) {
       if (!confirm('Delete this enlistment inquiry? This cannot be undone.')) return;
       try {
         const res = await fetch(API_URL + '/api/enlistment-inquiries/' + id, {
@@ -1383,6 +2205,8 @@
         if (res.ok) {
           const row = document.getElementById('en-' + id);
           if (row) row.remove();
+          loadEnlistmentInquiries();
+          loadOverviewKPIs();
         } else {
           alert(result.error || 'Failed to delete inquiry');
         }
@@ -1421,7 +2245,7 @@
       }
     }
 
-    // ==================== Cadet Registration Requests ====================
+    // ==================== CADET REGISTRATION REQUESTS ====================
     async function loadCadetRegistrationRequests() {
       const body = document.getElementById('cadetRegBody');
       if (!body) return;
@@ -1434,8 +2258,9 @@
             let statusLabel = 'Pending';
             if (req.status === 'approved') { statusClass = 'status-resolved'; statusLabel = 'Approved'; }
             else if (req.status === 'rejected') { statusClass = 'status-rejected'; statusLabel = 'Rejected'; }
+            // Bug 2 fix: use full_name_en / full_name_bn instead of req.name
             return '<tr id="cr-' + req.id + '">' +
-              '<td>' + (req.name || '') + '</td>' +
+              '<td>' + (req.full_name_en || req.full_name_bn || '') + '</td>' +
               '<td>' + (req.cadet_no || '') + '</td>' +
               '<td>' + (req.roll_sec || '') + '</td>' +
               '<td>' + (req.batch || '') + '</td>' +
@@ -1445,18 +2270,20 @@
               '<td>' + (req.sex || '') + '</td>' +
               '<td><span class="status-badge ' + statusClass + '">' + statusLabel + '</span></td>' +
               '<td>' + new Date(req.created_at).toLocaleString() + '</td>' +
-              '<td>' +
+              '<td><div class="table-actions">' +
                 (req.status === 'pending' ?
-                  '<button class="btn-resolve" onclick="approveRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-check"></i> Approve</button>' +
-                  '<button class="btn-resolve" style="background:#ef4444;" onclick="rejectRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-xmark"></i> Reject</button>' :
+                  '<button class="btn btn-sm btn-success" onclick="approveRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-check"></i> Approve</button>' +
+                  '<button class="btn btn-sm btn-danger" onclick="rejectRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-xmark"></i> Reject</button>' :
                   ''
                 ) +
-                '<button class="btn-delete" onclick="deleteRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-trash"></i></button>' +
-              '</td>' +
+                '<button class="btn btn-sm btn-danger" onclick="deleteRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-trash"></i></button>' +
+              '</div></td>' +
             '</tr>';
           }).join('');
+          updateBadge('regBadge', data.requests.filter(r => r.status === 'pending' || !r.status).length);
         } else {
           body.innerHTML = '<tr><td colspan="11" style="text-align: center; color: var(--text-muted);">No requests found</td></tr>';
+          updateBadge('regBadge', 0);
         }
       } catch(e) {
         body.innerHTML = '<tr><td colspan="11" style="text-align: center; color: var(--text-muted);">Error loading requests</td></tr>';
@@ -1473,6 +2300,7 @@
         const result = await res.json();
         if (res.ok) {
           loadCadetRegistrationRequests();
+          loadOverviewKPIs();
         } else {
           alert(result.error || 'Failed to approve request');
         }
@@ -1483,7 +2311,7 @@
 
     async function rejectRegistrationRequest(id, btn) {
       const reason = prompt('Enter rejection reason (optional):');
-      if (reason === null) return; // User cancelled
+      if (reason === null) return;
       try {
         const res = await fetch(API_URL + '/api/admin/cadet-registration-requests/' + id + '/reject', {
           method: 'POST',
@@ -1493,6 +2321,7 @@
         const result = await res.json();
         if (res.ok) {
           loadCadetRegistrationRequests();
+          loadOverviewKPIs();
         } else {
           alert(result.error || 'Failed to reject request');
         }
@@ -1512,6 +2341,8 @@
         if (res.ok) {
           const row = document.getElementById('cr-' + id);
           if (row) row.remove();
+          loadCadetRegistrationRequests();
+          loadOverviewKPIs();
         } else {
           alert(result.error || 'Failed to delete request');
         }
@@ -1520,14 +2351,7 @@
       }
     }
 
-    // Load password reset requests on page load
-    loadPasswordResetRequests();
-    loadEnlistmentInquiries();
-    loadCadetRegistrationRequests();
-    loadCadets();
-
-    // ==================== Attendance ====================
-
+    // ==================== ATTENDANCE ====================
     let selectedFlightDay = null;
     let allCadets = [];
     let attDirty = false;
@@ -1545,7 +2369,7 @@
         const row = document.getElementById('fdPillRow');
 
         if (days.length === 0) {
-          row.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9rem; margin: 0.25rem 0;">No flight days recorded.</p>';
+          row.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem; margin: 0.25rem 0;">No flight days recorded.</p>';
           return;
         }
 
@@ -1557,7 +2381,7 @@
             '</span>';
         }).join('');
       } catch (e) {
-        document.getElementById('fdPillRow').innerHTML = '<p style="color: var(--text-muted); font-size: 0.9rem;">Error loading flight days.</p>';
+        document.getElementById('fdPillRow').innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem;">Error loading flight days.</p>';
       }
     }
 
@@ -1585,12 +2409,9 @@
 
     function selectFlightDay(fdId) {
       selectedFlightDay = fdId;
-
-      // Update pill active state without re-fetching
       document.querySelectorAll('.fd-pill').forEach(function(pill) {
         pill.classList.toggle('active', parseInt(pill.dataset.fd) === fdId);
       });
-
       loadAttendanceForDay(fdId);
     }
 
@@ -1611,17 +2432,9 @@
         });
         const result = await res.json().catch(function() { return {}; });
 
-        if (res.status === 403) {
-          alert('Admin access expired — please log in again.');
-          return;
-        }
-        if (res.status === 404) {
-          alert('Day no longer exists.');
-        }
-        if (!res.ok) {
-          alert(result.error || 'Failed to delete flight day.');
-          return;
-        }
+        if (res.status === 403) { alert('Admin access expired — please log in again.'); return; }
+        if (res.status === 404) { alert('Day no longer exists.'); }
+        if (!res.ok) { alert(result.error || 'Failed to delete flight day.'); return; }
 
         if (selectedFlightDay === fdId) {
           selectedFlightDay = null;
@@ -1643,7 +2456,6 @@
       document.getElementById('attMsg').innerHTML = '';
 
       try {
-        // Fetch all cadets + all attendance for this flight day in parallel
         const [cadetsRes, attRes] = await Promise.all([
           fetch(API_URL + '/api/cadets'),
           fetch(API_URL + '/api/attendance/flight-day/' + fdId)
@@ -1653,13 +2465,9 @@
         const attData = await attRes.json();
         allCadets = cadetsData.students || [];
 
-        // Build a map: cadet_id -> status
         const statusMap = {};
-        (attData.attendance || []).forEach(function(a) {
-          statusMap[a.cadet_id] = a.status;
-        });
+        (attData.attendance || []).forEach(function(a) { statusMap[a.cadet_id] = a.status; });
 
-        // Sort cadets by cadet number (ascending)
         const sortedCadets = allCadets.slice().sort((a, b) => {
           const aNum = parseInt(a.cadetNo, 10);
           const bNum = parseInt(b.cadetNo, 10);
@@ -1684,7 +2492,7 @@
 
         attDirty = false;
       } catch (e) {
-        body.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #d32f2f;">Error loading attendance.</td></tr>';
+        body.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--error-text);">Error loading attendance.</td></tr>';
       }
     }
 
@@ -1728,9 +2536,7 @@
 
     async function loadSummary() {
       try {
-        const res = await fetch(API_URL + '/api/admin/attendance-summary', {
-          headers: authHeaders()
-        });
+        const res = await fetch(API_URL + '/api/admin/attendance-summary', { headers: authHeaders() });
         const data = await res.json();
         const body = document.getElementById('sumTableBody');
         let rows = data.summary || [];
@@ -1740,7 +2546,6 @@
           return;
         }
 
-        // Sort by cadet number (ascending)
         rows = rows.sort((a, b) => {
           const aNum = parseInt(a.cadetNo || a.cadet_number || 0, 10);
           const bNum = parseInt(b.cadetNo || b.cadet_number || 0, 10);
@@ -1751,7 +2556,7 @@
         body.innerHTML = rows.map(function(r) {
           const pct = r.attendancePercentage;
           const barW = Math.min(pct, 100);
-          const color = pct > 75 ? '#2e7d32' : pct < 50 ? '#d32f2f' : '#b58900';
+          const color = pct > 75 ? '#16a34a' : pct < 50 ? '#dc2626' : '#b58900';
           return '<tr>' +
             '<td>' + r.name + '</td>' +
             '<td>' + r.present + '</td>' +
@@ -1762,13 +2567,74 @@
         }).join('');
       } catch (e) {
         document.getElementById('sumTableBody').innerHTML =
-          '<tr><td colspan="5" style="text-align: center; color: #d32f2f;">Error loading summary.</td></tr>';
+          '<tr><td colspan="5" style="text-align: center; color: var(--error-text);">Error loading summary.</td></tr>';
       }
     }
 
-    // Initial load
+    // ==================== OVERVIEW KPIs ====================
+    async function loadOverviewKPIs() {
+      // Cadets count
+      try {
+        const res = await fetch(API_URL + '/students');
+        const data = await res.json();
+        document.getElementById('kpiCadets').textContent = (data.students || []).length;
+      } catch(e) { document.getElementById('kpiCadets').textContent = '—'; }
+
+      // Notices count
+      try {
+        const res = await fetch(API_URL + '/notices');
+        const data = await res.json();
+        document.getElementById('kpiNotices').textContent = (data.notices || []).length;
+      } catch(e) { document.getElementById('kpiNotices').textContent = '—'; }
+
+      // Pending registration requests
+      try {
+        const res = await fetch(API_URL + '/api/admin/cadet-registration-requests', { headers: authHeaders() });
+        const data = await res.json();
+        const pending = (data.requests || []).filter(r => r.status === 'pending' || !r.status).length;
+        document.getElementById('kpiRegPending').textContent = pending;
+        updateBadge('regBadge', pending);
+      } catch(e) { document.getElementById('kpiRegPending').textContent = '—'; }
+
+      // Pending enlistment inquiries
+      try {
+        const res = await fetch(API_URL + '/api/enlistment-inquiries', { headers: authHeaders() });
+        const data = await res.json();
+        const pending = (data.inquiries || []).filter(i => i.status === 'pending' || !i.status).length;
+        document.getElementById('kpiEnlistPending').textContent = pending;
+        updateBadge('enlistBadge', pending);
+      } catch(e) { document.getElementById('kpiEnlistPending').textContent = '—'; }
+
+      // Pending password resets
+      try {
+        const res = await fetch(API_URL + '/api/password-reset-requests', { headers: authHeaders() });
+        const data = await res.json();
+        const pending = (data.requests || []).filter(r => r.status !== 'resolved').length;
+        document.getElementById('kpiPrPending').textContent = pending;
+        updateBadge('prBadge', pending);
+      } catch(e) { document.getElementById('kpiPrPending').textContent = '—'; }
+    }
+
+    function updateBadge(id, count) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (count > 0) {
+        el.textContent = count;
+        el.style.display = '';
+      } else {
+        el.style.display = 'none';
+      }
+    }
+
+    // === INITIAL LOAD ===
+    loadNotices();
+    loadCadets();
+    loadPasswordResetRequests();
+    loadEnlistmentInquiries();
+    loadCadetRegistrationRequests();
     loadFlightDays();
     loadSummary();
+    loadOverviewKPIs();
   </script>
 </body>
 </html>
