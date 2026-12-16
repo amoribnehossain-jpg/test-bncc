@@ -129,6 +129,61 @@ if (process.env.EMAILJS_PUBLIC_KEY && process.env.EMAILJS_PRIVATE_KEY &&
   console.log('WARNING: EmailJS not fully configured — set EMAILJS_PUBLIC_KEY, EMAILJS_PRIVATE_KEY, EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID');
 }
 
+async function sendSelectionEmail({ to, cadetName, classSection, whatsapp }) {
+  const missing = [
+    ['EMAILJS_PUBLIC_KEY', process.env.EMAILJS_PUBLIC_KEY],
+    ['EMAILJS_SERVICE_ID', process.env.EMAILJS_SERVICE_ID],
+    ['EMAILJS_SELECTION_TEMPLATE_ID', process.env.EMAILJS_SELECTION_TEMPLATE_ID]
+  ].filter(([, value]) => !value).map(([name]) => name);
+  if (missing.length > 0) {
+    throw new Error('EmailJS not configured — missing environment variable(s): ' + missing.join(', '));
+  }
+
+  const sentTime = new Date().toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' });
+
+  const options = { publicKey: process.env.EMAILJS_PUBLIC_KEY };
+  if (process.env.EMAILJS_PRIVATE_KEY) {
+    options.privateKey = process.env.EMAILJS_PRIVATE_KEY;
+  }
+
+  let response;
+  try {
+    response = await emailjs.send(
+      process.env.EMAILJS_SERVICE_ID,
+      process.env.EMAILJS_SELECTION_TEMPLATE_ID,
+      {
+        to_email: to,
+        cadet_name: cadetName,
+        class_section: classSection,
+        whatsapp: whatsapp,
+        selection_time: sentTime
+      },
+      options
+    );
+  } catch (err) {
+    console.error("EmailJS send error status:", err?.status);
+    console.error("EmailJS send error text:", err?.text);
+    console.error("EmailJS send error object:", JSON.stringify(err, Object.getOwnPropertyNames(err || {})));
+    console.error("EMAILJS env present:", {
+      service: Boolean(process.env.EMAILJS_SERVICE_ID),
+      template: Boolean(process.env.EMAILJS_SELECTION_TEMPLATE_ID),
+      publicKey: Boolean(process.env.EMAILJS_PUBLIC_KEY),
+      privateKey: Boolean(process.env.EMAILJS_PRIVATE_KEY)
+    });
+    throw err;
+  }
+
+  console.log('EmailJS selection email sent ->', JSON.stringify({ to, status: response.status, text: response.text }));
+  return response;
+}
+
+if (process.env.EMAILJS_PUBLIC_KEY && process.env.EMAILJS_PRIVATE_KEY &&
+    process.env.EMAILJS_SERVICE_ID && process.env.EMAILJS_SELECTION_TEMPLATE_ID) {
+  console.log('EmailJS Selection Template configured');
+} else {
+  console.log('WARNING: EmailJS Selection Template not configured — set EMAILJS_SELECTION_TEMPLATE_ID');
+}
+
 // Multer config with CloudinaryStorage
 const cloudinaryStorage = new CloudinaryStorage({
   cloudinary: cloudinary,
@@ -818,7 +873,139 @@ app.post('/api/password-reset-requests/:id/send-confirmation-email', verifyAdmin
   }
 });
 
-// Toggle a cadet's admin flag. Only admins may promote/demote.
+//
+// ============================================================================
+// CADET ENLISTMENT INQUIRIES ENDPOINTS
+// ============================================================================
+
+// Public: Submit an enlistment inquiry
+app.post('/api/enlistment-inquiries', async (req, res) => {
+  const { full_name, class_section, email, whatsapp, motivation } = req.body;
+
+  if (!full_name || !class_section || !email || !whatsapp || !motivation) {
+    return res.status(400).json({ error: 'All fields are required' });
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ error: 'Invalid email format' });
+  }
+
+  const { data, error } = await supabase
+    .from('enlistment_inquiries')
+    .insert({ full_name, class_section, email, whatsapp, motivation, status: 'pending' })
+    .select()
+    .single();
+
+  if (error) return res.status(500).json({ error: error.message });
+
+  res.status(201).json({ message: 'Enlistment inquiry submitted successfully', inquiry: data });
+});
+
+// Admin: Get all enlistment inquiries
+app.get('/api/enlistment-inquiries', verifyAdmin, async (req, res) => {
+  const { data, error } = await supabase
+    .from('enlistment_inquiries')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) return res.status(500).json({ error: error.message });
+
+  res.json({ inquiries: data || [] });
+});
+
+// Admin: Update inquiry status
+app.patch('/api/enlistment-inquiries/:id/status', verifyAdmin, async (req, res) => {
+  const { id } = req.params;
+  const { status } = req.body;
+
+  if (!['pending', 'selected', 'rejected'].includes(status)) {
+    return res.status(400).json({ error: 'Invalid status value' });
+  }
+
+  const { data, error } = await supabase
+    .from('enlistment_inquiries')
+    .update({ status })
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (error) return res.status(500).json({ error: error.message });
+  if (!data) return res.status(404).json({ error: 'Inquiry not found' });
+
+  res.json({ message: 'Status updated successfully', inquiry: data });
+});
+
+// Admin: Delete an enlistment inquiry
+app.delete('/api/enlistment-inquiries/:id', verifyAdmin, async (req, res) => {
+  const { id } = req.params;
+
+  const { data, error } = await supabase
+    .from('enlistment_inquiries')
+    .delete()
+    .eq('id', id)
+    .select();
+
+  if (error) return res.status(500).json({ error: error.message });
+  if (!data || data.length === 0) return res.status(404).json({ error: 'Inquiry not found' });
+
+  res.json({ message: 'Inquiry deleted successfully' });
+});
+
+// Admin: Send selection email to a cadet
+app.post('/api/enlistment-inquiries/:id/send-selection-email', verifyAdmin, async (req, res) => {
+  const { id } = req.params;
+
+  // Fetch the inquiry
+  const { data: inquiry, error: fetchError } = await supabase
+    .from('enlistment_inquiries')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if (fetchError || !inquiry) {
+    return res.status(404).json({ error: 'Enlistment inquiry not found' });
+  }
+
+  // Only allow sending for pending or selected inquiries
+  if (inquiry.status === 'rejected') {
+    return res.status(400).json({ error: 'Cannot send selection email for rejected inquiry' });
+  }
+
+  try {
+    const result = await sendSelectionEmail({
+      to: inquiry.email,
+      cadetName: inquiry.full_name,
+      classSection: inquiry.class_section,
+      whatsapp: inquiry.whatsapp,
+    });
+
+    // On success, update status to 'selected' and set emailed_at
+    const { data: updated, error: updError } = await supabase
+      .from('enlistment_inquiries')
+      .update({ status: 'selected', emailed_at: new Date().toISOString() })
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (updError) return res.status(500).json({ error: updError.message });
+
+    console.log('EmailJS selection sent ->', JSON.stringify({
+      to: inquiry.email,
+      status: result.status,
+      text: result.text,
+    }));
+
+    res.json({
+      message: 'Selection email sent successfully',
+      inquiry: updated,
+      emailjsStatus: result.status,
+    });
+  } catch (emailError) {
+    console.error('EmailJS send error:', emailError.message);
+    res.status(500).json({ error: 'Failed to send email: ' + emailError.message });
+  }
+});
+
+ Toggle a cadet's admin flag. Only admins may promote/demote.
 // Pass { is_admin: true/false }, or omit to toggle the current value.
 async function toggleAdminStatus(cadetNo, req, res) {
   const { data: rows, error } = await supabase

@@ -393,14 +393,13 @@
         </div>
 
         <div style="max-width: 900px; margin: 0 auto; width: 100%;">
-        <form id="enrollForm" name="cadet-inquiry" method="POST" data-netlify="true" class="enroll-form">
+        <form id="enrollForm" novalidate class="enroll-form">
           <h3>Cadet Enlistment Inquiry</h3>
-          <input type="hidden" name="form-name" value="cadet-inquiry">
           <div class="form-group">
-            <input type="text" id="fullName" name="full-name" placeholder="Full Name" required>
+            <input type="text" id="fullName" name="full_name" placeholder="Full Name" required>
           </div>
           <div class="form-group">
-            <input type="text" id="cadetClass" name="class-section" placeholder="Class, Section, College ID &amp; Section" required>
+            <input type="text" id="cadetClass" name="class_section" placeholder="Class, Section, College ID &amp; Section" required>
           </div>
           <div class="form-group">
             <input type="email" id="email" name="email" placeholder="Email Address" required>
@@ -409,7 +408,7 @@
             <input type="text" id="phone" name="whatsapp" placeholder="WhatsApp Number" required>
           </div>
           <div class="form-group">
-            <textarea id="message" name="message" rows="4" placeholder="Why do you want to join BMARPC BNCC Air Wing?" required></textarea>
+            <textarea id="message" name="motivation" rows="4" placeholder="Why do you want to join BMARPC BNCC Air Wing?" required style="resize:none;"></textarea>
           </div>
           <button type="submit" class="btn btn-primary btn-full">Submit Application</button>
           <p id="formResponse" class="form-response"></p>

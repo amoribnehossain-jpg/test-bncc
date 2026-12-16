@@ -142,7 +142,7 @@ window.addEventListener('scroll', () => {
   });
 });
 
-// Enrollment Form Submission
+// Enrollment Form Submission (Cadet Enlistment Inquiry)
 const enrollForm = document.getElementById('enrollForm');
 const formResponse = document.getElementById('formResponse');
 
@@ -154,24 +154,53 @@ enrollForm?.addEventListener('submit', async (e) => {
   submitBtn.textContent = 'Submitting Application...';
   submitBtn.disabled = true;
 
+  // Get form data
+  const fullName = document.getElementById('fullName').value.trim();
+  const classSection = document.getElementById('cadetClass').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const whatsapp = document.getElementById('phone').value.trim();
+  const motivation = document.getElementById('message').value.trim();
+
+  // Inline validation
+  if (!fullName || !classSection || !email || !whatsapp || !motivation) {
+    formResponse.innerHTML = '<span style="color:#c62828;">⚠️ All fields are required.</span>';
+    submitBtn.textContent = originalText;
+    submitBtn.disabled = false;
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    formResponse.innerHTML = '<span style="color:#c62828;">⚠️ Invalid email format.</span>';
+    submitBtn.textContent = originalText;
+    submitBtn.disabled = false;
+    return;
+  }
+
   try {
-    // Send to Netlify Forms: Netlify intercepts the POST and captures the submission
-    const submission = new FormData(enrollForm);
-    submission.append('submittedAt', new Date().toISOString());
-    await fetch(window.location.href, {
+    const res = await fetch(API_URL + '/api/enlistment-inquiries', {
       method: 'POST',
-      body: submission,
-      headers: { 'Accept': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ full_name: fullName, class_section: classSection, email, whatsapp, motivation }),
     });
-    formResponse.innerHTML = '<span style="color:#2e7d32;">✅ Application submitted successfully! The Platoon Commander will review and contact you soon.</span>';
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || 'Submission failed');
+    }
+
+    // BNCC-themed success message with call link
+    formResponse.innerHTML = `
+      <span style="color:#2e7d32;">✅ Enlistment inquiry submitted successfully! The Platoon Commander will review and contact you soon.</span><br>
+      <small>For urgent queries, call <a href="tel:01897268303" style="color:#1565c0; text-decoration:underline;">01897268303</a> (Abrar Ahnaf Rhyme, In-Charge).</small>
+    `;
     enrollForm.reset();
   } catch (err) {
     console.error('Form submission failed:', err);
-    formResponse.innerHTML = '<span style="color:#c62828;">⚠️ Something went wrong. Please try again or contact us via the notice page.</span>';
+    formResponse.innerHTML = `<span style="color:#c62828;">⚠️ ${err.message}</span>`;
   } finally {
     submitBtn.textContent = originalText;
     submitBtn.disabled = false;
-    setTimeout(() => { formResponse.innerHTML = ''; }, 6000);
+    setTimeout(() => { formResponse.innerHTML = ''; }, 8000);
   }
 });
 

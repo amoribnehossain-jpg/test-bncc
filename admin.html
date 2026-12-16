@@ -127,6 +127,8 @@
     .status-badge { display: inline-block; padding: 0.25rem 0.5rem; border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
     .status-pending { background: rgba(251, 146, 60, 0.15); color: #fb923c; }
     .status-resolved { background: rgba(34, 197, 94, 0.15); color: #22c55e; }
+    .status-selected { background: rgba(25, 135, 84, 0.15); color: #15803d; }
+    .status-rejected { background: rgba(229, 57, 53, 0.15); color: #c62828; }
     .btn-resolve { background: #10b981; color: #fff; padding: 0.5rem 1rem; border: none; border-radius: var(--radius); cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; }
     .btn-resolve:hover { opacity: 0.9; }
     .btn-resolve:disabled { background: #9ca3af; cursor: not-allowed; }
@@ -538,6 +540,31 @@
           </thead>
           <tbody id="prlBody">
             <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading requests...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Manage Cadet Enlistment Inquiries Section -->
+    <div class="card">
+      <h2><i class="fa-solid fa-plane"></i> Manage Cadet Enlistment Inquiries</h2>
+      <p id="enlistMsg"></p>
+      <div id="enlistContainer" style="overflow-x: auto;">
+        <table class="prl-table">
+          <thead>
+            <tr>
+              <th>Full Name</th>
+              <th>Class / Section</th>
+              <th>Email</th>
+              <th>WhatsApp</th>
+              <th>Motivation</th>
+              <th>Submitted At</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="enlistBody">
+            <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Loading inquiries...</td></tr>
           </tbody>
         </table>
       </div>
@@ -1259,8 +1286,115 @@
       }
     }
 
+    // ==================== Cadet Enlistment Inquiries ====================
+    async function loadEnlistmentInquiries() {
+      const body = document.getElementById('enlistBody');
+      if (!body) return;
+      try {
+        const res = await fetch(API_URL + '/api/enlistment-inquiries', { headers: authHeaders() });
+        const data = await res.json();
+        if (data.inquiries && data.inquiries.length > 0) {
+          body.innerHTML = data.inquiries.map(function(inq) {
+            let statusClass = 'status-pending';
+            let statusLabel = 'Pending';
+            if (inq.status === 'selected') { statusClass = 'status-selected'; statusLabel = 'Selected'; }
+            else if (inq.status === 'rejected') { statusClass = 'status-rejected'; statusLabel = 'Rejected'; }
+            return '<tr id="en-' + inq.id + '">' +
+              '<td>' + (inq.full_name || '') + '</td>' +
+              '<td>' + (inq.class_section || '') + '</td>' +
+              '<td>' + (inq.email || '') + '</td>' +
+              '<td>' + (inq.whatsapp || '') + '</td>' +
+              '<td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' + (inq.motivation || '') + '</td>' +
+              '<td>' + new Date(inq.created_at).toLocaleString() + '</td>' +
+              '<td><span class="status-badge ' + statusClass + '">' + statusLabel + '</span></td>' +
+              '<td>' +
+                '<button class="btn-resolve" onclick="updateEnlistmentStatus(\'' + inq.id + '\', \'selected\', this)" ' + (inq.status === 'selected' ? ' disabled' : '') + '><i class="fa-solid fa-check"></i></button>' +
+                '<button class="btn-resolve" style="background:#ef4444;" onclick="updateEnlistmentStatus(\'' + inq.id + '\', \'rejected\', this)" ' + (inq.status === 'rejected' ? ' disabled' : '') + '><i class="fa-solid fa-xmark"></i></button>' +
+                '<button class="btn-send-email" onclick="sendSelectionEmail(\'' + inq.id + '\', this)" ' + (inq.status !== 'selected' ? ' disabled' : '') + '><i class="fa-solid fa-paper-plane"></i></button>' +
+                '<button class="btn-delete" onclick="deleteEnlistmentInquiry(\'' + inq.id + '\', this)"><i class="fa-solid fa-trash"></i></button>' +
+              '</td>' +
+            '</tr>';
+          }).join('');
+        } else {
+          body.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">No inquiries found</td></tr>';
+        }
+      } catch(e) {
+        body.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Error loading inquiries</td></tr>';
+      }
+    }
+
+    async function updateEnlistmentStatus(id, status, btn) {
+      const statusLabel = status === 'selected' ? 'Selected' : 'Rejected';
+      if (!confirm('Mark this inquiry as ' + statusLabel + '?')) return;
+      try {
+        const res = await fetch(API_URL + '/api/enlistment-inquiries/' + id + '/status', {
+          method: 'PATCH',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ status: status })
+        });
+        const result = await res.json();
+        if (res.ok) {
+          loadEnlistmentInquiries();
+        } else {
+          alert(result.error || 'Failed to update status');
+        }
+      } catch(e) {
+        alert('Server error');
+      }
+    }
+
+    async function deleteEnlistmentInquiry(id) {
+      if (!confirm('Delete this enlistment inquiry? This cannot be undone.')) return;
+      try {
+        const res = await fetch(API_URL + '/api/enlistment-inquiries/' + id, {
+          method: 'DELETE',
+          headers: authHeaders()
+        });
+        const result = await res.json();
+        if (res.ok) {
+          const row = document.getElementById('en-' + id);
+          if (row) row.remove();
+        } else {
+          alert(result.error || 'Failed to delete inquiry');
+        }
+      } catch(e) {
+        alert('Server error');
+      }
+    }
+
+    async function sendSelectionEmail(id, btn) {
+      if (!confirm('Send selection email to this cadet? This will mark the inquiry as selected.')) return;
+      try {
+        const res = await fetch(API_URL + '/api/enlistment-inquiries/' + id + '/send-selection-email', {
+          method: 'POST',
+          headers: authHeaders()
+        });
+        const result = await res.json();
+        const msgEl = document.getElementById('enlistMsg');
+        if (res.ok) {
+          loadEnlistmentInquiries();
+          if (msgEl) {
+            msgEl.innerHTML = '<div class="success">Selection email sent successfully</div>';
+            setTimeout(() => { msgEl.innerHTML = ''; }, 3000);
+          }
+        } else {
+          if (msgEl) {
+            msgEl.innerHTML = '<div class="error">' + (result.error || 'Failed to send email') + '</div>';
+            setTimeout(() => { msgEl.innerHTML = ''; }, 5000);
+          }
+        }
+      } catch(e) {
+        const msgEl = document.getElementById('enlistMsg');
+        if (msgEl) {
+          msgEl.innerHTML = '<div class="error">Server error</div>';
+          setTimeout(() => { msgEl.innerHTML = ''; }, 5000);
+        }
+      }
+    }
+
     // Load password reset requests on page load
     loadPasswordResetRequests();
+    loadEnlistmentInquiries();
     loadCadets();
 
     // ==================== Attendance ====================
