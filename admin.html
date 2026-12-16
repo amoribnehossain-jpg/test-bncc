@@ -122,6 +122,7 @@
     .prl-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
     .prl-table th, .prl-table td { padding: 0.65rem 1rem; text-align: left; border-bottom: 1px solid #e2e8f0; }
     .prl-table th { background: var(--bg-light); color: var(--gunmetal); font-family: 'Montserrat', sans-serif; font-weight: 600; white-space: nowrap; border-bottom: 2px solid #e2e8f0; }
+    .prl-table .col-center { text-align: center; }
     .prl-table tbody tr:nth-child(odd) { background: #f8fafc; }
     .prl-table tbody tr:nth-child(even) { background: #fff; }
     .status-badge { display: inline-block; padding: 0.25rem 0.5rem; border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
@@ -583,7 +584,7 @@
             <tr>
               <th>Full Name</th>
               <th>Class / Section</th>
-              <th>Email</th>
+              <th class="col-center">Email</th>
               <th>WhatsApp</th>
               <th>Motivation</th>
               <th>Submitted At</th>
@@ -1330,7 +1331,7 @@
             return '<tr id="en-' + inq.id + '">' +
               '<td>' + (inq.full_name || '') + '</td>' +
               '<td>' + (inq.class_section || '') + '</td>' +
-              '<td>' + (inq.email || '') + '</td>' +
+              '<td class="col-center">' + (inq.email || '') + '</td>' +
               '<td>' + (inq.whatsapp || '') + '</td>' +
               '<td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' + (inq.motivation || '') + '</td>' +
               '<td>' + new Date(inq.created_at).toLocaleString() + '</td>' +
