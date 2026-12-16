@@ -7,28 +7,24 @@
 create table if not exists public.cadet_registration_requests (
   id                  uuid primary key default gen_random_uuid(),
   full_name_en        text not null,
-  full_name_bn        text,
+  full_name_bn        text not null,
   cadet_no            text not null unique,
-  roll_sec            text not null,
   batch               text not null,
-  rank                text not null,
-  shift               text not null check (shift in ('EV', 'BV')),
-  nationality         text not null default 'Bangladeshi',
-  sex                 text not null check (sex in ('Male', 'Female')),
+  roll_sec            text not null,
+  rank                text not null default 'Cadet',
+  nationality         text not null default 'Bangladesh',
+  shift               text not null,
+  sex                 text not null,
   father_name         text not null,
   mother_name         text not null,
   father_mobile       text not null,
   mother_mobile       text not null,
-  present_address     text not null,
-  permanent_address   text not null,
   mobile_whatsapp     text not null,
-  personal_email      text not null,
-  password_hash       text not null,
-  status              text not null check (status in ('pending', 'approved', 'rejected')) default 'pending',
-  created_at          timestamptz default now(),
+  personal_email      text,
+  password            text not null, -- backend should hash if existing system hashes
+  status              text not null default 'pending',
   reviewed_at         timestamptz,
-  reviewed_by         uuid references public.cadets(id) on delete set null,
-  rejection_reason    text
+  created_at          timestamptz not null default now()
 );
 
 alter table public.cadet_registration_requests enable row level security;

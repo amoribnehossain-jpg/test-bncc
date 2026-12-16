@@ -245,9 +245,9 @@ async function seedDefaultUsers() {
   const defaultHash = await bcrypt.hash(DEFAULT_PASSWORD, BCRYPT_SALT_ROUNDS);
 
   const seedUsers = [
-    { name: 'John Doe', full_name_bn: 'জন ডো', cadet_no: '001', password_hash: defaultHash, roll_sec: '12A', batch: '02', rank: 'CUO', shift: 'EV', nationality: 'Bangladeshi', sex: 'Male', is_admin: false, present_address: 'Dhaka', permanent_address: 'Dhaka', fathers_name: 'Father Doe', mothers_name: 'Mother Doe', father_mobile: '01712345678', mother_mobile: '01812345678', mobile_whatsapp: '01912345678', personal_email: 'john@example.com' },
-    { name: 'Jane Smith', full_name_bn: 'জেন স্মিথ', cadet_no: '002', password_hash: defaultHash, roll_sec: '11B', batch: '01', rank: 'SGT', shift: 'BV', nationality: 'Bangladeshi', sex: 'Female', is_admin: false, present_address: 'Chittagong', permanent_address: 'Chittagong', fathers_name: 'Father Smith', mothers_name: 'Mother Smith', father_mobile: '01712345679', mother_mobile: '01812345679', mobile_whatsapp: '01912345679', personal_email: 'jane@example.com' },
-    { name: 'Amor Ibne Hossain', full_name_bn: 'আমর ইবনে হোসেন', cadet_no: '25561220', password_hash: defaultHash, roll_sec: '3279 H', batch: '2027', rank: 'Cadet Lance Corporal', shift: 'BV', nationality: 'Bangladeshi', sex: 'Male', is_admin: true, present_address: 'Dhaka', permanent_address: 'Comilla', fathers_name: 'Father Hossain', mothers_name: 'Mother Hossain', father_mobile: '01712345670', mother_mobile: '01812345670', mobile_whatsapp: '01912345670', personal_email: 'amor@example.com' },
+    { name: 'John Doe', full_name_bn: 'জন ডো', cadet_no: '001', password_hash: defaultHash, roll_sec: '12A', batch: '02', rank: 'CUO', shift: 'EV', nationality: 'Bangladesh', sex: 'Male', is_admin: false, father_mobile: '01712345678', mother_mobile: '01812345678', mobile_whatsapp: '01912345678', personal_email: 'john@example.com' },
+    { name: 'Jane Smith', full_name_bn: 'জেন স্মিথ', cadet_no: '002', password_hash: defaultHash, roll_sec: '11B', batch: '01', rank: 'SGT', shift: 'BV', nationality: 'Bangladesh', sex: 'Female', is_admin: false, father_mobile: '01712345679', mother_mobile: '01812345679', mobile_whatsapp: '01912345679', personal_email: 'jane@example.com' },
+    { name: 'Amor Ibne Hossain', full_name_bn: 'আমর ইবনে হোসেন', cadet_no: '25561220', password_hash: defaultHash, roll_sec: '3279 H', batch: '2027', rank: 'Cadet Lance Corporal', shift: 'BV', nationality: 'Bangladesh', sex: 'Male', is_admin: true, father_mobile: '01712345670', mother_mobile: '01812345670', mobile_whatsapp: '01912345670', personal_email: 'amor@example.com' },
   ];
 
   const { error } = await supabase.from('cadets').insert(seedUsers);
@@ -1016,8 +1016,8 @@ app.post('/api/cadet-registration-requests', async (req, res) => {
     full_name_en,
     full_name_bn,
     cadet_no,
-    roll_sec,
     batch,
+    roll_sec,
     rank,
     shift,
     nationality,
@@ -1026,15 +1026,13 @@ app.post('/api/cadet-registration-requests', async (req, res) => {
     mother_name,
     father_mobile,
     mother_mobile,
-    present_address,
-    permanent_address,
     mobile_whatsapp,
     personal_email,
     password
   } = req.body;
 
-  // Validate required fields
-  if (!full_name_en || !cadet_no || !password || !roll_sec || !batch || !rank || !shift || !nationality || !sex || !father_name || !mother_name || !father_mobile || !mother_mobile || !present_address || !permanent_address || !mobile_whatsapp || !personal_email) {
+  // Validate required fields (full_name_bn and personal_email are optional per schema)
+  if (!full_name_en || !cadet_no || !password || !batch || !roll_sec || !rank || !shift || !nationality || !sex || !father_name || !mother_name || !father_mobile || !mother_mobile || !mobile_whatsapp) {
     return res.status(400).json({ error: 'All required fields must be provided' });
   }
 
@@ -1061,7 +1059,7 @@ app.post('/api/cadet-registration-requests', async (req, res) => {
     return res.status(409).json({ error: 'A pending registration request already exists for this Cadet No' });
   }
 
-  // Hash password with bcrypt (10 rounds)
+  // Hash password with bcrypt (10 rounds) - column is named `password` in the schema
   const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
 
   const { data, error } = await supabase
@@ -1070,8 +1068,8 @@ app.post('/api/cadet-registration-requests', async (req, res) => {
       full_name_en,
       full_name_bn: full_name_bn || null,
       cadet_no,
-      roll_sec,
       batch,
+      roll_sec,
       rank,
       shift,
       nationality,
@@ -1080,11 +1078,9 @@ app.post('/api/cadet-registration-requests', async (req, res) => {
       mother_name,
       father_mobile,
       mother_mobile,
-      present_address,
-      permanent_address,
       mobile_whatsapp,
-      personal_email,
-      password_hash: passwordHash,
+      personal_email: personal_email || null,
+      password: passwordHash,
       status: 'pending'
     })
     .select()
@@ -1139,12 +1135,13 @@ app.post('/api/admin/cadet-registration-requests/:id/approve', verifyAdmin, asyn
   // Create cadet in cadets table with exact column mapping
   // Note: cadets table uses `name`, `fathers_name`, `mothers_name`
   // cadet_registration_requests uses `full_name_en`, `father_name`, `mother_name`
+  // cadet_registration_requests uses `password` column (bcrypt hash)
   const { data: cadet, error: insertError } = await supabase
     .from('cadets')
     .insert({
       name: request.full_name_en,
       cadet_no: request.cadet_no,
-      password_hash: request.password_hash,
+      password_hash: request.password, // cadet_registration_requests uses `password` column
       roll_sec: request.roll_sec,
       batch: request.batch,
       rank: request.rank,
@@ -1152,11 +1149,12 @@ app.post('/api/admin/cadet-registration-requests/:id/approve', verifyAdmin, asyn
       nationality: request.nationality,
       sex: request.sex,
       photo_url: request.photo_url || '',
-      present_address: request.present_address,
-      permanent_address: request.permanent_address,
       fathers_name: request.father_name,
       mothers_name: request.mother_name,
+      father_mobile: request.father_mobile,
+      mother_mobile: request.mother_mobile,
       mobile_whatsapp: request.mobile_whatsapp,
+      personal_email: request.personal_email || '',
       is_admin: false
     })
     .select()
@@ -1169,8 +1167,7 @@ app.post('/api/admin/cadet-registration-requests/:id/approve', verifyAdmin, asyn
     .from('cadet_registration_requests')
     .update({
       status: 'approved',
-      reviewed_at: new Date().toISOString(),
-      reviewed_by: req.user.id
+      reviewed_at: new Date().toISOString()
     })
     .eq('id', id)
     .select()
@@ -1188,7 +1185,6 @@ app.post('/api/admin/cadet-registration-requests/:id/approve', verifyAdmin, asyn
 // Admin: Reject a cadet registration request
 app.post('/api/admin/cadet-registration-requests/:id/reject', verifyAdmin, async (req, res) => {
   const { id } = req.params;
-  const { rejection_reason } = req.body;
 
   const { data: request, error: fetchError } = await supabase
     .from('cadet_registration_requests')
@@ -1208,9 +1204,7 @@ app.post('/api/admin/cadet-registration-requests/:id/reject', verifyAdmin, async
     .from('cadet_registration_requests')
     .update({
       status: 'rejected',
-      reviewed_at: new Date().toISOString(),
-      reviewed_by: req.user.id,
-      rejection_reason: rejection_reason || ''
+      reviewed_at: new Date().toISOString()
     })
     .eq('id', id)
     .select()

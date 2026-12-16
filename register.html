@@ -515,9 +515,9 @@
               <div class="field-error" id="fullNameEnError"><i class="fas fa-exclamation-circle"></i> Full name in English is required</div>
             </div>
             <div class="form-group">
-              <label for="fullNameBn"><i class="fas fa-language"></i> Full Name (Bangla)</label>
-              <input type="text" id="fullNameBn" name="full_name_bn" placeholder="আপনার পূর্ণ নাম বাংলায়" autocomplete="name">
-              <div class="field-error" id="fullNameBnError"><i class="fas fa-exclamation-circle"></i> </div>
+              <label for="fullNameBn"><i class="fas fa-language"></i> Full Name (Bangla) *</label>
+              <input type="text" id="fullNameBn" name="full_name_bn" placeholder="আপনার পূর্ণ নাম বাংলায়" required autocomplete="name">
+              <div class="field-error" id="fullNameBnError"><i class="fas fa-exclamation-circle"></i> Full name in Bangla is required</div>
             </div>
           </div>
           <div class="form-row">
@@ -569,7 +569,7 @@
             </div>
             <div class="form-group">
               <label for="nationality"><i class="fas fa-flag"></i> Nationality *</label>
-              <input type="text" id="nationality" name="nationality" placeholder="e.g., Bangladeshi" required autocomplete="off" value="Bangladeshi">
+              <input type="text" id="nationality" name="nationality" placeholder="e.g., Bangladesh" required autocomplete="off" value="Bangladesh">
               <div class="field-error" id="nationalityError"><i class="fas fa-exclamation-circle"></i> Nationality is required</div>
             </div>
           </div>
@@ -621,16 +621,6 @@
         <!-- Contact Information -->
         <div class="form-section">
           <h3 class="form-section-title"><i class="fas fa-address-card"></i> Contact Information</h3>
-          <div class="form-group full-width">
-            <label for="presentAddress"><i class="fas fa-map-marker-alt"></i> Present Address *</label>
-            <input type="text" id="presentAddress" name="present_address" placeholder="Enter your present address" required autocomplete="address-line1">
-            <div class="field-error" id="presentAddressError"><i class="fas fa-exclamation-circle"></i> Present address is required</div>
-          </div>
-          <div class="form-group full-width">
-            <label for="permanentAddress"><i class="fas fa-home"></i> Permanent Address *</label>
-            <input type="text" id="permanentAddress" name="permanent_address" placeholder="Enter your permanent address" required autocomplete="address-line2">
-            <div class="field-error" id="permanentAddressError"><i class="fas fa-exclamation-circle"></i> Permanent address is required</div>
-          </div>
           <div class="form-row">
             <div class="form-group">
               <label for="mobileWhatsapp"><i class="fas fa-phone"></i> Mobile / WhatsApp *</label>
@@ -638,8 +628,8 @@
               <div class="field-error" id="mobileWhatsappError"><i class="fas fa-exclamation-circle"></i> Mobile number is required</div>
             </div>
             <div class="form-group">
-              <label for="personalEmail"><i class="fas fa-envelope"></i> Personal Email *</label>
-              <input type="email" id="personalEmail" name="personal_email" placeholder="Enter your email address" required autocomplete="email">
+              <label for="personalEmail"><i class="fas fa-envelope"></i> Personal Email</label>
+              <input type="email" id="personalEmail" name="personal_email" placeholder="Enter your email address" autocomplete="email">
               <div class="field-error" id="personalEmailError"><i class="fas fa-exclamation-circle"></i> Valid email is required</div>
             </div>
           </div>
@@ -744,6 +734,7 @@
     // Real-time validation
     const requiredFields = [
       { id: 'fullNameEn', errorId: 'fullNameEnError', validate: v => v.trim().length > 0 },
+      { id: 'fullNameBn', errorId: 'fullNameBnError', validate: v => v.trim().length > 0 },
       { id: 'cadetNo', errorId: 'cadetNoError', validate: v => v.trim().length > 0 },
       { id: 'rollSec', errorId: 'rollSecError', validate: v => v.trim().length > 0 },
       { id: 'batch', errorId: 'batchError', validate: v => v.trim().length > 0 },
@@ -755,12 +746,28 @@
       { id: 'motherName', errorId: 'motherNameError', validate: v => v.trim().length > 0 },
       { id: 'fatherMobile', errorId: 'fatherMobileError', validate: v => v.trim().length > 0 },
       { id: 'motherMobile', errorId: 'motherMobileError', validate: v => v.trim().length > 0 },
-      { id: 'presentAddress', errorId: 'presentAddressError', validate: v => v.trim().length > 0 },
-      { id: 'permanentAddress', errorId: 'permanentAddressError', validate: v => v.trim().length > 0 },
       { id: 'mobileWhatsapp', errorId: 'mobileWhatsappError', validate: v => v.trim().length > 0 },
-      { id: 'personalEmail', errorId: 'personalEmailError', validate: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
       { id: 'password', errorId: 'passwordError', validate: v => v.length >= 8 },
     ];
+
+    // Optional email validation
+    const emailField = document.getElementById('personalEmail');
+    emailField.addEventListener('blur', () => {
+      const val = emailField.value.trim();
+      if (val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+        showError('personalEmail', 'personalEmailError');
+      } else {
+        showSuccess('personalEmail', 'personalEmailError');
+      }
+    });
+    emailField.addEventListener('input', () => {
+      const val = emailField.value.trim();
+      if (val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+        showError('personalEmail', 'personalEmailError');
+      } else {
+        clearField('personalEmail', 'personalEmailError');
+      }
+    });
 
     requiredFields.forEach(field => {
       const el = document.getElementById(field.id);
@@ -812,7 +819,7 @@
       // Prepare data with snake_case keys matching backend
       const formData = {
         full_name_en: document.getElementById('fullNameEn').value.trim(),
-        full_name_bn: document.getElementById('fullNameBn').value.trim() || null,
+        full_name_bn: document.getElementById('fullNameBn').value.trim(),
         cadet_no: document.getElementById('cadetNo').value.trim(),
         roll_sec: document.getElementById('rollSec').value.trim(),
         batch: document.getElementById('batch').value.trim(),
@@ -824,10 +831,8 @@
         mother_name: document.getElementById('motherName').value.trim(),
         father_mobile: document.getElementById('fatherMobile').value.trim(),
         mother_mobile: document.getElementById('motherMobile').value.trim(),
-        present_address: document.getElementById('presentAddress').value.trim(),
-        permanent_address: document.getElementById('permanentAddress').value.trim(),
         mobile_whatsapp: document.getElementById('mobileWhatsapp').value.trim(),
-        personal_email: document.getElementById('personalEmail').value.trim(),
+        personal_email: document.getElementById('personalEmail').value.trim() || null,
         password: document.getElementById('password').value
       };
 
