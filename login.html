@@ -245,6 +245,25 @@
       color: var(--accent-hover);
       text-decoration: underline;
     }
+    .btn-register {
+      display: inline-block;
+      margin-top: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--accent);
+      color: var(--white);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      border: none;
+    }
+    .btn-register:hover {
+      background: var(--accent-hover);
+      text-decoration: none;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.35);
+    }
     .response {
       text-align: center;
       margin-top: 1.5rem;
@@ -412,7 +431,8 @@
         <button type="submit" class="btn btn-primary">Login to Dashboard</button>
         <div class="forgot-password"><a href="forgot-password.html">Forgot Password?</a></div>
         <div class="create-account">
-          <p>Don't have an account? <a href="register.html">Create Account</a></p>
+          <p>Don't have an account?</p>
+          <a href="register.html" class="btn-register"><i class="fas fa-user-plus"></i> Create Account</a>
         </div>
         <p id="response" class="response"></p>
       </form>
