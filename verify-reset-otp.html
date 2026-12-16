@@ -787,7 +787,7 @@
         const res = await fetch(API_URL + '/api/password-reset/email/check', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ cadet_no: cadetNo, email: email })
+          body: JSON.stringify({ cadet_no: cadetNo, personal_email: email })
         });
         const data = await res.json();
 
@@ -816,10 +816,10 @@
       setLoading(sendOtpBtn, true, '<i class="fas fa-paper-plane"></i> Sending...');
 
       try {
-        const res = await fetch(API_URL + '/api/password-reset/send-otp', {
+        const res = await fetch(API_URL + '/api/password-reset/email/send-otp', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ cadet_no: cadetNo, email: email })
+          body: JSON.stringify({ cadet_no: cadetNo, full_name: name })
         });
         const data = await res.json();
 
@@ -899,10 +899,10 @@
       setLoading(verifyOtpBtn, true, '<i class="fas fa-check"></i> Verifying...');
 
       try {
-        const res = await fetch(API_URL + '/api/password-reset/verify-otp', {
+        const res = await fetch(API_URL + '/api/password-reset/email/verify-otp', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ cadet_no: cadetNo, email: email, otp: otp })
+          body: JSON.stringify({ cadet_no: cadetNo, otp: otp })
         });
         const data = await res.json();
 
@@ -931,10 +931,10 @@
         startResendCooldown(countdownEl3, resendTimer3, resendLink3, async () => {
           // Resend OTP from step 3
           try {
-            await fetch(API_URL + '/api/password-reset/send-otp', {
+            await fetch(API_URL + '/api/password-reset/email/send-otp', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ cadet_no: cadetNo, email: email })
+              body: JSON.stringify({ cadet_no: cadetNo, full_name: name })
             });
           } catch (e) {}
         });
