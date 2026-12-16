@@ -3,879 +3,575 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cadet Registration | BMARPC BNCC Air Wing</title>
+  <title>Cadet Registration Request | BMARPC BNCC Air Wing</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #2c3e50;
-      --primary-light: #34495e;
-      --primary-dark: #1a2530;
-      --accent: #3498db;
-      --accent-hover: #2980b9;
-      --accent-dark: #16a085;
-      --bg: #f8f9fa;
-      --bg-light: #e9ecef;
-      --white: #ffffff;
+      --primary: #0a2540;
+      --primary-dark: #05182a;
+      --primary-light: #183b56;
+      --accent: #d4af37;
+      --white: #fff;
       --text: #2c3e50;
-      --text-muted: #6c757d;
-      --border: #dee2e6;
-      --radius: 12px;
-      --success: #27ae60;
-      --error: #e74c3c;
+      --text-muted: #627d98;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --aviation-orange: #f97316;
+      --error: #ef4444;
+      --success: #22c55e;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Open Sans', sans-serif;
-      min-height: 100vh;
-      background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.3)),
-                  url('images/hero-jets.jpeg') center center no-repeat;
+      background: linear-gradient(rgba(5, 16, 28, 0.88), rgba(5, 16, 28, 0.78)),
+                  url('images/hero-jets.jpeg') center center no-repeat fixed;
       background-size: cover;
       background-attachment: fixed;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-      position: relative;
-      overflow: hidden;
+      min-height: 100vh;
+      color: var(--text);
+      padding: 2rem 0.75rem;
     }
-    .register-page {
+
+    .register-card {
       background: var(--white);
-      border-radius: var(--radius);
-      box-shadow: 0 25px 60px rgba(0,0,0,0.15);
-      overflow: hidden;
-      max-width: 1100px;
+      max-width: 880px;
       width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      animation: registerReveal 0.5s ease both;
-    }
-    .register-image {
-      flex: 1;
-      align-self: stretch;
-      background: url('images/hero-jets.jpeg') center center no-repeat;
-      background-size: cover;
-      min-height: 600px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 2rem;
-      position: relative;
-      overflow: hidden;
-    }
-    .register-image::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: linear-gradient(135deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.2) 100%);
-    }
-    .logo-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1.5rem;
-      position: relative;
-      z-index: 2;
-    }
-    .logo-container img {
-      width: 140px;
-      height: 140px;
-      object-fit: contain;
-      cursor: pointer;
-      filter: drop-shadow(0 4px 20px rgba(0,0,0,0.15));
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-      border: 3px solid rgba(255, 255, 255, 0.4);
-      border-radius: 50%;
-      background: var(--white);
-      padding: 0.5rem;
-    }
-    .logo-container img:hover {
-      transform: scale(1.05);
-      filter: drop-shadow(0 6px 25px rgba(0,0,0,0.2));
-      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.6);
-    }
-    .logo-container h2 {
-      font-family: 'Montserrat', sans-serif;
-      font-size: clamp(1.5rem, 4vw, 2.25rem);
-      font-weight: 700;
-      margin: 0;
-      letter-spacing: 0.5px;
-      color: var(--white);
-      text-shadow: 0 2px 8px rgba(0,0,0,0.3);
-    }
-    .logo-container p {
-      font-family: 'Montserrat', sans-serif;
-      font-size: clamp(0.9rem, 2.5vw, 1.2rem);
-      opacity: 0.95;
-      max-width: 400px;
       margin: 0 auto;
-      line-height: 1.6;
-      color: var(--white);
-      text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+      padding: 2rem 2.25rem;
+      border-radius: var(--radius);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      border: 1px solid rgba(212,175,55,0.25);
     }
-    .badge {
-      background: var(--accent);
-      color: var(--white);
-      padding: 0.5rem 1.25rem;
-      border-radius: 50px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      box-shadow: 0 2px 10px rgba(52, 152, 219, 0.3);
-    }
-    .register-form-container {
-      flex: 1;
-      padding: 3rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      background: var(--white);
-      overflow-y: auto;
-      max-height: 100vh;
-    }
+
     .register-header {
       text-align: center;
-      margin-bottom: 2rem;
+      margin-bottom: 1.75rem;
+    }
+    .register-header img {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: var(--white);
+      padding: 0.35rem;
+      border: 3px solid rgba(212,175,55,0.4);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.1);
     }
     .register-header h1 {
       font-family: 'Montserrat', sans-serif;
-      font-size: 2rem;
-      color: var(--primary);
+      font-size: 1.65rem;
       font-weight: 700;
-      margin-bottom: 0.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.75rem;
+      color: var(--primary);
+      margin-top: 0.6rem;
     }
     .register-header p {
       color: var(--text-muted);
-      font-size: 1rem;
+      font-size: 0.95rem;
+      margin-top: 0.35rem;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .section-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid rgba(212,175,55,0.3);
     }
     .form-section {
-      margin-bottom: 2rem;
-      padding-bottom: 1.5rem;
-      border-bottom: 1px solid var(--bg-light);
+      margin-bottom: 1.5rem;
     }
     .form-section:last-of-type {
-      border-bottom: none;
-      margin-bottom: 1rem;
-      padding-bottom: 0;
-    }
-    .form-section-title {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--primary);
       margin-bottom: 1.25rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
     }
-    .form-section-title i {
-      color: var(--accent);
-    }
-    .form-row {
+
+    .form-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem 1.25rem;
     }
-    .form-group {
-      margin-bottom: 1.25rem;
-    }
-    .form-group.full-width {
+    .form-grid .full-width {
       grid-column: 1 / -1;
     }
-    .form-group label {
-      display: block;
-      margin-bottom: 0.5rem;
-      color: var(--text);
-      font-weight: 600;
-      font-size: 0.9rem;
+
+    .field-group {
       display: flex;
-      align-items: center;
-      gap: 0.5rem;
+      flex-direction: column;
     }
-    .form-group label i {
-      color: var(--accent);
-      width: 16px;
-      text-align: center;
+    .field-group label {
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--text);
+      margin-bottom: 0.35rem;
     }
-    .form-group input,
-    .form-group select {
+    .field-group label .req {
+      color: var(--error);
+      margin-left: 2px;
+    }
+    .field-group input,
+    .field-group select {
       width: 100%;
-      padding: 1rem 1.25rem;
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
+      min-width: 0;
+      font-family: inherit;
       font-size: 0.95rem;
-      transition: all 0.3s ease;
-      outline: none;
+      padding: 0.75rem 0.9rem;
+      border: 1.5px solid #d1d5db;
+      border-radius: var(--radius-sm);
       background: var(--white);
       color: var(--text);
-      font-family: 'Open Sans', sans-serif;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    .form-group input:focus,
-    .form-group select:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.25);
-      transform: translateY(-2px);
+    .field-group input:focus,
+    .field-group select:focus {
+      outline: none;
+      border-color: var(--aviation-orange);
+      box-shadow: 0 0 0 3px rgba(249,115,22,0.15);
     }
-    .form-group input::placeholder {
-      color: var(--text-muted);
+    .field-group input::placeholder {
+      color: #9ca3af;
     }
-    .form-group input.error,
-    .form-group select.error {
+    .field-group select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23627d98' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      padding-right: 2rem;
+    }
+
+    .field-error {
+      font-size: 0.78rem;
+      color: var(--error);
+      margin-top: 0.3rem;
+      display: none;
+    }
+    .field-group.has-error input,
+    .field-group.has-error select {
       border-color: var(--error);
     }
-    .form-group input.success,
-    .form-group select.success {
-      border-color: var(--success);
+    .field-group.has-error .field-error {
+      display: block;
     }
+
     .password-wrapper {
       position: relative;
     }
     .password-wrapper input {
-      padding-right: 3rem;
+      padding-right: 2.5rem;
     }
-    .toggle-password {
+    .password-toggle {
       position: absolute;
-      right: 1rem;
+      right: 0.75rem;
       top: 50%;
       transform: translateY(-50%);
       background: none;
       border: none;
-      color: var(--text-muted);
       cursor: pointer;
+      color: var(--text-muted);
       font-size: 1rem;
-      transition: color 0.2s ease;
+      padding: 0.25rem;
     }
-    .toggle-password:hover {
-      color: var(--accent);
+    .password-toggle:hover {
+      color: var(--text);
     }
-    .password-strength {
-      margin-top: 0.5rem;
-      height: 4px;
-      background: var(--bg-light);
-      border-radius: 2px;
-      overflow: hidden;
-    }
-    .password-strength-bar {
-      height: 100%;
-      width: 0%;
-      transition: all 0.3s ease;
-      border-radius: 2px;
-    }
-    .password-strength-bar.weak { width: 25%; background: var(--error); }
-    .password-strength-bar.fair { width: 50%; background: #f39c12; }
-    .password-strength-bar.good { width: 75%; background: #2980b9; }
-    .password-strength-bar.strong { width: 100%; background: var(--success); }
     .password-hint {
       font-size: 0.75rem;
       color: var(--text-muted);
-      margin-top: 0.25rem;
+      margin-top: 0.3rem;
     }
-    .btn {
+
+    .submit-btn {
       display: block;
       width: 100%;
-      padding: 1.1rem;
-      border-radius: var(--radius);
-      font-weight: 600;
-      font-size: 1.05rem;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      border: none;
+      min-height: 48px;
+      padding: 0.9rem 1rem;
+      background: var(--aviation-orange);
       color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      margin-top: 0.25rem;
     }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
-      box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+    .submit-btn:hover {
+      background: #ea580c;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(249,115,22,0.35);
     }
-    .btn-primary:hover:not(:disabled) {
-      background: linear-gradient(135deg, var(--accent-hover), var(--accent));
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(52, 152, 219, 0.5);
-    }
-    .btn-primary:active:not(:disabled) {
+    .submit-btn:active {
       transform: translateY(0);
     }
-    .btn-primary:disabled {
+    .submit-btn:disabled {
       opacity: 0.7;
       cursor: not-allowed;
-      transform: none;
     }
-    .btn-secondary {
-      background: var(--bg-light);
-      color: var(--text);
-    }
-    .btn-secondary:hover {
-      background: var(--border);
-    }
+
     .login-link {
       text-align: center;
-      margin-top: 1.5rem;
+      margin-top: 1.1rem;
       padding-top: 1rem;
-      border-top: 1px solid var(--border);
-    }
-    .login-link p {
-      color: var(--text-muted);
+      border-top: 1px solid #e5e7eb;
       font-size: 0.9rem;
-      margin: 0;
+      color: var(--text-muted);
     }
     .login-link a {
-      color: var(--accent);
+      color: var(--aviation-orange);
+      font-weight: 700;
       text-decoration: none;
-      font-weight: 600;
-      transition: color 0.2s ease;
+      transition: color 0.2s;
     }
     .login-link a:hover {
-      color: var(--accent-hover);
+      color: #ea580c;
       text-decoration: underline;
     }
-    .response {
+
+    .success-msg, .error-msg {
       text-align: center;
-      margin-top: 1.5rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      margin-top: 1rem;
+      font-size: 0.95rem;
       font-weight: 600;
-      padding: 1rem 1.5rem;
-      border-radius: var(--radius);
-      animation: fadeInUp 0.5s ease;
-      border: 1px solid;
       display: none;
     }
-    .response.error {
-      background: #f8d7da;
-      color: #721c24;
-      border-color: #f5c6cb;
-      display: block;
+    .success-msg {
+      background: #dcfce7;
+      color: #166534;
     }
-    .response.success {
-      background: #d4edda;
-      color: #155724;
-      border-color: #c3e6cb;
-      display: block;
+    .error-msg {
+      background: #fee2e2;
+      color: #991b1b;
     }
-    .response.info {
-      background: #d6e9f8;
-      color: #154a7a;
-      border-color: #a8d0f0;
-      display: block;
-    }
-    .field-error {
-      font-size: 0.75rem;
-      color: var(--error);
-      margin-top: 0.35rem;
-      display: none;
-      align-items: center;
-      gap: 0.25rem;
-    }
-    .field-error.visible {
-      display: flex;
-    }
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes registerReveal {
-      from { opacity: 0; transform: translateY(25px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+
     @media (max-width: 768px) {
-      html {
-        overflow-x: hidden;
-        overflow-y: auto;
-      }
       body {
-        overflow-x: hidden;
-        overflow-y: auto;
-        min-height: auto;
-        padding: 10px;
+        padding: 1rem 0.75rem;
       }
-      .register-page {
-        flex-direction: column;
-        max-width: 100%;
-        width: 100%;
-      }
-      .register-image {
-        min-height: 200px;
-        padding: 1.5rem;
-        width: 100%;
-      }
-      .logo-container {
-        gap: 1rem;
-      }
-      .logo-container img {
-        width: 100px;
-        height: 100px;
-      }
-      .logo-container h2 {
-        font-size: 1.5rem;
-      }
-      .register-form-container {
-        width: 100%;
-        padding: 2rem;
-      }
-      .register-header h1 {
-        font-size: 1.5rem;
-      }
-      .form-row {
-        grid-template-columns: 1fr;
-      }
-      .form-group.full-width {
-        grid-column: auto;
-      }
-    }
-    @media (max-width: 480px) {
-      .register-page {
-        max-width: 480px;
-        padding: 1rem;
+      .register-card {
+        padding: 1.25rem 1rem;
         border-radius: 12px;
       }
-      body {
-        padding: 0;
-      }
-      .register-form-container {
-        padding: 1.5rem;
-      }
-      .logo-container {
-        gap: 0.75rem;
-      }
-      .logo-container img {
-        width: 100px;
-        height: 100px;
-      }
-      .logo-container h2 {
-        font-size: 1.5rem;
-      }
-      .logo-container p {
-        font-size: 0.9rem;
-        max-width: 220px;
-      }
-      .badge {
-        padding: 0.4rem 1rem;
-        font-size: 0.78rem;
+      .register-header img {
+        width: 64px;
+        height: 64px;
       }
       .register-header h1 {
-        font-size: 1.6rem;
+        font-size: 1.35rem;
       }
-      .form-group input,
-      .form-group select {
-        padding: 1rem 1.2rem;
+      .register-header p {
+        font-size: 0.88rem;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 0.9rem;
+      }
+      .form-grid .full-width {
+        grid-column: 1;
+      }
+      .field-group input,
+      .field-group select {
         font-size: 16px;
-      }
-      .btn {
-        padding: 0.95rem;
-        font-size: 0.98rem;
-      }
-    }
-    @media (max-width: 360px) {
-      .register-page {
-        max-width: 340px;
-        border-radius: 10px;
-      }
-      .register-form-container {
-        padding: 1.25rem;
-      }
-      .form-group input,
-      .form-group select {
-        padding: 1rem 1.2rem;
-      }
-      .btn {
-        padding: 0.9rem;
-        font-size: 0.95rem;
+        min-height: 44px;
+        padding: 0.7rem 0.85rem;
       }
     }
   </style>
 </head>
 <body>
-  <div class="register-page">
-    <div class="register-image">
-      <div class="logo-container">
-        <img src="images/bncc-logo.jpg" alt="BNCC Logo" id="logoImg">
-        <h2>BMARPC BNCC Air Wing</h2>
-        <p>Soaring Higher, Reaching New Heights – Train, Lead, Soar!</p>
-        <span class="badge">Cadet Registration</span>
-      </div>
+  <div class="register-card">
+    <div class="register-header">
+      <img src="images/bncc-logo.jpg" alt="BNCC Crest">
+      <h1>Cadet Registration Request</h1>
+      <p>Submit your details for Admin verification. Your profile will be created after approval.</p>
     </div>
-    <div class="register-form-container">
-      <div class="register-header">
-        <h1><i class="fas fa-user-plus"></i> Create Account</h1>
-        <p>Register as a cadet to access your portal</p>
+
+    <form id="registerForm" novalidate>
+      <!-- Section A: Cadet Details -->
+      <div class="form-section">
+        <div class="section-title">Cadet Details</div>
+        <div class="form-grid">
+          <div class="field-group full-width">
+            <label for="full_name_en">Full Name (English) <span class="req">*</span></label>
+            <input type="text" id="full_name_en" name="full_name_en" placeholder="e.g. Md. Rakib Hasan" required>
+            <span class="field-error"></span>
+          </div>
+          <div class="field-group full-width">
+            <label for="full_name_bn">Full Name (Bangla) <span class="req">*</span></label>
+            <input type="text" id="full_name_bn" name="full_name_bn" placeholder="e.g. মোঃ রাকিব হাসান" required>
+            <span class="field-error"></span>
+          </div>
+          <div class="field-group">
+            <label for="cadet_no">Cadet No. <span class="req">*</span></label>
+            <input type="text" id="cadet_no" name="cadet_no" placeholder="e.g. 25561220" required>
+            <span class="field-error"></span>
+          </div>
+          <div class="field-group">
+            <label for="batch">Batch <span class="req">*</span></label>
+            <input type="text" id="batch" name="batch" placeholder="e.g. 3279" required>
+            <span class="field-error"></span>
+          </div>
+          <div class="field-group">
+            <label for="roll_sec">Roll / Section <span class="req">*</span></label>
+            <input type="text" id="roll_sec" name="roll_sec" placeholder="e.g. 3279 H" required>
+            <span class="field-error"></span>
+          </div>
+          <div class="field-group">
+            <label for="rank">Rank <span class="req">*</span></label>
+            <input type="text" id="rank" name="rank" value="Cadet" required>
+            <span class="field-error"></span>
+          </div>
+          <div class="field-group">
+            <label for="nationality">Nationality <span class="req">*</span></label>
+            <input type="text" id="nationality" name="nationality" value="Bangladesh" required>
+            <span class="field-error"></span>
+          </div>
+          <div class="field-group">
+            <label for="shift">Shift <span class="req">*</span></label>
+            <select id="shift" name="shift" required>
+              <option value="" disabled selected>Select Shift</option>
+              <option value="EV">EV — English Version</option>
+              <option value="BV">BV — Bangla Version</option>
+            </select>
+            <span class="field-error"></span>
+          </div>
+          <div class="field-group">
+            <label for="sex">Sex <span class="req">*</span></label>
+            <select id="sex" name="sex" required>
+              <option value="" disabled selected>Select Sex</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+            <span class="field-error"></span>
+          </div>
+        </div>
       </div>
-      <form id="registerForm" novalidate>
-        <!-- Personal Information -->
-        <div class="form-section">
-          <h3 class="form-section-title"><i class="fas fa-user"></i> Personal Information</h3>
-          <div class="form-row">
-            <div class="form-group">
-              <label for="fullNameEn"><i class="fas fa-user-check"></i> Full Name (English) *</label>
-              <input type="text" id="fullNameEn" name="full_name_en" placeholder="Enter your full name in English" required autocomplete="name">
-              <div class="field-error" id="fullNameEnError"><i class="fas fa-exclamation-circle"></i> Full name in English is required</div>
-            </div>
-            <div class="form-group">
-              <label for="fullNameBn"><i class="fas fa-language"></i> Full Name (Bangla) *</label>
-              <input type="text" id="fullNameBn" name="full_name_bn" placeholder="আপনার পূর্ণ নাম বাংলায়" required autocomplete="name">
-              <div class="field-error" id="fullNameBnError"><i class="fas fa-exclamation-circle"></i> Full name in Bangla is required</div>
-            </div>
+
+      <!-- Section B: Family Information -->
+      <div class="form-section">
+        <div class="section-title">Family Information</div>
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="father_name">Father's Name <span class="req">*</span></label>
+            <input type="text" id="father_name" name="father_name" placeholder="e.g. Md. Karim" required>
+            <span class="field-error"></span>
           </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label for="cadetNo"><i class="fas fa-id-badge"></i> Cadet No. *</label>
-              <input type="text" id="cadetNo" name="cadet_no" placeholder="Enter your cadet number" required autocomplete="off">
-              <div class="field-error" id="cadetNoError"><i class="fas fa-exclamation-circle"></i> Cadet number is required</div>
-            </div>
-            <div class="form-group">
-              <label for="rollSec"><i class="fas fa-layer-group"></i> Roll / Section *</label>
-              <input type="text" id="rollSec" name="roll_sec" placeholder="e.g., 3279 H" required autocomplete="off">
-              <div class="field-error" id="rollSecError"><i class="fas fa-exclamation-circle"></i> Roll/Section is required</div>
-            </div>
+          <div class="field-group">
+            <label for="mother_name">Mother's Name <span class="req">*</span></label>
+            <input type="text" id="mother_name" name="mother_name" placeholder="e.g. Mst. Rahima" required>
+            <span class="field-error"></span>
           </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label for="batch"><i class="fas fa-calendar-alt"></i> Batch *</label>
-              <input type="text" id="batch" name="batch" placeholder="e.g., 2027" required autocomplete="off">
-              <div class="field-error" id="batchError"><i class="fas fa-exclamation-circle"></i> Batch is required</div>
-            </div>
-            <div class="form-group">
-              <label for="rank"><i class="fas fa-medal"></i> Rank *</label>
-              <select id="rank" name="rank" required>
-                <option value="">Select your rank</option>
-                <option value="Cadet">Cadet</option>
-                <option value="Cadet Lance Corporal">Cadet Lance Corporal</option>
-                <option value="Cadet Corporal">Cadet Corporal</option>
-                <option value="Cadet Sergeant">Cadet Sergeant</option>
-                <option value="Cadet Flight Sergeant">Cadet Flight Sergeant</option>
-                <option value="Cadet Warrant Officer">Cadet Warrant Officer</option>
-                <option value="Cadet Under Officer">Cadet Under Officer</option>
-                <option value="CUO">CUO</option>
-                <option value="SGT">SGT</option>
-                <option value="CPL">CPL</option>
-                <option value="L/CPL">L/CPL</option>
-              </select>
-              <div class="field-error" id="rankError"><i class="fas fa-exclamation-circle"></i> Rank is required</div>
-            </div>
+          <div class="field-group">
+            <label for="father_mobile">Father's Mobile No. <span class="req">*</span></label>
+            <input type="tel" id="father_mobile" name="father_mobile" placeholder="e.g. 017XXXXXXXX" required>
+            <span class="field-error"></span>
           </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label for="shift"><i class="fas fa-exchange-alt"></i> Shift *</label>
-              <select id="shift" name="shift" required>
-                <option value="">Select your shift</option>
-                <option value="EV">Evening (EV)</option>
-                <option value="BV">Morning (BV)</option>
-              </select>
-              <div class="field-error" id="shiftError"><i class="fas fa-exclamation-circle"></i> Shift is required</div>
-            </div>
-            <div class="form-group">
-              <label for="nationality"><i class="fas fa-flag"></i> Nationality *</label>
-              <input type="text" id="nationality" name="nationality" placeholder="e.g., Bangladesh" required autocomplete="off" value="Bangladesh">
-              <div class="field-error" id="nationalityError"><i class="fas fa-exclamation-circle"></i> Nationality is required</div>
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label for="sex"><i class="fas fa-venus-mars"></i> Sex *</label>
-              <select id="sex" name="sex" required>
-                <option value="">Select sex</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-              </select>
-              <div class="field-error" id="sexError"><i class="fas fa-exclamation-circle"></i> Sex is required</div>
-            </div>
-            <div class="form-group">
-              <!-- spacer for alignment -->
-            </div>
+          <div class="field-group">
+            <label for="mother_mobile">Mother's Mobile No. <span class="req">*</span></label>
+            <input type="tel" id="mother_mobile" name="mother_mobile" placeholder="e.g. 018XXXXXXXX" required>
+            <span class="field-error"></span>
           </div>
         </div>
+      </div>
 
-        <!-- Family Information -->
-        <div class="form-section">
-          <h3 class="form-section-title"><i class="fas fa-users"></i> Family Information</h3>
-          <div class="form-row">
-            <div class="form-group">
-              <label for="fatherName"><i class="fas fa-male"></i> Father's Name *</label>
-              <input type="text" id="fatherName" name="father_name" placeholder="Enter father's name" required autocomplete="off">
-              <div class="field-error" id="fatherNameError"><i class="fas fa-exclamation-circle"></i> Father's name is required</div>
-            </div>
-            <div class="form-group">
-              <label for="motherName"><i class="fas fa-female"></i> Mother's Name *</label>
-              <input type="text" id="motherName" name="mother_name" placeholder="Enter mother's name" required autocomplete="off">
-              <div class="field-error" id="motherNameError"><i class="fas fa-exclamation-circle"></i> Mother's name is required</div>
-            </div>
+      <!-- Section C: Contact Information -->
+      <div class="form-section">
+        <div class="section-title">Contact Information</div>
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="mobile_whatsapp">Personal Mobile / WhatsApp No. <span class="req">*</span></label>
+            <input type="tel" id="mobile_whatsapp" name="mobile_whatsapp" placeholder="e.g. 019XXXXXXXX" required>
+            <span class="field-error"></span>
           </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label for="fatherMobile"><i class="fas fa-phone"></i> Father's Mobile *</label>
-              <input type="tel" id="fatherMobile" name="father_mobile" placeholder="Enter father's mobile number" required autocomplete="tel">
-              <div class="field-error" id="fatherMobileError"><i class="fas fa-exclamation-circle"></i> Father's mobile is required</div>
-            </div>
-            <div class="form-group">
-              <label for="motherMobile"><i class="fas fa-phone"></i> Mother's Mobile *</label>
-              <input type="tel" id="motherMobile" name="mother_mobile" placeholder="Enter mother's mobile number" required autocomplete="tel">
-              <div class="field-error" id="motherMobileError"><i class="fas fa-exclamation-circle"></i> Mother's mobile is required</div>
-            </div>
+          <div class="field-group">
+            <label for="personal_email">Personal Contact Email <span class="req">*</span></label>
+            <input type="email" id="personal_email" name="personal_email" placeholder="e.g. yourname@gmail.com" required>
+            <span class="field-error"></span>
           </div>
         </div>
+      </div>
 
-        <!-- Contact Information -->
-        <div class="form-section">
-          <h3 class="form-section-title"><i class="fas fa-address-card"></i> Contact Information</h3>
-          <div class="form-row">
-            <div class="form-group">
-              <label for="mobileWhatsapp"><i class="fas fa-phone"></i> Mobile / WhatsApp *</label>
-              <input type="tel" id="mobileWhatsapp" name="mobile_whatsapp" placeholder="Enter your mobile/WhatsApp number" required autocomplete="tel">
-              <div class="field-error" id="mobileWhatsappError"><i class="fas fa-exclamation-circle"></i> Mobile number is required</div>
-            </div>
-            <div class="form-group">
-              <label for="personalEmail"><i class="fas fa-envelope"></i> Personal Email</label>
-              <input type="email" id="personalEmail" name="personal_email" placeholder="Enter your email address" autocomplete="email">
-              <div class="field-error" id="personalEmailError"><i class="fas fa-exclamation-circle"></i> Valid email is required</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Account Credentials -->
-        <div class="form-section">
-          <h3 class="form-section-title"><i class="fas fa-lock"></i> Account Credentials</h3>
-          <div class="form-group">
-            <label for="password"><i class="fas fa-key"></i> Password *</label>
+      <!-- Section D: Account Credentials -->
+      <div class="form-section">
+        <div class="section-title">Account Credentials</div>
+        <div class="form-grid">
+          <div class="field-group full-width">
+            <label for="password">Password <span class="req">*</span></label>
             <div class="password-wrapper">
-              <input type="password" id="password" name="password" placeholder="Create a strong password" required autocomplete="new-password">
-              <button type="button" class="toggle-password" id="togglePassword" aria-label="Toggle password visibility">
-                <i class="fas fa-eye"></i>
-              </button>
+              <input type="password" id="password" name="password" placeholder="Create a strong password" required minlength="8">
+              <button type="button" class="password-toggle" data-target="password" aria-label="Toggle password visibility"><i class="fas fa-eye"></i></button>
             </div>
-            <div class="password-strength">
-              <div class="password-strength-bar" id="passwordStrength"></div>
-            </div>
-            <div class="password-hint">At least 8 characters with uppercase, lowercase, number & special character</div>
-            <div class="field-error" id="passwordError"><i class="fas fa-exclamation-circle"></i> Password is required</div>
+            <span class="password-hint">At least 8 characters with uppercase, lowercase, number &amp; special character.</span>
+            <span class="field-error"></span>
           </div>
-          <div class="form-group">
-            <label for="confirmPassword"><i class="fas fa-key"></i> Confirm Password *</label>
+          <div class="field-group full-width">
+            <label for="confirm_password">Confirm Password <span class="req">*</span></label>
             <div class="password-wrapper">
-              <input type="password" id="confirmPassword" name="confirm_password" placeholder="Confirm your password" required autocomplete="new-password">
-              <button type="button" class="toggle-password" id="toggleConfirmPassword" aria-label="Toggle confirm password visibility">
-                <i class="fas fa-eye"></i>
-              </button>
+              <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm your password" required>
+              <button type="button" class="password-toggle" data-target="confirm_password" aria-label="Toggle password visibility"><i class="fas fa-eye"></i></button>
             </div>
-            <div class="field-error" id="confirmPasswordError"><i class="fas fa-exclamation-circle"></i> Passwords do not match</div>
+            <span class="field-error"></span>
           </div>
         </div>
+      </div>
 
-        <button type="submit" class="btn btn-primary" id="submitBtn">
-          <i class="fas fa-paper-plane"></i> Submit Registration Request
-        </button>
-        <div class="login-link">
-          <p>Already have an account? <a href="login.html">Login</a></p>
-        </div>
-        <p id="response" class="response"></p>
-      </form>
-    </div>
+      <button type="submit" class="submit-btn" id="submitBtn">Submit Registration Request</button>
+      <div class="success-msg" id="successMsg"></div>
+      <div class="error-msg" id="errorMsg"></div>
+
+      <div class="login-link">
+        Already have an account? <a href="login.html">Login</a>
+      </div>
+    </form>
   </div>
+
   <script src="config.js"></script>
   <script>
-    const registerForm = document.getElementById('registerForm');
-    const response = document.getElementById('response');
-    const logoImg = document.getElementById('logoImg');
+    const API_URL = window.ENV?.API_URL || 'https://bncc-s1ml.onrender.com';
+    const form = document.getElementById('registerForm');
     const submitBtn = document.getElementById('submitBtn');
-    const API_URL = window.ENV?.API_URL || 'https://bncc-backend.onrender.com';
+    const successMsg = document.getElementById('successMsg');
+    const errorMsg = document.getElementById('errorMsg');
 
-    // Password visibility toggle
-    function setupPasswordToggle(toggleId, inputId) {
-      const toggle = document.getElementById(toggleId);
-      const input = document.getElementById(inputId);
-      toggle.addEventListener('click', () => {
-        const type = input.type === 'password' ? 'text' : 'password';
-        input.type = type;
-        toggle.querySelector('i').classList.toggle('fa-eye');
-        toggle.querySelector('i').classList.toggle('fa-eye-slash');
-      });
-    }
-    setupPasswordToggle('togglePassword', 'password');
-    setupPasswordToggle('toggleConfirmPassword', 'confirmPassword');
-
-    // Password strength meter
-    const passwordInput = document.getElementById('password');
-    const strengthBar = document.getElementById('passwordStrength');
-    passwordInput.addEventListener('input', () => {
-      const val = passwordInput.value;
-      let strength = 0;
-      if (val.length >= 8) strength++;
-      if (/[A-Z]/.test(val)) strength++;
-      if (/[a-z]/.test(val)) strength++;
-      if (/[0-9]/.test(val)) strength++;
-      if (/[^A-Za-z0-9]/.test(val)) strength++;
-
-      strengthBar.className = 'password-strength-bar';
-      if (strength <= 1) strengthBar.classList.add('weak');
-      else if (strength === 2) strengthBar.classList.add('fair');
-      else if (strength === 3) strengthBar.classList.add('good');
-      else if (strength >= 4) strengthBar.classList.add('strong');
-    });
-
-    // Form validation helpers
-    function showError(fieldId, errorId) {
-      document.getElementById(fieldId).classList.add('error');
-      document.getElementById(fieldId).classList.remove('success');
-      document.getElementById(errorId).classList.add('visible');
-    }
-    function showSuccess(fieldId, errorId) {
-      document.getElementById(fieldId).classList.remove('error');
-      document.getElementById(fieldId).classList.add('success');
-      document.getElementById(errorId).classList.remove('visible');
-    }
-    function clearField(fieldId, errorId) {
-      document.getElementById(fieldId).classList.remove('error', 'success');
-      document.getElementById(errorId).classList.remove('visible');
-    }
-
-    // Real-time validation
-    const requiredFields = [
-      { id: 'fullNameEn', errorId: 'fullNameEnError', validate: v => v.trim().length > 0 },
-      { id: 'fullNameBn', errorId: 'fullNameBnError', validate: v => v.trim().length > 0 },
-      { id: 'cadetNo', errorId: 'cadetNoError', validate: v => v.trim().length > 0 },
-      { id: 'rollSec', errorId: 'rollSecError', validate: v => v.trim().length > 0 },
-      { id: 'batch', errorId: 'batchError', validate: v => v.trim().length > 0 },
-      { id: 'rank', errorId: 'rankError', validate: v => v !== '' },
-      { id: 'shift', errorId: 'shiftError', validate: v => v !== '' },
-      { id: 'nationality', errorId: 'nationalityError', validate: v => v.trim().length > 0 },
-      { id: 'sex', errorId: 'sexError', validate: v => v !== '' },
-      { id: 'fatherName', errorId: 'fatherNameError', validate: v => v.trim().length > 0 },
-      { id: 'motherName', errorId: 'motherNameError', validate: v => v.trim().length > 0 },
-      { id: 'fatherMobile', errorId: 'fatherMobileError', validate: v => v.trim().length > 0 },
-      { id: 'motherMobile', errorId: 'motherMobileError', validate: v => v.trim().length > 0 },
-      { id: 'mobileWhatsapp', errorId: 'mobileWhatsappError', validate: v => v.trim().length > 0 },
-      { id: 'password', errorId: 'passwordError', validate: v => v.length >= 8 },
-    ];
-
-    // Optional email validation
-    const emailField = document.getElementById('personalEmail');
-    emailField.addEventListener('blur', () => {
-      const val = emailField.value.trim();
-      if (val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
-        showError('personalEmail', 'personalEmailError');
-      } else {
-        showSuccess('personalEmail', 'personalEmailError');
-      }
-    });
-    emailField.addEventListener('input', () => {
-      const val = emailField.value.trim();
-      if (val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
-        showError('personalEmail', 'personalEmailError');
-      } else {
-        clearField('personalEmail', 'personalEmailError');
-      }
-    });
-
-    requiredFields.forEach(field => {
-      const el = document.getElementById(field.id);
-      el.addEventListener('blur', () => {
-        if (field.validate(el.value)) showSuccess(field.id, field.errorId);
-        else showError(field.id, field.errorId);
-      });
-      el.addEventListener('input', () => {
-        if (field.validate(el.value)) showSuccess(field.id, field.errorId);
-        else clearField(field.id, field.errorId);
-      });
-    });
-
-    // Confirm password validation
-    const confirmPasswordInput = document.getElementById('confirmPassword');
-    confirmPasswordInput.addEventListener('input', () => {
-      if (confirmPasswordInput.value === passwordInput.value && confirmPasswordInput.value.length > 0) {
-        showSuccess('confirmPassword', 'confirmPasswordError');
-      } else {
-        clearField('confirmPassword', 'confirmPasswordError');
-      }
-    });
-    confirmPasswordInput.addEventListener('blur', () => {
-      if (confirmPasswordInput.value !== passwordInput.value) {
-        showError('confirmPassword', 'confirmPasswordError');
-      }
-    });
-
-    // Form submission
-    registerForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      // Validate all required fields
-      let hasError = false;
-      requiredFields.forEach(field => {
-        const el = document.getElementById(field.id);
-        if (!field.validate(el.value)) {
-          showError(field.id, field.errorId);
-          hasError = true;
+    // Password show/hide
+    document.querySelectorAll('.password-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.target);
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+          input.type = 'text';
+          icon.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+          input.type = 'password';
+          icon.classList.replace('fa-eye-slash', 'fa-eye');
         }
       });
-      // Check confirm password
-      if (confirmPasswordInput.value !== passwordInput.value) {
-        showError('confirmPassword', 'confirmPasswordError');
-        hasError = true;
-      }
-      if (hasError) return;
+    });
 
-      // Prepare data with snake_case keys matching backend
-      const formData = {
-        full_name_en: document.getElementById('fullNameEn').value.trim(),
-        full_name_bn: document.getElementById('fullNameBn').value.trim(),
-        cadet_no: document.getElementById('cadetNo').value.trim(),
-        roll_sec: document.getElementById('rollSec').value.trim(),
+    function showError(input, msg) {
+      const group = input.closest('.field-group');
+      group.classList.add('has-error');
+      group.querySelector('.field-error').textContent = msg;
+    }
+    function clearError(input) {
+      const group = input.closest('.field-group');
+      group.classList.remove('has-error');
+      group.querySelector('.field-error').textContent = '';
+    }
+
+    function validatePassword(pw) {
+      const issues = [];
+      if (pw.length < 8) issues.push('at least 8 characters');
+      if (!/[A-Z]/.test(pw)) issues.push('one uppercase letter');
+      if (!/[a-z]/.test(pw)) issues.push('one lowercase letter');
+      if (!/[0-9]/.test(pw)) issues.push('one number');
+      if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?~`]/.test(pw)) issues.push('one special character');
+      return issues;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      successMsg.style.display = 'none';
+      errorMsg.style.display = 'none';
+
+      let valid = true;
+      const fields = form.querySelectorAll('input[required], select[required]');
+
+      fields.forEach(field => {
+        clearError(field);
+        if (!field.value.trim()) {
+          showError(field, 'This field is required.');
+          valid = false;
+          return;
+        }
+        if (field.name === 'password') {
+          const issues = validatePassword(field.value);
+          if (issues.length > 0) {
+            showError(field, 'Password must have ' + issues.join(', ') + '.');
+            valid = false;
+          }
+        }
+        if (field.name === 'confirm_password') {
+          const pw = document.getElementById('password').value;
+          if (field.value !== pw) {
+            showError(field, 'Passwords do not match.');
+            valid = false;
+          }
+        }
+        if (field.name === 'personal_email' && field.type === 'email') {
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value)) {
+            showError(field, 'Enter a valid email address.');
+            valid = false;
+          }
+        }
+      });
+
+      if (!valid) {
+        const firstError = form.querySelector('.field-group.has-error');
+        if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const payload = {
+        full_name_en: document.getElementById('full_name_en').value.trim(),
+        full_name_bn: document.getElementById('full_name_bn').value.trim(),
+        cadet_no: document.getElementById('cadet_no').value.trim(),
         batch: document.getElementById('batch').value.trim(),
-        rank: document.getElementById('rank').value,
-        shift: document.getElementById('shift').value,
+        roll_sec: document.getElementById('roll_sec').value.trim(),
+        rank: document.getElementById('rank').value.trim(),
         nationality: document.getElementById('nationality').value.trim(),
+        shift: document.getElementById('shift').value,
         sex: document.getElementById('sex').value,
-        father_name: document.getElementById('fatherName').value.trim(),
-        mother_name: document.getElementById('motherName').value.trim(),
-        father_mobile: document.getElementById('fatherMobile').value.trim(),
-        mother_mobile: document.getElementById('motherMobile').value.trim(),
-        mobile_whatsapp: document.getElementById('mobileWhatsapp').value.trim(),
-        personal_email: document.getElementById('personalEmail').value.trim() || null,
+        father_name: document.getElementById('father_name').value.trim(),
+        mother_name: document.getElementById('mother_name').value.trim(),
+        father_mobile: document.getElementById('father_mobile').value.trim(),
+        mother_mobile: document.getElementById('mother_mobile').value.trim(),
+        mobile_whatsapp: document.getElementById('mobile_whatsapp').value.trim(),
+        personal_email: document.getElementById('personal_email').value.trim(),
         password: document.getElementById('password').value
       };
 
-      // Disable submit button
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+      submitBtn.textContent = 'Submitting...';
 
       try {
         const res = await fetch(API_URL + '/api/cadet-registration-requests', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(formData)
+          body: JSON.stringify(payload)
         });
         const data = await res.json();
-
         if (res.ok) {
-          response.innerHTML = '<i class="fas fa-check-circle"></i> ' + (data.message || 'Registration request submitted successfully! Admin will review and approve.');
-          response.className = 'response success';
-          registerForm.reset();
-          // Clear validation classes
-          document.querySelectorAll('.form-group input, .form-group select').forEach(el => {
-            el.classList.remove('error', 'success');
-          });
-          document.querySelectorAll('.field-error').forEach(el => el.classList.remove('visible'));
+          successMsg.textContent = 'Registration request submitted! An admin will review and approve your account shortly.';
+          successMsg.style.display = 'block';
+          form.reset();
+          document.getElementById('rank').value = 'Cadet';
+          document.getElementById('nationality').value = 'Bangladesh';
         } else {
-          response.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + (data.error || 'Registration failed');
-          response.className = 'response error';
+          errorMsg.textContent = data.error || 'Submission failed. Please try again.';
+          errorMsg.style.display = 'block';
         }
       } catch (err) {
-        response.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Server unavailable. Please try again later.';
-        response.className = 'response error';
+        errorMsg.textContent = 'Server unavailable. Please try again later.';
+        errorMsg.style.display = 'block';
       }
 
       submitBtn.disabled = false;
-      submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Registration Request';
+      submitBtn.textContent = 'Submit Registration Request';
     });
 
-    // Logo animation
-    logoImg.addEventListener('mouseenter', function() {
-      this.style.transform = 'scale(1.08) rotate(3deg)';
-    });
-    logoImg.addEventListener('mouseleave', function() {
-      this.style.transform = 'scale(1)';
+    // Clear error on input
+    form.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('input', () => clearError(el));
     });
   </script>
 </body>
