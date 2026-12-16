@@ -245,9 +245,9 @@ async function seedDefaultUsers() {
   const defaultHash = await bcrypt.hash(DEFAULT_PASSWORD, BCRYPT_SALT_ROUNDS);
 
   const seedUsers = [
-    { name: 'John Doe', cadet_no: '001', password_hash: defaultHash, roll_sec: '12A', batch: '02', rank: 'CUO', shift: 'EV', nationality: 'Bangladeshi', sex: 'Male', is_admin: false, present_address: '', permanent_address: '', fathers_name: '', mothers_name: '', mobile_whatsapp: '' },
-    { name: 'Jane Smith', cadet_no: '002', password_hash: defaultHash, roll_sec: '11B', batch: '01', rank: 'SGT', shift: 'BV', nationality: 'Bangladeshi', sex: 'Female', is_admin: false, present_address: '', permanent_address: '', fathers_name: '', mothers_name: '', mobile_whatsapp: '' },
-    { name: 'Amor Ibne Hossain', cadet_no: '25561220', password_hash: defaultHash, roll_sec: '3279 H', batch: '2027', rank: 'Cadet Lance Corporal', shift: 'BV', nationality: 'Bangladeshi', sex: 'Male', is_admin: true, present_address: '', permanent_address: '', fathers_name: '', mothers_name: '', mobile_whatsapp: '' },
+    { name: 'John Doe', full_name_bn: 'জন ডো', cadet_no: '001', password_hash: defaultHash, roll_sec: '12A', batch: '02', rank: 'CUO', shift: 'EV', nationality: 'Bangladeshi', sex: 'Male', is_admin: false, present_address: 'Dhaka', permanent_address: 'Dhaka', fathers_name: 'Father Doe', mothers_name: 'Mother Doe', father_mobile: '01712345678', mother_mobile: '01812345678', mobile_whatsapp: '01912345678', personal_email: 'john@example.com' },
+    { name: 'Jane Smith', full_name_bn: 'জেন স্মিথ', cadet_no: '002', password_hash: defaultHash, roll_sec: '11B', batch: '01', rank: 'SGT', shift: 'BV', nationality: 'Bangladeshi', sex: 'Female', is_admin: false, present_address: 'Chittagong', permanent_address: 'Chittagong', fathers_name: 'Father Smith', mothers_name: 'Mother Smith', father_mobile: '01712345679', mother_mobile: '01812345679', mobile_whatsapp: '01912345679', personal_email: 'jane@example.com' },
+    { name: 'Amor Ibne Hossain', full_name_bn: 'আমর ইবনে হোসেন', cadet_no: '25561220', password_hash: defaultHash, roll_sec: '3279 H', batch: '2027', rank: 'Cadet Lance Corporal', shift: 'BV', nationality: 'Bangladeshi', sex: 'Male', is_admin: true, present_address: 'Dhaka', permanent_address: 'Comilla', fathers_name: 'Father Hossain', mothers_name: 'Mother Hossain', father_mobile: '01712345670', mother_mobile: '01812345670', mobile_whatsapp: '01912345670', personal_email: 'amor@example.com' },
   ];
 
   const { error } = await supabase.from('cadets').insert(seedUsers);
@@ -1013,25 +1013,29 @@ app.post('/api/enlistment-inquiries/:id/send-selection-email', verifyAdmin, asyn
 // Public: Submit a cadet registration request
 app.post('/api/cadet-registration-requests', async (req, res) => {
   const {
-    name,
+    full_name_en,
+    full_name_bn,
     cadet_no,
-    password,
     roll_sec,
     batch,
     rank,
     shift,
     nationality,
     sex,
-    photo_url,
+    father_name,
+    mother_name,
+    father_mobile,
+    mother_mobile,
     present_address,
     permanent_address,
-    fathers_name,
-    mothers_name,
-    mobile_whatsapp
+    mobile_whatsapp,
+    personal_email,
+    password
   } = req.body;
 
-  if (!name || !cadet_no || !password) {
-    return res.status(400).json({ error: 'Name, Cadet No, and Password are required' });
+  // Validate required fields
+  if (!full_name_en || !cadet_no || !password || !roll_sec || !batch || !rank || !shift || !nationality || !sex || !father_name || !mother_name || !father_mobile || !mother_mobile || !present_address || !permanent_address || !mobile_whatsapp || !personal_email) {
+    return res.status(400).json({ error: 'All required fields must be provided' });
   }
 
   // Check if cadet_no already exists in cadets table
@@ -1063,21 +1067,24 @@ app.post('/api/cadet-registration-requests', async (req, res) => {
   const { data, error } = await supabase
     .from('cadet_registration_requests')
     .insert({
-      name,
+      full_name_en,
+      full_name_bn: full_name_bn || null,
       cadet_no,
+      roll_sec,
+      batch,
+      rank,
+      shift,
+      nationality,
+      sex,
+      father_name,
+      mother_name,
+      father_mobile,
+      mother_mobile,
+      present_address,
+      permanent_address,
+      mobile_whatsapp,
+      personal_email,
       password_hash: passwordHash,
-      roll_sec: roll_sec || '',
-      batch: batch || '',
-      rank: rank || 'Cadet',
-      shift: shift || 'EV',
-      nationality: nationality || 'Bangladeshi',
-      sex: sex || 'Male',
-      photo_url: photo_url || '',
-      present_address: present_address || '',
-      permanent_address: permanent_address || '',
-      fathers_name: fathers_name || '',
-      mothers_name: mothers_name || '',
-      mobile_whatsapp: mobile_whatsapp || '',
       status: 'pending'
     })
     .select()
@@ -1130,10 +1137,12 @@ app.post('/api/admin/cadet-registration-requests/:id/approve', verifyAdmin, asyn
   }
 
   // Create cadet in cadets table with exact column mapping
+  // Note: cadets table uses `name`, `fathers_name`, `mothers_name`
+  // cadet_registration_requests uses `full_name_en`, `father_name`, `mother_name`
   const { data: cadet, error: insertError } = await supabase
     .from('cadets')
     .insert({
-      name: request.name,
+      name: request.full_name_en,
       cadet_no: request.cadet_no,
       password_hash: request.password_hash,
       roll_sec: request.roll_sec,
@@ -1142,11 +1151,11 @@ app.post('/api/admin/cadet-registration-requests/:id/approve', verifyAdmin, asyn
       shift: request.shift,
       nationality: request.nationality,
       sex: request.sex,
-      photo_url: request.photo_url,
+      photo_url: request.photo_url || '',
       present_address: request.present_address,
       permanent_address: request.permanent_address,
-      fathers_name: request.fathers_name,
-      mothers_name: request.mothers_name,
+      fathers_name: request.father_name,
+      mothers_name: request.mother_name,
       mobile_whatsapp: request.mobile_whatsapp,
       is_admin: false
     })

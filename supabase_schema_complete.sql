@@ -7,16 +7,25 @@
 -- ──────────────────────────────────────────────
 create table if not exists public.cadets (
   id            bigint generated always as identity primary key,
-  name          text not null,
+  name          text not null,               -- full_name_en
+  full_name_bn  text,                        -- full_name_bn (Bangla name)
   cadet_no      text not null unique,
   password_hash text not null,
-  roll_sec      text default '',
-  batch         text default '',
-  rank          text default 'Cadet',
-  shift         text default 'EV',
-  nationality   text default 'Bangladeshi',
-  sex           text default 'Male',
+  roll_sec      text not null,
+  batch         text not null,
+  rank          text not null,
+  shift         text not null check (shift in ('EV', 'BV')),
+  nationality   text not null default 'Bangladeshi',
+  sex           text not null check (sex in ('Male', 'Female')),
   photo_url     text default '',
+  present_address  text not null,
+  permanent_address text not null,
+  fathers_name     text not null,
+  mothers_name     text not null,
+  father_mobile    text not null,
+  mother_mobile    text not null,
+  mobile_whatsapp  text not null,
+  personal_email   text not null,
   attendance    jsonb default '[]',
   is_admin      boolean default false,
   created_at    timestamptz default now(),
@@ -129,9 +138,9 @@ create index if not exists idx_attendance_cadet_flight_day on public.attendance(
 -- Default password for all seed users is 'password'
 -- The backend will hash this on first deploy via seedDefaultUsers()
 -- If running manually, use:
--- INSERT INTO public.cadets (name, cadet_no, password_hash, roll_sec, batch, rank, shift, nationality, sex, is_admin)
+-- INSERT INTO public.cadets (name, full_name_bn, cadet_no, password_hash, roll_sec, batch, rank, shift, nationality, sex, present_address, permanent_address, fathers_name, mothers_name, father_mobile, mother_mobile, mobile_whatsapp, personal_email, is_admin)
 -- VALUES
---   ('John Doe', '001', '$2b$10$...', '12A', '02', 'CUO', 'EV', 'Bangladeshi', 'Male', false),
---   ('Jane Smith', '002', '$2b$10$...', '11B', '01', 'SGT', 'BV', 'Bangladeshi', 'Female', false),
---   ('Amor Ibne Hossain', '25561220', '$2b$10$...', '3279 H', '2027', 'Cadet Lance Corporal', 'BV', 'Bangladeshi', 'Male', true)
+--   ('John Doe', 'জন ডো', '001', '$2b$10$...', '12A', '02', 'CUO', 'EV', 'Bangladeshi', 'Male', 'Dhaka', 'Dhaka', 'Father Doe', 'Mother Doe', '01712345678', '01812345678', '01912345678', 'john@example.com', false),
+--   ('Jane Smith', 'জেন স্মিথ', '002', '$2b$10$...', '11B', '01', 'SGT', 'BV', 'Bangladeshi', 'Female', 'Chittagong', 'Chittagong', 'Father Smith', 'Mother Smith', '01712345679', '01812345679', '01912345679', 'jane@example.com', false),
+--   ('Amor Ibne Hossain', 'আমর ইবনে হোসেন', '25561220', '$2b$10$...', '3279 H', '2027', 'Cadet Lance Corporal', 'BV', 'Bangladeshi', 'Male', 'Dhaka', 'Comilla', 'Father Hossain', 'Mother Hossain', '01712345670', '01812345670', '01912345670', 'amor@example.com', true)
 -- ON CONFLICT (cadet_no) DO NOTHING;
