@@ -7,6 +7,7 @@ const path = require('path');
 const fs = require('fs');
 const jwt = require('jsonwebtoken');
 const { createClient } = require('@supabase/supabase-js');
+const nodeCrypto = require('crypto');
 const { v2: cloudinary } = require('cloudinary');
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
 const emailjs = require('@emailjs/nodejs');
@@ -1461,7 +1462,7 @@ async function sendOtpViaGAS({ to, cadetName, cadetNo, otp }) {
 async function hashOtp(otp) {
   const encoder = new TextEncoder();
   const data = encoder.encode(String(otp));
-  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashBuffer = await nodeCrypto.subtle.digest('SHA-256', data);
   const hashArray = Array.from(new Uint8Array(hashBuffer));
   return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
@@ -1570,7 +1571,7 @@ app.post('/api/password-reset/email/send-otp', async (req, res) => {
     }
 
     // Generate 6-digit OTP
-    const otp = crypto.randomInt(100000, 999999);
+    const otp = nodeCrypto.randomInt(100000, 999999);
     const otpHash = await hashOtp(otp);
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
 
@@ -1672,7 +1673,7 @@ app.post('/api/password-reset/email/verify-otp', async (req, res) => {
     }
 
     // Success - mark verified, issue reset_token
-    const resetToken = crypto.randomBytes(32).toString('hex');
+    const resetToken = nodeCrypto.randomBytes(32).toString('hex');
     const resetTokenExpiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
     const { error: updateErr } = await supabase
