@@ -1750,3 +1750,16 @@ img {
     white-space: normal;
   }
 }
+
+/* Netlify badge suppression */
+#nl-badge-frame,
+#nl-badge,
+iframe[title="Powered by Netlify"],
+iframe[src*="netlify"],
+[id*="nl-badge"],
+[class*="nl-badge"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

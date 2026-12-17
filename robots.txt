@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /forgot-password.html
+Disallow: /login.html
+Disallow: /register.html
+Disallow: /reset-password.html
+Disallow: /verify-reset-otp.html
+Disallow: /profile.html
+Disallow: /server/
+Disallow: /api/
+
+Sitemap: https://bmarpc-bncc-air-wing.netlify.app/sitemap.xml
