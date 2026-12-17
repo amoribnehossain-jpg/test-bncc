@@ -14,19 +14,20 @@ const emailjs = require('@emailjs/nodejs');
 
 const app = express();
 
-const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5500';
 const allowedOrigins = [
-  frontendUrl,
+  process.env.FRONTEND_URL,
+  'https://bmarpc-bncc-air-wing.netlify.app',
   'http://localhost:5500',
-  'https://bmarpc-bncc-air.netlify.app',
-  'https://bmairpc.netlify.app',
-];
+  'http://127.0.0.1:5500',
+  'http://localhost:3000'
+].filter(Boolean);
+
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin) || origin.startsWith('http://localhost') || origin.startsWith('http://127.0.0.1')) {
+    if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
-      callback(null, true);
+      callback(new Error('Not allowed by CORS'));
     }
   },
   credentials: true,
