@@ -1657,7 +1657,7 @@ app.post('/api/password-reset/email/verify-otp', async (req, res) => {
 
     // Max 5 attempts
     if (otpRow.attempts >= 5) {
-      return res.status(429).json({ error: 'Too many attempts. Request a new code.' });
+      return res.status(429).json({ error: 'Too many attempts. Please request a new code.' });
     }
 
     // Verify OTP

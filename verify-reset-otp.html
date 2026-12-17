@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Verify Email OTP | BMARPC BNCC Air Wing</title>
+  <title>Email Verification | BMARPC BNCC Air Wing</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
   <style>
@@ -574,7 +574,7 @@
     </div>
     <div class="verify-form-container">
       <div class="verify-header">
-        <h1><i class="fas fa-shield-alt"></i> Verify Email OTP</h1>
+        <h1><i class="fas fa-shield-alt"></i> Verify Your Identity</h1>
         <p>Complete the 3-step verification to reset your password securely</p>
       </div>
 
@@ -585,11 +585,11 @@
         </div>
         <div class="step" data-step="2">
           <div class="step-circle">2</div>
-          <span class="step-label">Send OTP</span>
+          <span class="step-label">Send Code</span>
         </div>
         <div class="step" data-step="3">
           <div class="step-circle">3</div>
-          <span class="step-label">Verify OTP</span>
+          <span class="step-label">Verify Code</span>
         </div>
       </div>
 
@@ -613,16 +613,16 @@
       <div class="form-step" id="step2" data-step="2">
         <div class="form-group" style="text-align: center; padding: 1rem; background: #f8f9fa; border-radius: var(--radius);">
           <label style="display: block; margin-bottom: 0.75rem;"><i class="fas fa-user-check"></i> <strong id="displayName"></strong></label>
-          <p style="color: var(--text-muted); margin: 0; font-size: 0.9rem;">We'll send a 6-digit OTP to</p>
+          <p style="color: var(--text-muted); margin: 0; font-size: 0.9rem;">We'll send a 6-digit verification code to</p>
           <p style="color: var(--primary); font-weight: 600; margin: 0.25rem 0 0; font-family: 'Montserrat', sans-serif;" id="displayEmail"></p>
         </div>
         <div id="step2Message" class="message"></div>
-        <button type="button" class="btn btn-primary" id="sendOtpBtn"><i class="fas fa-paper-plane"></i> Send OTP</button>
+        <button type="button" class="btn btn-primary" id="sendOtpBtn"><i class="fas fa-paper-plane"></i> Send Verification Code</button>
         <div class="resend-timer" id="resendTimer" style="display: none;">
           Resend available in <span class="countdown" id="countdown">60</span>s
         </div>
         <div class="resend-timer" style="margin-top: 0.5rem;">
-          <a href="#" class="resend-link disabled" id="resendLink">Resend OTP</a>
+          <a href="#" class="resend-link disabled" id="resendLink">Resend Verification Code</a>
         </div>
         <button type="button" class="btn btn-secondary" style="margin-top: 1rem;" id="backToStep1"><i class="fas fa-arrow-left"></i> Back</button>
       </div>
@@ -630,23 +630,23 @@
       <!-- Step 3: Verify OTP -->
       <div class="form-step" id="step3" data-step="3">
         <div class="form-group">
-          <label><i class="fas fa-key"></i> Enter 6-Digit OTP</label>
+          <label><i class="fas fa-key"></i> Enter 6-Digit Verification Code</label>
           <div class="otp-inputs" id="otpInputs">
-            <input type="text" class="form-group otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="OTP digit 1">
-            <input type="text" class="form-group otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="OTP digit 2">
-            <input type="text" class="form-group otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="OTP digit 3">
-            <input type="text" class="form-group otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="OTP digit 4">
-            <input type="text" class="form-group otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="OTP digit 5">
-            <input type="text" class="form-group otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="OTP digit 6">
+            <input type="text" class="form-group otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="Verification code digit 1">
+            <input type="text" class="form-group otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="Verification code digit 2">
+            <input type="text" class="form-group otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="Verification code digit 3">
+            <input type="text" class="form-group otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="Verification code digit 4">
+            <input type="text" class="form-group otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="Verification code digit 5">
+            <input type="text" class="form-group otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="Verification code digit 6">
           </div>
         </div>
         <div id="step3Message" class="message"></div>
-        <button type="button" class="btn btn-primary" id="verifyOtpBtn"><i class="fas fa-check"></i> Verify OTP</button>
+        <button type="button" class="btn btn-primary" id="verifyOtpBtn"><i class="fas fa-check"></i> Verify Code</button>
         <div class="resend-timer" id="resendTimer3" style="display: none;">
           Resend available in <span class="countdown" id="countdown3">60</span>s
         </div>
         <div class="resend-timer" style="margin-top: 0.5rem;">
-          <a href="#" class="resend-link disabled" id="resendLink3">Resend OTP</a>
+          <a href="#" class="resend-link disabled" id="resendLink3">Resend Verification Code</a>
         </div>
         <button type="button" class="btn btn-secondary" style="margin-top: 1rem;" id="backToStep2"><i class="fas fa-arrow-left"></i> Back</button>
       </div>
@@ -796,10 +796,10 @@
           showStep(2);
           displayName.textContent = name;
           displayEmail.textContent = email;
-          showMessage(step2Message, 'Ready to send OTP to your email', 'info');
+          showMessage(step2Message, 'Ready to send the verification code to your email.', 'info');
         } else {
           // Generic error to prevent enumeration
-          showMessage(step1Message, data.error || 'If this cadet exists with the given email, an OTP can be sent.');
+          showMessage(step1Message, data.error || 'Cadet No. or registered email does not match our records.');
         }
       } catch (err) {
         showMessage(step1Message, 'Server unavailable. Please try again.');
@@ -824,17 +824,17 @@
         const data = await res.json();
 
         if (res.ok) {
-          showMessage(step2Message, 'OTP sent successfully! Check your email.', 'success');
+          showMessage(step2Message, 'Verification code sent to your registered email.', 'success');
           showStep(3);
           // Focus first OTP input
           setTimeout(() => otpInputs[0].focus(), 100);
         } else {
-          showMessage(step2Message, data.error || 'Failed to send OTP. Please try again.', 'error');
+          showMessage(step2Message, data.error || 'Failed to send the verification code. Please try again.', 'error');
         }
       } catch (err) {
         showMessage(step2Message, 'Server unavailable. Please try again.', 'error');
       } finally {
-        setLoading(sendOtpBtn, false, '<i class="fas fa-paper-plane"></i> Send OTP');
+        setLoading(sendOtpBtn, false, '<i class="fas fa-paper-plane"></i> Send Verification Code');
         startResendCooldown(countdownEl, resendTimer, resendLink, sendOtp);
       }
     }
@@ -913,21 +913,21 @@
           sessionStorage.setItem('reset_cadet_no', cadetNo);
           sessionStorage.setItem('reset_email', email);
 
-          showMessage(step3Message, 'OTP verified! Redirecting to password reset...', 'success');
+          showMessage(step3Message, 'Verification code accepted. Redirecting to password reset...', 'success');
           verifyOtpBtn.disabled = true;
 
           setTimeout(() => {
             window.location.href = 'reset-password.html';
           }, 1500);
         } else {
-          showMessage(step3Message, data.error || 'Invalid OTP. Please try again.', 'error');
+          showMessage(step3Message, data.error || 'Invalid verification code.', 'error');
           otpInputs.forEach(input => input.classList.add('error'));
           clearOtpInputs();
         }
       } catch (err) {
         showMessage(step3Message, 'Server unavailable. Please try again.', 'error');
       } finally {
-        setLoading(verifyOtpBtn, false, '<i class="fas fa-check"></i> Verify OTP');
+        setLoading(verifyOtpBtn, false, '<i class="fas fa-check"></i> Verify Code');
         startResendCooldown(countdownEl3, resendTimer3, resendLink3, async () => {
           // Resend OTP from step 3
           try {
