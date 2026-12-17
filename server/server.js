@@ -1507,6 +1507,7 @@ app.post('/api/password-reset/email/check', async (req, res) => {
 
     return res.json({
       success: true,
+      name: cadet.name,
       message: 'Details verified. Proceed to verification page.',
     });
   } catch (err) {
