@@ -1031,11 +1031,13 @@ app.post('/api/cadet-registration-requests', async (req, res) => {
     mother_mobile,
     mobile_whatsapp,
     personal_email,
+    present_address,
+    permanent_address,
     password
   } = req.body;
 
   // Validate required fields (full_name_bn and personal_email are optional per schema)
-  if (!full_name_en || !cadet_no || !password || !batch || !roll_sec || !rank || !shift || !nationality || !sex || !father_name || !mother_name || !father_mobile || !mother_mobile || !mobile_whatsapp) {
+  if (!full_name_en || !cadet_no || !password || !batch || !roll_sec || !rank || !shift || !nationality || !sex || !father_name || !mother_name || !father_mobile || !mother_mobile || !mobile_whatsapp || !present_address || !permanent_address) {
     return res.status(400).json({ error: 'All required fields must be provided' });
   }
 
@@ -1082,6 +1084,8 @@ app.post('/api/cadet-registration-requests', async (req, res) => {
       father_mobile,
       mother_mobile,
       mobile_whatsapp,
+      present_address: present_address.trim(),
+      permanent_address: permanent_address.trim(),
       personal_email: personal_email || null,
       password: passwordHash,
       status: 'pending'
@@ -1157,6 +1161,8 @@ app.post('/api/admin/cadet-registration-requests/:id/approve', verifyAdmin, asyn
       father_mobile: request.father_mobile,
       mother_mobile: request.mother_mobile,
       mobile_whatsapp: request.mobile_whatsapp,
+      present_address: request.present_address || '',
+      permanent_address: request.permanent_address || '',
       personal_email: request.personal_email || '',
       is_admin: false
     })

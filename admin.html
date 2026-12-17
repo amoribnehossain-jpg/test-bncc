@@ -1562,13 +1562,15 @@
                     <th>Batch</th>
                     <th>Roll/Sec</th>
                     <th>Shift</th>
+                    <th>Present Address</th>
+                    <th>Permanent Address</th>
                     <th>Status</th>
                     <th>Requested At</th>
                     <th class="col-center">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="cadetRegBody">
-                  <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Loading requests...</td></tr>
+                  <tr><td colspan="10" style="text-align: center; color: var(--text-muted);">Loading requests...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -2661,6 +2663,8 @@
               '<td>' + (req.batch || '') + '</td>' +
               '<td>' + (req.roll_sec || '') + '</td>' +
               '<td>' + (req.shift || '') + '</td>' +
+              '<td style="max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="' + (req.present_address || '').replace(/"/g, '&quot;') + '">' + (req.present_address || '') + '</td>' +
+              '<td style="max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="' + (req.permanent_address || '').replace(/"/g, '&quot;') + '">' + (req.permanent_address || '') + '</td>' +
               '<td><span class="status-badge ' + statusClass + '">' + statusLabel + '</span></td>' +
               '<td>' + new Date(req.createdAt).toLocaleString() + '</td>' +
               '<td class="col-center"><div class="table-actions">' +
@@ -2676,11 +2680,11 @@
           }).join('');
           updateBadge('regBadge', normalizedREG.filter(r => r.status === 'pending' || !r.status).length);
         } else {
-          body.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">No requests found</td></tr>';
+          body.innerHTML = '<tr><td colspan="10" style="text-align: center; color: var(--text-muted);">No requests found</td></tr>';
           updateBadge('regBadge', 0);
         }
       } catch(e) {
-        body.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Error loading requests</td></tr>';
+        body.innerHTML = '<tr><td colspan="10" style="text-align: center; color: var(--text-muted);">Error loading requests</td></tr>';
       }
     }
 
@@ -2697,6 +2701,8 @@
         ['Shift', req.shift || '—'],
         ['Nationality', req.nationality || '—'],
         ['Sex', req.sex || '—'],
+        ['Present Address', req.present_address || '—'],
+        ['Permanent Address', req.permanent_address || '—'],
         ['Status', req.status || '—'],
         ['Requested At', new Date(req.createdAt).toLocaleString()]
       ];

@@ -400,7 +400,24 @@
         </div>
       </div>
 
-      <!-- Section D: Account Credentials -->
+      <!-- Section D: Address Information -->
+      <div class="form-section">
+        <div class="section-title"><i class="fas fa-location-dot"></i> Address Information</div>
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="present_address">Present Address <span class="req">*</span></label>
+            <input type="text" id="present_address" name="present_address" placeholder="e.g. House 12, Road 5, Dhaka" required>
+            <span class="field-error"></span>
+          </div>
+          <div class="field-group">
+            <label for="permanent_address">Permanent Address <span class="req">*</span></label>
+            <input type="text" id="permanent_address" name="permanent_address" placeholder="e.g. Village-XX, Upazila-XX, District-XX" required>
+            <span class="field-error"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section E: Account Credentials -->
       <div class="form-section">
         <div class="section-title">Account Credentials</div>
         <div class="form-grid">
@@ -537,6 +554,8 @@
         mother_mobile: document.getElementById('mother_mobile').value.trim(),
         mobile_whatsapp: document.getElementById('mobile_whatsapp').value.trim(),
         personal_email: document.getElementById('personal_email').value.trim(),
+        present_address: document.getElementById('present_address').value.trim(),
+        permanent_address: document.getElementById('permanent_address').value.trim(),
         password: document.getElementById('password').value
       };
 
