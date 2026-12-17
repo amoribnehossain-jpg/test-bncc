@@ -1481,11 +1481,16 @@ app.post('/api/password-reset/email/check', async (req, res) => {
   try {
     const { data: cadet, error } = await supabase
       .from('cadets')
-      .select('cadet_no, name, personal_email, email')
+      .select('*')
       .eq('cadet_no', normalizedCadetNo)
       .single();
 
-    if (error || !cadet) {
+    if (error) {
+      console.error('/check Supabase query error:', error.code, error.message, error.hint || '');
+      return res.status(500).json({ error: 'Server error' });
+    }
+    if (!cadet) {
+      console.log(`/check: no cadets row for cadet_no=${normalizedCadetNo}`);
       return res.status(404).json({ error: 'Cadet No. or registered email does not match our records.' });
     }
 
@@ -1525,11 +1530,16 @@ app.post('/api/password-reset/email/send-otp', async (req, res) => {
   try {
     const { data: cadet, error } = await supabase
       .from('cadets')
-      .select('cadet_no, name, personal_email, email')
+      .select('*')
       .eq('cadet_no', normalizedCadetNo)
       .single();
 
-    if (error || !cadet) {
+    if (error) {
+      console.error('/send-otp Supabase query error:', error.code, error.message, error.hint || '');
+      return res.status(500).json({ error: 'Server error' });
+    }
+    if (!cadet) {
+      console.log(`/send-otp: no cadets row for cadet_no=${normalizedCadetNo}`);
       return res.status(400).json({ error: 'Cadet No. or full name does not match our records.' });
     }
 
